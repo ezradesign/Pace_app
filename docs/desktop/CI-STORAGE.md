@@ -1,0 +1,18 @@
+# PACE · Propuesta CI y almacenamiento (30 nov. 2026)
+Revisión de solo lectura de los workflows en 5cfea73 (mismo código que main c17eaf9). Sugerencia de Ez: reducir consumo de almacenamiento de GitHub Actions. Aprobación de implementación pendiente.
+
+## Hallazgos comprobados
+- .github/workflows/ci.yml: 6 trozos Chromium y un job WebKit; sube test-results/ únicamente en fallo, retention-days: 7 en ambos. Caché npm y navegadores. Concurrencia separada por tipo de evento; verify.ci.js protege shards, horarios nocturnos y Android tras CI verde. No reducir cobertura para ahorrar.
+- .github/workflows/android.yml: tras CI de push a main en verde (también manual), sube APK debug y AAB firmado, ninguno especifica retention-days; AAB también se guarda en borrador de release en determinadas condiciones (github.ref == refs/heads/main). No asumir que todos los AAB estén archivados hasta verificar Release y hash. No borrar archivos firmados.
+- .github/workflows/ios.yml: push main y claude/ios-*, además manual; sube ZIP simulador sin retention-days. TestFlight solo manual; conservarlo.
+- Retención real configurada, inventario de tamaños y consumo de cuenta no comprobados. GitHub factura almacenamiento acumulado en el tiempo; artefactos y caché se contabilizan por separado. Borrar no revierte consumo ya acumulado.
+Fuentes: https://docs.github.com/en/billing/concepts/product-billing/github-actions ; https://docs.github.com/en/actions/tutorials/store-and-share-data ; https://docs.github.com/en/actions/how-tos/manage-workflow-runs/remove-workflow-artifacts
+
+## Propuesta CI-01 (para revisión, sin cambios)
+1. Inventariar artefactos existentes, tipo, run, fecha, tamaño, retención y uso; distinguir entregas de pruebas. Registrar total por repositorio y clase, revisar otros repos si el aviso es de la cuenta. No borrar automáticamente.
+2. Nuevos artefactos: APK debug y ZIP simulador: 3 días; AAB: 7 días hasta comprobar archivo firmado idéntico en Release/borrador y trazabilidad. Si no está archivado, conservarlo según política aprobada. Fallos e2e: conservar 7 días inicialmente (ya vigente); revisar tamaño de trazas y duplicación. No modificar retención global sin revisar impacto sobre checks/estados y logs.
+3. Evaluar compilaciones iOS simulador/Android sin cambios relevantes: separar comprobación ligera de compilación de distribución manual, mantener verificación obligatoria, no crear un estado requerido ausente por filtros de paths. Android no empaquetar documentos; mantener reglas de verify.ci.js o cambiar con pruebas y aprobación específica. No alterar TestFlight ni firma.
+4. Desktop: pruebas locales por defecto. CI multiplataforma bajo demanda y cuando afecte código Desktop, una única salida por SO/arquitectura elegida; sin binarios para cada PR, retención 3 días para spikes y 7 para beta; versiones de distribución en Release solo tras aprobación. No subir node_modules, target, caché ni capturas completas en artefactos.
+5. Conservar cachés útiles, medir hit rate y ahorro de minutos; no vaciar todas las cachés. No desactivar CI nocturno ni reducir tests en esta tarea.
+6. Comparar consumo antes/después en MB-día, minutos, número de artefactos; no prometer ahorro porcentual sin inventario. Revisar presupuesto de 0 EUR si Ez quiere impedir sobrecostes (puede bloquear ejecuciones).
+Aceptación: diff limitado, revisión de verify.ci.js, CI obligatorio verde, APK/AAB/ZIP necesarios recuperables, firma intacta, TestFlight sin cambios, no afectar despliegue web. Trabajar en rama independiente aprobada; no modificar main ni coautoría. No limpiar históricos sin autorización.

@@ -17,3 +17,14 @@ El acompañamiento autónomo y las ventanas nativas siguen pendientes de impleme
 ## Orden de diseño (propuesta)
 P01 identidad y filosofía (seis decisiones aprobadas); P02 bandeja y panel rápido; P03 motor de acompañamiento; P04 micropausas/avisos; P05 miniventana Foco; P06 bienvenida; P07 experiencia comercial; P08 especificaciones de implementación y pruebas.
 En cada fase presentar opciones concretas y criterios de aceptación a Ez. Tras aprobar, registrar la decisión; Codex/Claude implementarán en ramas de tarea conforme a AGENTS.md. No modificar main, ni commits/pushes con coautoría. Los resultados locales de Codex no se sobrescriben.
+
+## P02 · Decisiones aprobadas (Ez, 30 nov. 2026)
+- B: panel rápido con aro de Foco, accesos a actividades y estado del acompañamiento.
+- C: avisos mediante ventana propia con alternativa de notificación nativa, respetando no molestar y sin robar foco.
+- B: si se ignora un aviso, desaparece sin penalización ni reiteración inmediata; cadencia exacta y expiración pendientes de P03.
+- Requisito visual de Ez: toda maqueta futura usa recursos reales de PACE (tokens, tipografías, vaca, glifos, paletas). No iconos genéricos ni sustitutos inventados. Reutilizar componentes existentes cuando técnicamente sea viable; distinguir una maqueta de un componente ejecutado. Para el panel real reutilizar TimerDial, CowLogo y Primitives, y resolver ExerciseGlyph con el mapa vigente. Probar todas las paletas/tipografías admitidas, escalado y accesibilidad.
+- Primera maqueta revisable: [panel y avisos](../proposals/desktop-panel-30nov.html). Usa el CSS original, logo, máscaras y captura publicada existentes. Reloj e interacciones simulados; no es una integración real de React/estado, no genera notificaciones del SO. Servir desde raíz del repo con un servidor local. Aún no se aprueba el aspecto final ni medidas.
+- No se cambia el motor ni el modelo comercial. Próximo diseño: P03, motor y reglas de precedencia, reconciliar R1–R6 antes de aprobar implementación.
+
+## Sugerencia técnica de Ez: reducir almacenamiento de Actions
+Propuesta separada [CI y almacenamiento](CI-STORAGE.md). No editar workflows ni borrar artefactos sin aprobación específica. Proteger pruebas completas de regresión, firma, releases y trazabilidad. No es requisito para D1.
