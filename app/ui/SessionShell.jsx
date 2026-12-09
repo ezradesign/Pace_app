@@ -282,7 +282,9 @@ function SessionHeader({ routine, onExit, extra }) {
   return (
     <div data-pace-session-header style={sessionShellStyles.header}>
       <div>
-        <Meta style={{ fontSize: 10 }}>{routine.code}</Meta>
+        {/* Alto de línea 1.45, el de antes del pulido del 26 nov.: el 1.33 de .pace-meta (pensado para 12 px) la dejaba
+            1 px más baja y el dibujo del cierre crecía a 111 px a 1280 × 720 (cierre-dibujo.spec). */}
+        <Meta style={{ fontSize: 10, lineHeight: 1.45 }}>{routine.code}</Meta>
         <h2 data-pace-session-title style={{
           ...displayItalic,
           fontSize: 22, margin: '2px 0 0', fontWeight: 500,

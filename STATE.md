@@ -1,6 +1,6 @@
 # PACE · Estado
 
-**Versión:** v0.221.0 · 26 nov. 2026, en la rama `claude/primera-impresion-26nov` hasta el «júntalo» de Ez (la primera impresión: el aro lleva la jornada, los precios tras la primera pausa, la visita en tres paradas). En `main`, la 0.220.0. Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
+**Versión:** v0.222.0 · 9 dic. 2026, en la rama `claude/pulido-frontend-26nov` hasta el «júntalo» de Ez (el pulido del 26 nov.: letra de 12 px, la home se calla durante un Foco). En `main`, la 0.221.0 (la primera impresión, juntada el 9 dic.). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
 romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 
 ## Punto de partida (25 nov.)
@@ -22,6 +22,8 @@ Ez lo pida. La dirección siguiente es la **«A»**: avisos durante la jornada s
   apagada hasta las altas (0.211.0). Los Caminos, ocultos hasta después de v1 (`SHOW_CAMINOS`).
 
 ## Lo siguiente
+
+**Decisión de Ez (9 dic.):** Android e iPhone siguen con PACE completo abierto; la web empieza a cobrar cuanto antes (el interruptor `PREMIUM_ABIERTO_HASTA_V1`, por canal).
 
 El orden hasta v1 está en `ROADMAP.md` («Lo que queda hasta v1.0», al día el 23 nov.). El tramo de código está hecho: **la
 fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han empezado, y las altas de Ez para cobrar.**

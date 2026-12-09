@@ -7976,7 +7976,7 @@ const LS_KEY = 'pace.state.v2';
 
 
 
-const PACE_VERSION = 'v0.221.0';
+const PACE_VERSION = 'v0.222.0';
 
 
 
@@ -22733,7 +22733,9 @@ function SessionHeader(_ref3) {let { routine, onExit, extra } = _ref3;
   return (
     React.createElement("div", { "data-pace-session-header": true, style: sessionShellStyles.header },
     React.createElement("div", null,
-    React.createElement(Meta, { style: { fontSize: 10 } }, routine.code),
+
+
+    React.createElement(Meta, { style: { fontSize: 10, lineHeight: 1.45 } }, routine.code),
     React.createElement("h2", { "data-pace-session-title": true, style: {
         ...displayItalic,
         fontSize: 22, margin: '2px 0 0', fontWeight: 500
@@ -23078,7 +23080,12 @@ function sessionPasoCabecera(routine, stepIdx, t, tn) {
   return tn('move.stepCount', { current, total });
 }
 
-Object.assign(window, { SessionPrep, sessionPrepCopy, sessionPasoCabecera });
+
+
+
+const sessionPasoCabeceraEstilo = { letterSpacing: '0.1em' };
+
+Object.assign(window, { SessionPrep, sessionPrepCopy, sessionPasoCabecera, sessionPasoCabeceraEstilo });
 ;Object.assign(window, { SessionPrep, sessionPrepCopy, sessionPasoCabecera });
 })();
 </script>
@@ -38103,7 +38110,7 @@ function MoveSessionLegacy(_ref2) {let { routine, onExit, kind = 'move', inPath 
       routine: displayRoutine,
       onExit: onExit,
       atmosphere: atmo,
-      headerExtra: React.createElement(Meta, null, sessionPasoCabecera(routine, stepIdx, t, tn)),
+      headerExtra: React.createElement(Meta, { style: sessionPasoCabeceraEstilo }, sessionPasoCabecera(routine, stepIdx, t, tn)),
       footer: footer,
       hint: t('move.hint') },
 
@@ -40380,7 +40387,7 @@ function MoveSessionV1(_ref) {let { routine, onExit, kind = 'move', inPath, rean
   return (
     React.createElement(SessionShell, {
       routine: displayRoutine, onExit: onExit, atmosphere: atmo,
-      headerExtra: React.createElement(Meta, null, sessionPasoCabecera(routine, stepIdx, t, tn)),
+      headerExtra: React.createElement(Meta, { style: sessionPasoCabeceraEstilo }, sessionPasoCabecera(routine, stepIdx, t, tn)),
       footer: React.createElement(MandoV1, { accent: stepAccent, paused: paused && vuelta.cuenta == null, onPause: vuelta.alternar, anillo: anillo, espera: espera, acentoModulo: accent,
         prev: { onClick: () => {if (stepIdx > 0) {vuelta.reanudar();startStep(stepIdx - 1);}}, disabled: stepIdx === 0 },
         next: { label: primary.label, onClick: () => {vuelta.reanudar();primary.onClick();} },
@@ -47141,7 +47148,8 @@ if (!_paceTweaksResponsive) {
       [data-pace-tweaks-panel] [data-pace-aj-plegada] > :not(.pace-aj-sec-titulo) { display: none; }
       [data-pace-tweaks-panel] [data-pace-aj-plegada] .pace-aj-sec-titulo { margin-bottom: 0; }
       [data-pace-tweaks-panel] .pace-aj-fila { min-height: 34px; padding: 2px 0; }
-      [data-pace-tweaks-panel] .pace-aj-div { margin: 8px 0; }
+      /* 7 px y no 8: con la letra a 12 px (pulido del 26 nov.) la hoja crecía 5 px y en Android a 360×730 pasaba del 79 %. */
+      [data-pace-tweaks-panel] .pace-aj-div { margin: 7px 0; }
     }
     [data-pace-tweaks-panel][data-pace-aj-bajo] .pace-aj-solo-movil { display: inline-block; }
     [data-pace-tweaks-panel][data-pace-aj-bajo] [data-pace-aj-plegada] > :not(.pace-aj-sec-titulo) { display: none; }

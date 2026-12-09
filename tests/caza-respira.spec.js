@@ -69,7 +69,7 @@ test('respira-6 · en Hidrátate los avisos esperan a que se cierre', async ({ p
 });
 
 /* respira-9 */
-test('respira-9 · con 12 vasos a 360 px los vasos se pulsan y la línea no tacha el número', async ({ page, context }) => {
+test('respira-9 · con 12 vasos a 360 px los vasos se pulsan (y, sin número desde el pulido del 26 nov., no hay cifra que tachar)', async ({ page, context }) => {
   await page.setViewportSize({ width: 360, height: 718 });
   await sembrar(context);
   await irAlArtefacto(page);
@@ -77,18 +77,13 @@ test('respira-9 · con 12 vasos a 360 px los vasos se pulsan y la línea no tach
   await page.getByRole('button', { name: /Hidrátate/ }).first().click();
   await page.getByRole('button', { name: /Un vaso más/ }).waitFor({ state: 'visible' });
   await page.waitForTimeout(400);
-  const vasos = await page.evaluate(() => {
-    const nums = [...document.querySelectorAll('[data-pace-modal-card] button > span')].filter((s) => /^\d+$/.test(s.textContent));
-    return nums.map((s) => {
-      const b = s.parentElement.getBoundingClientRect(), n = s.getBoundingClientRect();
-      const linea = s.parentElement.querySelector('div');
-      return { ancho: b.width, numTop: n.top, linea: linea ? linea.getBoundingClientRect().top : null };
-    });
-  });
+  const vasos = await page.evaluate(() => [...document.querySelectorAll('[data-pace-modal-card] button')]
+    .filter((b) => /^Vaso \d+ de 12, /.test(b.getAttribute('aria-label') || ''))
+    .map((b) => ({ ancho: b.getBoundingClientRect().width, texto: b.textContent.trim() })));
   expect(vasos.length).toBe(12);
   vasos.forEach((v, i) => {
     expect(v.ancho, 'vaso ' + (i + 1) + ' demasiado estrecho para el dedo').toBeGreaterThanOrEqual(30);
-    if (v.linea != null) expect(v.numTop, 'la línea del agua tacha el ' + (i + 1)).toBeGreaterThanOrEqual(v.linea);
+    expect(v.texto, 'el vaso ' + (i + 1) + ' lleva número').toBe('');
   });
 });
 

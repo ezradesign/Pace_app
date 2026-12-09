@@ -213,7 +213,8 @@ if (!_paceTweaksResponsive) {
       [data-pace-tweaks-panel] [data-pace-aj-plegada] > :not(.pace-aj-sec-titulo) { display: none; }
       [data-pace-tweaks-panel] [data-pace-aj-plegada] .pace-aj-sec-titulo { margin-bottom: 0; }
       [data-pace-tweaks-panel] .pace-aj-fila { min-height: 34px; padding: 2px 0; }
-      [data-pace-tweaks-panel] .pace-aj-div { margin: 8px 0; }
+      /* 7 px y no 8: con la letra a 12 px (pulido del 26 nov.) la hoja crecía 5 px y en Android a 360×730 pasaba del 79 %. */
+      [data-pace-tweaks-panel] .pace-aj-div { margin: 7px 0; }
     }
     [data-pace-tweaks-panel][data-pace-aj-bajo] .pace-aj-solo-movil { display: inline-block; }
     [data-pace-tweaks-panel][data-pace-aj-bajo] [data-pace-aj-plegada] > :not(.pace-aj-sec-titulo) { display: none; }

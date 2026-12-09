@@ -312,7 +312,7 @@ function MoveSessionLegacy({ routine, onExit, kind = 'move', inPath }) {
       routine={displayRoutine}
       onExit={onExit}
       atmosphere={atmo}
-      headerExtra={<Meta>{sessionPasoCabecera(routine, stepIdx, t, tn)}</Meta>}
+      headerExtra={<Meta style={sessionPasoCabeceraEstilo}>{sessionPasoCabecera(routine, stepIdx, t, tn)}</Meta>}
       footer={footer}
       hint={t('move.hint')}
     >
