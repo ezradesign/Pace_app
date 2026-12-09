@@ -1,4 +1,6 @@
 # PACE Desktop · P03/P04: contrato de diseño
+
+> Actualización 9 dic. 2026: decisión tray-first definitiva. No existe ventana principal de Desktop. Cualquier referencia histórica a abrir PACE completo se sustituye por abrir una superficie específica; se conservan licencia, contenido y semántica. P03 y bloqueo R1–R6 intactos. Ver PRESENCE.md.
 9 dic. 2026. P03 aprobado como valores iniciales configurables; P04 propuesta. No autoriza implementación ni integración. Base de auditoría Desktop 83f1074 (v0.220.0); main 50f5a2d (v0.222.0). Consultar HEAD local antes de trabajar.
 
 ## Contraste con lo anterior
@@ -15,8 +17,8 @@ Detalles propuestos que requieren contraste R1–R6: medir actividad elegible me
 
 ## P04: experiencia propuesta
 1. Aviso pequeño sin robar foco: glifo, frase amable, nombre de rutina, duración de catálogo aproximada y acciones Ahora / En 10 min / Saltar. La alternativa nativa es una sola superficie, nunca ambas a la vez. Expiración 30 s en P03; no expirar mientras usuario interactúa con controles de accesibilidad (detalle a validar).
-2. Ahora abre preparación original; comprobar acceso, material, seguridad y tiempo disponible otra vez. Ofrecer ventana guiada compacta o abrir PACE completo (preferencia persistida). Si no cabe una sesión real, ofrecer otra o esperar. No iniciar automáticamente. Ventana centrada en monitor elegido, dentro del área útil, nunca encima de una reunión; no forzar always-on-top, permitir cerrar.
-3. Runner compacto reutiliza SessionShell/SessionPrep y los mismos pasos, voz, controles, pausa, salida, idiomas y glifos. Mismo motor/sesión al pasar a grande; si no puede transferirse en vivo con seguridad, abrir grande desde preparación en vez de clonar sesión. No redimensionar arte ni simular animaciones. Si salir, respetar recuperación de sesión original, no declarar completada.
+2. Ahora abre preparación original; comprobar acceso, material, seguridad y tiempo disponible otra vez. Ofrecer ventana guiada compacta o ampliar esa superficie específica si hace falta; nunca abrir la Home ni la aplicación completa. Si no cabe una sesión real, ofrecer otra o esperar. No iniciar automáticamente. Ventana centrada en monitor elegido, dentro del área útil, nunca encima de una reunión; no forzar always-on-top, permitir cerrar.
+3. Runner compacto reutiliza SessionShell/SessionPrep y los mismos pasos, voz, controles, pausa, salida, idiomas y glifos. Mismo motor/sesión al ampliar la ventana de esa actividad; si no puede transferirse en vivo con seguridad, elegir tamaño desde preparación en vez de clonar sesión. No redimensionar arte ni simular animaciones. Si salir, respetar recuperación de sesión original, no declarar completada.
 4. Cierre sereno, sin gamificación extra; solo acreditar una sesión completa por camino existente. Una sugerencia no es una sesión. En Agua, mostrar acción explícita «Registrar vaso» y deshacer conforme al store; no asumir consumo.
 5. Candidatos de muestra verificados en catálogo: Estira Escritorio express (move.desk.quick, extra.data.js, 2 min aprox., primero Encogimiento de hombros 20 s); Mueve Gemelos bajo la mesa (extra.calves, move.data.js, 2 min aprox., elevación de talones); Respira Suspiro fisiológico (breathe.physiological, CONTENT.md, 2 min). Agua no es rutina. No hardcodear IDs como reglas de selección; resolver módulo por catálogo. Si no cabe duración efectiva, no truncar. El arte de la vista previa muestra el primer gesto, no una rutina nueva.
 6. Aspecto de maqueta: 360 px aviso / 400 px ventana como hipótesis, no medida definitiva; usar tokens originales, variantes de tipografía/paleta elegidas, máscaras y logo del repo. Probar 100/125/150/200 % DPI, teclado, lector, texto grande, alto contraste y multimonitor. Maqueta P04 no ejecuta runners ni sonidos ni registra datos, no prueba API nativa. 
@@ -26,7 +28,7 @@ Detalles propuestos que requieren contraste R1–R6: medir actividad elegible me
 - Foco corre o pausa; fin de bloque con aviso propio; sesión de Respira/Cuerpo abierta o recuperada: no aviso autónomo.
 - Bloqueo/suspensión/medianoche/cambio horario/reinicio: ninguna ráfaga ni minutos fantasma. Fuera de jornada y día libre: silencio.
 - Rutina bloqueada, con safety, retención, suelo, grupo aparte o equipamiento incompatible: no proponer; revalidar al aceptar. Duración efectiva cabe y el módulo corresponde al catálogo.
-- Compacta y completa comparten sesión; cambio de superficie no reinicia ni duplica audio, crédito, eventos ni estadísticas. Salir no acredita. Agua solo con confirmación; deshacer funciona.
+- Compacta y ampliada comparten la misma sesión; cambio de superficie no reinicia ni duplica audio, crédito, eventos ni estadísticas. Salir no acredita. Agua solo con confirmación; deshacer funciona.
 - Colores, tipografías, glifos y textos originales, ES/EN, accesibilidad, sin robo de foco, una única superficie nativa/propia. No regresiones web/móvil.
 - Validar contra base actualizada de D1 con mismo commit por ambos frameworks; no medir con suites en paralelo. Compilaciones locales, sin nuevos artefactos Actions para documentación.
 
