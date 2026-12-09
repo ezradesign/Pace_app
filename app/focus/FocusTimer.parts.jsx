@@ -77,7 +77,7 @@ function MinutesPicker({ value, onChange }) {
     <div data-pace-minutos role="group" aria-label={t('focus.minutes.grupo')}
       style={{ display: 'flex', gap: 4, alignItems: 'center', justifyContent: 'center' }}>
       <span aria-hidden="true" data-pace-minutos-rotulo style={{
-        fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase',
+        fontSize: 12, letterSpacing: '0.18em', textTransform: 'uppercase',
         color: 'var(--ink-2)', fontWeight: 700,
         paddingRight: 7, borderRight: '1px solid var(--line-2)', marginRight: 2, lineHeight: '14px',
       }}>{t('focus.min')}</span>
@@ -139,7 +139,7 @@ function MinutesPicker({ value, onChange }) {
             marginLeft: 6,
             padding: '4px 4px',
             minWidth: 0,
-            fontSize: 10,
+            fontSize: 12,
             letterSpacing: '0.18em',
             textTransform: 'uppercase',
             color: 'var(--ink-3)',

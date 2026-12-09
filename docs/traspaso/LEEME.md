@@ -2,7 +2,7 @@
 
 Este archivo es para un Claude que empieza de cero, en esta cuenta o en otra, y tiene que retomar PACE sin preguntarle a Ez lo
 que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se actualiza en cada hito (regla en `CLAUDE.md`).
-Última actualización: 25 nov. 2026, con la 0.220.0 en `main` y el proyecto limpio de ramas. Los relevos de
+Última actualización: 9 dic. 2026, con la 0.221.0 en `main` y la 0.222.0 en el PR #15. Los relevos de
 antes del 20 nov., en `docs/archive/LEEME_TRASPASO_HASTA_19NOV.md` (D4 A de Ez, 23 nov.).
 
 ## El arranque, en una pantalla
@@ -24,6 +24,29 @@ antes del 20 nov., en `docs/archive/LEEME_TRASPASO_HASTA_19NOV.md` (D4 A de Ez, 
   (privacidad y ficha de Play).
 - **Frase de arranque para la otra cuenta:** «Eres la coordinadora de PACE. Lee CLAUDE.md, STATE.md y el arranque de
   docs/traspaso/LEEME.md, y sigue desde el primer bloque de relevo. Nunca juntes nada en main sin mi sí.»
+
+## AL RELEVO (9 dic.): manda sobre todo lo de abajo
+
+- **`main` = 0.221.0** (PR #14, la primera impresión, juntado el 9 dic. con el «adelante» de Ez). El AAB firmado está en los
+  artefactos del CI (`pace-play-v0.221.0`); su borrador de release no se creó (GitHub dio un 500 al crearlo; un reintento ya gastado).
+- **PR #15 = 0.222.0** (el pulido del 26 nov.), en verde y sin conflictos: **espera el «júntalo» de Ez**. Al juntarlo, la 0.222.0
+  saca su AAB y es la que se sube a la prueba cerrada de Play y a TestFlight. PR #16 (Dependabot, minimatch) en rojo, sin mirar.
+- **Decisión de Ez (9 dic.): Android e iPhone siguen con PACE completo abierto; la web cobra cuanto antes.** Hoy
+  `PREMIUM_ABIERTO_HASTA_V1` (app/state-entitlement.jsx) es uno para todo: hay que separarlo por canal (abierto en lo nativo;
+  en la web, cerrado cuando la tienda web tenga enlace). Lo leen también state-paso-v1.js (semana de prueba de quien ya usaba la
+  web), valoracion.js, ritmo.lunes.jsx, OnboardingCompleto.jsx, /premium y /beta (`DIA_V1`) y los verify `dia-v1`, `compras` y
+  `android`. **Sin empezar**: no se cierra la web antes de que Ez tenga Stripe listo.
+- **Lo que hace Ez antes de cobrar** (`docs/launch/cobro-web.md`, `docs/launch/desistir.md`): nombre, NIF y contacto del aviso
+  legal y la revisión del gestor; Resend para `/desistir`; `npm run licencia:k2` y su secreto en Cloudflare con el KV
+  `pace-ventas`; en Stripe, el webhook, el enlace de pago, la llave `rk_` de solo lectura y los `plink_` en Cloudflare.
+- **Dos decisiones abiertas de Ez:** (1) el texto de la tarjeta de PACE completo tras la primera pausa
+  (`app/ui/PremiumTrasPausa.jsx`): hoy dice «Esto es PACE gratis» aunque todo está abierto, y como sale una sola vez los testers
+  la gastan antes de que haya venta. Recomendado: texto honesto mientras está abierto («Ahora tienes PACE completo…»).
+  (2) Qué se vende en la web: recomendado solo el de por vida, 19,99 € (lo decidido el 5 nov.); el mensual, después.
+- **Escritorio:** después de v1. Primero la PWA, luego Microsoft Store con PWABuilder (alta gratis) y la app del iPhone en los Mac;
+  Tauri solo si hay demanda. La rama `feat/desktop` (solo documentos) se queda como está.
+- Los informes del 9 dic.: https://claude.ai/artifact/Y7qTtUJDzjkAxjdWoVeZRi (estado y plan) y
+  https://claude.ai/artifact/PihB42ZsYRZDDjx7oBbsNq (los PR 14 y 15).
 
 ## AL RELEVO (25 nov.): el proyecto, limpio; se retoma desde `main`. Manda sobre todo lo de abajo
 

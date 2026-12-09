@@ -119,4 +119,9 @@ function sessionPasoCabecera(routine, stepIdx, t, tn) {
   return tn('move.stepCount', { current, total });
 }
 
-Object.assign(window, { SessionPrep, sessionPrepCopy, sessionPasoCabecera });
+/* Con la letra mínima a 12 px (pulido del 26 nov. 2026) «Paso 1 de 2» crecía 8 px y el nombre de la rutina
+   se quedaba a 1 px de partirse con la letra al 115 % (Gemelos bajo la mesa, Seated Glute Squeezes). Con
+   menos aire entre letras mide casi lo que medía a 11, como «Foco manual» en el aro. */
+const sessionPasoCabeceraEstilo = { letterSpacing: '0.1em' };
+
+Object.assign(window, { SessionPrep, sessionPrepCopy, sessionPasoCabecera, sessionPasoCabeceraEstilo });
