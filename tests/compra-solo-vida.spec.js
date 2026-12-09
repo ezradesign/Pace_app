@@ -93,15 +93,15 @@ test.describe('la tienda de la web ofrece solo lo que tiene enlace', () => {
       bienvenida: window.paceBienvenidaCompleto(),
     }));
     expect(tienda).toEqual({
-      lista: true, abierta: true, planes: [['vida', '19,99 €']],
+      lista: true, abierta: true, planes: [['vida', '9,99 €']],
       mes: { ok: false, motivo: 'cerrada' }, raro: { ok: false, motivo: 'cerrada' }, hash: '', bienvenida: 'compra',
     });
   });
 
-  test('lo que costará después sigue diciendo los dos, y el mensual vuelve solo al ponerle enlace', async ({ page }) => {
+  test('en la web solo se anuncia el de por vida (Ez, 9 dic.), y el mensual vuelve solo al ponerle enlace', async ({ page }) => {
     await hastaLaSemana(page);
     await ponerEnlaces(page, SOLO_VIDA);
-    expect(await page.evaluate(() => window.paceTiendaPrecios('es').map((p) => p.plan))).toEqual(['vida', 'mes']);
+    expect(await page.evaluate(() => window.paceTiendaPrecios('es').map((p) => p.plan))).toEqual(['vida']);
     expect(await page.evaluate(() => window.paceTiendaPlanes('es').map((p) => p.plan))).toEqual(['vida']);
 
     await ponerEnlaces(page, LOS_DOS);
@@ -116,7 +116,7 @@ test.describe('la tienda de la web ofrece solo lo que tiene enlace', () => {
 });
 
 test.describe('PACE completo con solo el de por vida', () => {
-  test('un solo pago, «Comprar» y «Ahora no» iguales, sin prueba ni aviso, y el arranque dice que todo está abierto', async ({ page, context }) => {
+  test('un solo pago, «Comprar» y «Ahora no» iguales, sin prueba ni aviso; con la tienda de la web vendiendo, la web ya no está abierta', async ({ page, context }) => {
     const errores = capturarErrores(page);
     await sembrar(context);
     await irAlArtefacto(page);
@@ -124,12 +124,14 @@ test.describe('PACE completo con solo el de por vida', () => {
     await alUltimoPaso(page);
 
     const tarjeta = page.locator(HOJA_COMPLETO);
-    /* Hasta v1 todo sigue abierto para todos, y la bienvenida lo dice antes de pedir nada. */
-    await expect(tarjeta).toContainText('Y mientras está en pruebas, PACE completo también está abierto para todos:');
-    await expect(page.locator('[data-pace-onb-precios]')).toHaveText('Un solo pago de 19,99 €, para siempre.');
+    /* En la web, con su tienda vendiendo, ya no está todo abierto (Ez, 9 dic.): ni lo dice ni lo abre. */
+    await expect(tarjeta).toContainText('Si un día quieres más, PACE completo añade:');
+    await expect(tarjeta).not.toContainText('mientras está en pruebas');
+    expect(await page.evaluate(() => [window.paceAbiertoHastaV1(), window.paceAbiertoAhora()])).toEqual([false, false]);
+    await expect(page.locator('[data-pace-onb-precios]')).toHaveText('Precio de lanzamiento: un solo pago de 9,99 €, para siempre.');
     const comprar = page.locator('[data-pace-onb-vida]');
     const ahora = page.locator('[data-pace-onb-ahora]');
-    await expect(comprar).toHaveText('Comprar, 19,99 €');
+    await expect(comprar).toHaveText('Comprar, 9,99 €');
     await expect(ahora).toHaveText('Ahora no');
     await expect(page.locator('[data-pace-onb-probar], [data-pace-onb-comenzar]')).toHaveCount(0);
     /* Nada del mensual: ni la prueba, ni el aviso de dos días, ni «al mes». «de prueba» y no «prueba»: la línea de arriba dice «mientras está en pruebas» (Ez, 4A del 10 nov.). */
@@ -161,7 +163,7 @@ test.describe('PACE completo con solo el de por vida', () => {
     await page.evaluate(() => { window.PREMIUM_ABIERTO_HASTA_V1 = false; });
     await alUltimoPaso(page);
     await expect(page.locator(HOJA_COMPLETO)).toContainText('Si un día quieres más, PACE completo añade:');
-    await expect(page.locator('[data-pace-onb-precios]')).toHaveText('Un solo pago de 19,99 €, para siempre.');
+    await expect(page.locator('[data-pace-onb-precios]')).toHaveText('Precio de lanzamiento: un solo pago de 9,99 €, para siempre.');
   });
 
   test('con el mensual vuelto a abrir, la bienvenida es la de los dos planes', async ({ page, context }) => {
@@ -170,9 +172,9 @@ test.describe('PACE completo con solo el de por vida', () => {
     await ponerEnlaces(page, LOS_DOS);
     await page.evaluate(() => { window.PREMIUM_ABIERTO_HASTA_V1 = false; });
     await alUltimoPaso(page);
-    await expect(page.locator('[data-pace-onb-precios]')).toHaveText('19,99 € una vez, o 2,99 € al mes con 7 días gratis.');
+    await expect(page.locator('[data-pace-onb-precios]')).toHaveText('9,99 € una vez, o 2,99 € al mes con 7 días gratis.');
     await expect(page.locator('[data-pace-onb-probar]')).toHaveText('Probar 7 días gratis');
-    await expect(page.locator('[data-pace-onb-vida]')).toHaveText('Prefiero pagarlo una vez, 19,99 €');
+    await expect(page.locator('[data-pace-onb-vida]')).toHaveText('Prefiero pagarlo una vez, 9,99 €');
   });
 
   test('el enlace de pago es el de la tienda: un pago de mentira servido por page.route recibe a quien compra', async ({ page, context }) => {
@@ -195,8 +197,8 @@ test.describe('PACE completo con solo el de por vida, en un móvil en inglés', 
     await irAlArtefacto(page);
     await ponerEnlaces(page, SOLO_VIDA);
     await alUltimoPaso(page);
-    await expect(page.locator('[data-pace-onb-precios]')).toHaveText('One payment of €19.99 for lifetime access.');
-    await expect(page.locator('[data-pace-onb-vida]')).toHaveText('Buy for €19.99');
+    await expect(page.locator('[data-pace-onb-precios]')).toHaveText('Launch price: one payment of €9.99 for lifetime access.');
+    await expect(page.locator('[data-pace-onb-vida]')).toHaveText('Buy for €9.99');
     const [a, b] = [await page.locator('[data-pace-onb-vida]').boundingBox(), await page.locator('[data-pace-onb-ahora]').boundingBox()];
     expect(Math.abs(a.width - b.width)).toBeLessThan(1);
     expect(b.y).toBeGreaterThan(a.y + a.height - 1);
@@ -214,16 +216,16 @@ test.describe('la invitación con solo el de por vida', () => {
 
     const hoja = page.locator(HOJA);
     await expect(hoja).toHaveAttribute('data-pace-premium-hoja', 'invita');
-    await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('Un solo pago de 19,99 €, para siempre.');
+    await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('Precio de lanzamiento: un solo pago de 9,99 €, para siempre.');
     await expect(hoja).not.toContainText('Llega cuando salga a la venta.');
     await expect(hoja).not.toContainText(/días gratis|al mes|prueba|Te avisamos|Prefiero/i);
     await expect(hoja.locator('[data-pace-premium-vida]')).toHaveCount(1);
-    await expect(hoja.locator('[data-pace-premium-vida]')).toHaveText('Comprar, 19,99 €');
+    await expect(hoja.locator('[data-pace-premium-vida]')).toHaveText('Comprar, 9,99 €');
     await expect(hoja.getByRole('button', { name: /Probar/ })).toHaveCount(0);
     await expect(hoja.locator('[data-pace-premium-tengo]')).toHaveText('Tengo un código');
 
     await quieta(page);
-    const [a, b] = await hoja.evaluate((h) => ['Comprar, 19,99 €', 'Ahora no'].map((n) => {
+    const [a, b] = await hoja.evaluate((h) => ['Comprar, 9,99 €', 'Ahora no'].map((n) => {
       const x = [...h.querySelectorAll('button')].find((e) => e.textContent.replace(/\s/g, ' ').trim() === n);
       return { ancho: x.offsetWidth, alto: x.offsetHeight, arriba: x.offsetTop };
     }));
@@ -259,9 +261,9 @@ test.describe('la invitación con solo el de por vida', () => {
     await comoEnV1(page, LOS_DOS);
     await invitar(page);
     const hoja = page.locator(HOJA);
-    await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('19,99 € una vez, o 2,99 € al mes con 7 días gratis.');
+    await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('9,99 € una vez, o 2,99 € al mes con 7 días gratis.');
     await expect(hoja.getByRole('button', { name: 'Probar 7 días gratis' })).toBeVisible();
-    await expect(hoja.locator('[data-pace-premium-vida]')).toHaveText('Prefiero pagarlo una vez, 19,99 €');
+    await expect(hoja.locator('[data-pace-premium-vida]')).toHaveText('Prefiero pagarlo una vez, 9,99 €');
   });
 });
 
@@ -274,9 +276,9 @@ test.describe('la invitación con solo el de por vida, en un móvil en inglés',
     await comoEnV1(page, SOLO_VIDA);
     await invitar(page);
     const hoja = page.locator(HOJA);
-    await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('One payment of €19.99 for lifetime access.');
+    await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('Launch price: one payment of €9.99 for lifetime access.');
     await quieta(page);
-    const [a, b] = await hoja.evaluate((h) => ['Buy for €19.99', 'Not now'].map((n) => {
+    const [a, b] = await hoja.evaluate((h) => ['Buy for €9.99', 'Not now'].map((n) => {
       const x = [...h.querySelectorAll('button')].find((e) => e.textContent.replace(/\s/g, ' ').trim() === n);
       return { ancho: x.offsetWidth, alto: x.offsetHeight, arriba: x.offsetTop };
     }));
@@ -426,7 +428,7 @@ test.describe('/premium y la tienda cuentan lo mismo', () => {
     expect(m[1] === 'null' ? null : m[1].slice(1, -1)).toBe(tienda);
   });
 
-  test('encendida (con un pago de mentira), el plato de por vida compra y la nota dice que hasta v1 todo está abierto; el mensual sigue en la lista', async ({ page }) => {
+  test('encendida (con un pago de mentira), el plato de por vida compra y la nota dice que la web ya vende y las apps siguen abiertas; el mensual sigue en la lista', async ({ page }) => {
     await page.route(/\/premium\/(\?.*)?$/, async (route) => {
       const r = await route.fetch();
       const cuerpo = (await r.text()).replace('var ENLACE_VIDA = null;', "var ENLACE_VIDA = 'https://buy.stripe.example/test_vida';");
@@ -437,12 +439,12 @@ test.describe('/premium y la tienda cuentan lo mismo', () => {
     await expect(compra).toHaveText('Comprar');
     await expect(compra).toHaveAttribute('href', 'https://buy.stripe.example/test_vida');
     await expect(page.locator('[data-venta=apagada]')).toBeHidden();
-    await expect(page.locator('[data-venta=encendida]')).toContainText('Hasta la versión 1, PACE completo está abierto para todos');
+    await expect(page.locator('[data-venta=encendida]')).toContainText('En la web, PACE completo ya se vende; en las apps de Android y de iPhone sigue abierto hasta la versión 1.');
     await expect(page.locator('.plato[data-plan=mes] a.boton')).toHaveAttribute('href', '#avisame');
 
     await page.goto('/premium/?lang=en');
     await expect(compra).toHaveText('Buy');
-    await expect(page.locator('[data-venta=encendida]')).toContainText('Until version 1, PACE Complete is open to everyone');
+    await expect(page.locator('[data-venta=encendida]')).toContainText('On the web, PACE Complete is now for sale; in the Android and iPhone apps it stays open until version 1.');
     await page.locator('[data-idioma]').click();
     await expect(compra).toHaveText('Comprar');
   });

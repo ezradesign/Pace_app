@@ -27,6 +27,13 @@ antes del 20 nov., en `docs/archive/LEEME_TRASPASO_HASTA_19NOV.md` (D4 A de Ez, 
 
 ## AL RELEVO (9 dic.): manda sobre todo lo de abajo
 
+- **Después (9 dic., tarde):** el #15 (0.222.0) está juntado. **0.223.0 en `claude/web-cobra-9dic`** (su PR espera el «júntalo»):
+  PACE completo, abierto por canal con `paceAbiertoHastaV1()` (Android e iPhone hasta v1; la web, hasta que
+  `PACE_TIENDA_WEB.enlaces.vida` tenga el enlace de Stripe, y entonces se cierra sola). Ez decidió: en la web solo el de por
+  vida, **9,99 € «precio de lanzamiento», sin tachar 19,99 €** (nunca se vendió a ese precio); la tarjeta tras la primera pausa
+  dice «Ahora tienes PACE completo» mientras está abierto. Lleva minimatch 11.0.10 (cierra el #16 de Dependabot). Las dos
+  «decisiones abiertas» y el «Sin empezar» de abajo quedan resueltos con esto.
+
 - **`main` = 0.221.0** (PR #14, la primera impresión, juntado el 9 dic. con el «adelante» de Ez). El AAB firmado está en los
   artefactos del CI (`pace-play-v0.221.0`); su borrador de release no se creó (GitHub dio un 500 al crearlo; un reintento ya gastado).
 - **PR #15 = 0.222.0** (el pulido del 26 nov.), en verde y sin conflictos: **espera el «júntalo» de Ez**. Al juntarlo, la 0.222.0

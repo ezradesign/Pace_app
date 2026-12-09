@@ -203,13 +203,13 @@ test('7 · el lector de pantalla oye lo de la derecha de una fila de Ajustes que
     document.body.appendChild(div);
     const e = React.createElement, nada = () => {};
     ReactDOM.createRoot(div).render(e(React.Fragment, null,
-      e(AjustesAccion, { onClick: nada, derecha: '19,99 €' }, 'Tenerlo para siempre'),
+      e(AjustesAccion, { onClick: nada, derecha: '9,99 €' }, 'Tenerlo para siempre'),
       e(AjustesAccion, { onClick: nada, derecha: 'Introducir código' }, 'Tengo un código'),
       e(AjustesAccion, { onClick: nada, derecha: 'Gestionar ›' }, 'Suscripción'),
       e(AjustesAccion, { onClick: nada, derecha: '›' }, 'Borrar todo')));
   });
   const filas = page.locator('#prueba-filas');
-  await expect(filas.getByRole('button', { name: /^Tenerlo para siempre\s*19,99 €$/ }), 'el precio no se oye').toHaveCount(1);
+  await expect(filas.getByRole('button', { name: /^Tenerlo para siempre\s*9,99 €$/ }), 'el precio no se oye').toHaveCount(1);
   await expect(filas.getByRole('button', { name: /^Tengo un código\s*Introducir código$/ })).toHaveCount(1);
   await expect(filas.getByRole('button', { name: /^Suscripción\s*Gestionar$/ }), 'la flecha se oye').toHaveCount(1);
   await expect(filas.getByRole('button', { name: 'Borrar todo', exact: true })).toHaveCount(1);
