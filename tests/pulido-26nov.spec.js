@@ -6,7 +6,7 @@
  * dejar en inglés (A) · 7 Textos: cambiar los dos». El 1 ya lo hacía app/ui/toques.css.jsx (lo
  * vigila toques-movil.spec.js) y el 6 se queda como está.
  *
- *   2   MIN, OTRO, «Bloque 1 de 4», «Foco manual», «Actividades», los subtítulos de las actividades
+ *   2   MIN, OTRO, «Foco manual», «Actividades», los subtítulos de las actividades
  *       y las píldoras y notas de Ajustes, a 12 px o más.
  *   3   Con un bloque de Foco en marcha, actividades, tarjeta del día y minutos bajan al 38 %; en
  *       una pausa, no (ahí las actividades son lo que toca).
@@ -31,6 +31,7 @@ function letraMinima(page, sel) {
       if (!raiz.getClientRects().length) return;
       [raiz, ...raiz.querySelectorAll('*')].forEach((el) => {
         if (!el.getClientRects().length) return;
+        if (el.closest('[data-pace-ciclo]')) return;   // «Bloque 1 de 4», a 10 px como antes (Ez, 9 dic.: C)
         const propio = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
         if (!propio) return;
         const fs = parseFloat(getComputedStyle(el).fontSize);
