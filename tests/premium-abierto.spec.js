@@ -48,3 +48,34 @@ test('hasta v1 se abren las rutinas y «Tus rutinas», sin que eso sea tener PAC
   expect(acceso.constructor, '«Tus rutinas» sigue cerrado hasta v1').toBe(true);
   expect(acceso.completo, 'abrir hasta v1 no es tener PACE completo: sin codigo ni compra, false').toBe(false);
 });
+
+/* ABIERTO POR CANAL (Ez, 9 dic. 2026): la web se cierra sola cuando su tienda vende; Android y el
+   iPhone siguen abiertos aunque la web venda. Contra la 0.222.0 falla: con el enlace puesto la web
+   seguía abierta, porque solo mandaba el interruptor. */
+const ENLACE = { vida: '/index.html#tienda-vida', mes: null };
+const ponerEnlace = (page) => page.evaluate((e) => { window.PACE_TIENDA_WEB.enlaces = e; }, ENLACE);
+const abierto = (page) => page.evaluate(() => ({
+  hastaV1: window.paceAbiertoHastaV1(),
+  rutina: window.canAccessRoutine('move.spine.waves'),
+  constructor: window.puedeCrearRutinas(),
+  bienvenida: window.paceBienvenidaCompleto(),
+}));
+
+test('en la web: abierta sin enlace de pago; con el enlace, cerrada y vendiendo', async ({ page }) => {
+  await irAlArtefacto(page);
+  expect(await abierto(page)).toEqual({ hastaV1: true, rutina: true, constructor: true, bienvenida: 'abierto' });
+  await ponerEnlace(page);
+  expect(await abierto(page)).toEqual({ hastaV1: false, rutina: false, constructor: false, bienvenida: 'compra' });
+});
+
+for (const plataforma of ['android', 'ios']) {
+  test('en ' + plataforma + ', aunque la web venda, todo sigue abierto hasta v1', async ({ page, context }) => {
+    await context.addInitScript((p) => {
+      window.Capacitor = { getPlatform: () => p, isNativePlatform: () => true,
+        Plugins: { App: { addListener: () => ({ remove() {} }), minimizeApp: () => Promise.resolve() } } };
+    }, plataforma);
+    await irAlArtefacto(page);
+    await ponerEnlace(page);
+    expect(await abierto(page)).toEqual({ hastaV1: true, rutina: true, constructor: true, bienvenida: 'abierto' });
+  });
+}

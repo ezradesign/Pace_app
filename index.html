@@ -4168,6 +4168,8 @@ Object.assign(window.PACE_STRINGS.es, {
   'premium.tras.texto': 'PACE completo añade las rutinas más profundas, las tuyas propias y una semana a tu medida.',
   'premium.tras.ver': 'Ver qué incluye',
   'premium.tras.ahoraNo': 'Ahora no',
+  'premium.tras.abierto.titulo': 'Ahora tienes PACE completo',
+  'premium.tras.abierto.texto': 'Mientras PACE está en pruebas, las rutinas más profundas, las tuyas propias y una semana a tu medida están abiertas para ti.',
   'premium.inc.routines': 'Las rutinas más profundas',
   'premium.inc.routines.d': 'Respira, Mueve, Estira',
   'premium.inc.custom': 'Tus propias rutinas',
@@ -4216,11 +4218,12 @@ Object.assign(window.PACE_STRINGS.es, {
   'premium.onb.precios': '{vida}\u00a0una\u00a0vez, o {mes} al mes con {dias} días gratis.',
   'premium.onb.probar': 'Probar {dias} días gratis',
   'premium.onb.vida': 'Prefiero pagarlo una vez, {vida}',
-  'premium.onb.vida.sola': 'Un solo pago de {vida}, para siempre.',
+  'premium.onb.vida.sola': 'Precio de lanzamiento: un solo pago de {vida}, para siempre.',
   'premium.onb.comprar': 'Comprar, {vida}',
   'premium.onb.aviso': 'Te avisamos dos días antes de que acabe la prueba.',
   'premium.onb.abierto.lede': 'Y mientras está en pruebas, PACE completo también está abierto para todos:',
   'premium.onb.abierto.precios': 'Después, {mes} al mes con {dias} días gratis, o {vida}\u00a0una\u00a0vez.',
+  'premium.onb.abierto.vida': 'Después, {vida}\u00a0una\u00a0vez, a precio de lanzamiento.',
   'premium.onb.abierto.aviso': 'Cuando salga a la venta tendrás tu semana de prueba, y las rutinas que ya hayas hecho se te quedan.',
   'premium.code.lost': '¿Lo has perdido? Recupéralo con tu correo',
   'premium.compra.error': 'No se ha podido abrir la compra. Prueba otra vez.',
@@ -4288,6 +4291,8 @@ Object.assign(window.PACE_STRINGS.en, {
   'premium.tras.texto': 'PACE Complete adds more in-depth routines, your own routines and a week made for you.',
   'premium.tras.ver': 'See what’s included',
   'premium.tras.ahoraNo': 'Not now',
+  'premium.tras.abierto.titulo': 'You have PACE Complete',
+  'premium.tras.abierto.texto': 'While PACE is in testing, the deeper routines, your own routines and a week made for you are open to you.',
   'premium.inc.routines': 'More in-depth routines',
   'premium.inc.routines.d': 'Breathe, Move, Stretch',
   'premium.inc.custom': 'Your own routines',
@@ -4336,11 +4341,12 @@ Object.assign(window.PACE_STRINGS.en, {
   'premium.onb.precios': '{vida}\u00a0once, or {mes} a month with {dias} days free.',
   'premium.onb.probar': 'Try {dias} days free',
   'premium.onb.vida': 'I’d rather pay once: {vida}',
-  'premium.onb.vida.sola': 'One payment of {vida} for lifetime access.',
+  'premium.onb.vida.sola': 'Launch price: one payment of {vida} for lifetime access.',
   'premium.onb.comprar': 'Buy for {vida}',
   'premium.onb.aviso': 'We will remind you two days before the trial ends.',
   'premium.onb.abierto.lede': 'And while it’s in testing, PACE Complete is open to everyone too:',
   'premium.onb.abierto.precios': 'Then, {mes} a month with {dias} days free, or {vida}\u00a0once.',
+  'premium.onb.abierto.vida': 'Then {vida}\u00a0once, at the launch price.',
   'premium.onb.abierto.aviso': 'When it goes on sale you get your trial week, and the routines you have already done stay yours.',
   'premium.code.lost': 'Lost it? Get it back with your email',
   'premium.compra.error': 'Checkout couldn’t open. Try again.',
@@ -7976,7 +7982,7 @@ const LS_KEY = 'pace.state.v2';
 
 
 
-const PACE_VERSION = 'v0.222.0';
+const PACE_VERSION = 'v0.223.0';
 
 
 
@@ -10066,8 +10072,10 @@ Object.assign(window, {
 
 
 var PACE_TIENDA_WEB = {
+
+
   precios: {
-    vida: { importe: 19.99, moneda: 'EUR' },
+    vida: { importe: 9.99, moneda: 'EUR' },
     mes: { importe: 2.99, moneda: 'EUR', pruebaDias: 7 }
   },
   enlaces: { vida: null, mes: null },
@@ -10099,9 +10107,11 @@ var paceTiendaWeb = {
     var pr = PACE_TIENDA_WEB.precios || {};
     return paceTiendaWebCompra().map(function (p) {return Object.assign({ plan: p }, pr[p]);});
   },
+
+
   precios: function () {
     var pr = PACE_TIENDA_WEB.precios || {};
-    return PACE_TIENDA_PLANES.filter(function (p) {return !!pr[p];}).map(function (p) {
+    return PACE_TIENDA_PLANES.filter(function (p) {return p === 'vida' && !!pr[p];}).map(function (p) {
       return Object.assign({ plan: p }, pr[p]);
     });
   },
@@ -10486,22 +10496,41 @@ const PREMIUM_ABIERTO_HASTA_V1 = true;
 
 
 
+
+function paceAbiertoHastaV1() {
+  if (window.PREMIUM_ABIERTO_HASTA_V1 !== true) return false;
+  const canal = window.paceTiendaCanal ? window.paceTiendaCanal() : 'web';
+  if (canal !== 'web') return true;
+  const web = window.paceTiendaWeb;
+  return !(web && web.listo && web.listo());
+}
+
+
+
+
+
+
+
+
 const PACE_TEXTOS_V1 = {
   'premium.v1': 'premium.v1.despues',
   'premium.onb.abierto.lede': 'premium.onb.lede',
   'premium.onb.abierto.precios': 'premium.onb.precios',
-  'premium.onb.abierto.aviso': null
+  'premium.onb.abierto.aviso': null,
+  'premium.onb.abierto.vida': 'premium.onb.vida.sola',
+  'premium.tras.abierto.titulo': 'premium.tras.titulo',
+  'premium.tras.abierto.texto': 'premium.tras.texto'
 };
 
 function paceTextoV1(clave) {
-  if (window.PREMIUM_ABIERTO_HASTA_V1 === true || !Object.prototype.hasOwnProperty.call(PACE_TEXTOS_V1, clave)) return clave;
+  if (paceAbiertoHastaV1() || !Object.prototype.hasOwnProperty.call(PACE_TEXTOS_V1, clave)) return clave;
   return PACE_TEXTOS_V1[clave];
 }
 
 
 
 function paceAbiertoAhora() {
-  return window.PREMIUM_ABIERTO_HASTA_V1 === true || !!(window.pacePruebaV1Vigente && window.pacePruebaV1Vigente());
+  return paceAbiertoHastaV1() || !!(window.pacePruebaV1Vigente && window.pacePruebaV1Vigente());
 }
 
 
@@ -10609,7 +10638,7 @@ function paceTiendaPrecios(lang) {
 
 function paceBienvenidaCompleto() {
   if (paceTiendaAbierta()) return 'compra';
-  if (window.PREMIUM_ABIERTO_HASTA_V1 === true && !hasPremiumEntitlement()) return 'abierto';
+  if (paceAbiertoHastaV1() && !hasPremiumEntitlement()) return 'abierto';
   return null;
 }
 
@@ -10703,12 +10732,12 @@ function tieneCompraVigente() {
 }
 
 Object.assign(window, {
-  canAccessRoutine, canAccessPath, hasPremiumEntitlement, tieneLicenciaPremium, puedeMantenerCalendario, puedeAprender, puedeVariar, puedeCrearRutinas, PREMIUM_ABIERTO_HASTA_V1, paceAbiertoAhora,
+  canAccessRoutine, canAccessPath, hasPremiumEntitlement, tieneLicenciaPremium, puedeMantenerCalendario, puedeAprender, puedeVariar, puedeCrearRutinas, PREMIUM_ABIERTO_HASTA_V1, paceAbiertoHastaV1, paceAbiertoAhora,
   paceTiendaAbierta, paceTiendaPlanes, paceTiendaPrecios, paceBienvenidaCompleto, paceComprar, paceGestionarCompra, paceTiendaPuedeGestionar, tieneCompraVigente,
   paceTiendaEstado, paceTiendaReintentar, paceTiendaPuedeRestaurar, paceRestaurarCompras, paceTiendaPuedeCanjear, paceTiendaCanjear, paceCompraEstado,
   paceConservarAlImportar, PACE_TEXTOS_V1, paceTextoV1
 });
-;Object.assign(window, { resolveAnyRoutine, tieneLicenciaPremium, paceTextoV1, paceAbiertoAhora, canAccessRoutine, canAccessPath, hasPremiumEntitlement, puedeMantenerCalendario, puedeCrearRutinas, puedeAprender, puedeVariar, tiendaDelCanal, paceTiendaAbierta, paceTiendaPlanes, paceTiendaPrecios, paceBienvenidaCompleto, paceComprar, paceTiendaPuedeGestionar, paceGestionarCompra, paceTiendaEstado, paceTiendaReintentar, paceTiendaPuedeRestaurar, paceRestaurarCompras, paceTiendaPuedeCanjear, paceTiendaCanjear, paceCompraEstado, paceConservarAlImportar, tieneCompraVigente });
+;Object.assign(window, { resolveAnyRoutine, tieneLicenciaPremium, paceAbiertoHastaV1, paceTextoV1, paceAbiertoAhora, canAccessRoutine, canAccessPath, hasPremiumEntitlement, puedeMantenerCalendario, puedeCrearRutinas, puedeAprender, puedeVariar, tiendaDelCanal, paceTiendaAbierta, paceTiendaPlanes, paceTiendaPrecios, paceBienvenidaCompleto, paceComprar, paceTiendaPuedeGestionar, paceGestionarCompra, paceTiendaEstado, paceTiendaReintentar, paceTiendaPuedeRestaurar, paceRestaurarCompras, paceTiendaPuedeCanjear, paceTiendaCanjear, paceCompraEstado, paceConservarAlImportar, tieneCompraVigente });
 })();
 </script>
   <script>
@@ -18683,7 +18712,8 @@ Object.assign(window, {
    sale de lo guardado en su equipo y se fija una sola vez, al pasar a v1. Lo que más castigan
    las reseñas es que se quite lo que ya se tenía.
 
-   «PASAR A v1» ES EL PRIMER ARRANQUE CON `PREMIUM_ABIERTO_HASTA_V1` EN FALSE. Ese arranque
+   «PASAR A v1» ES EL PRIMER ARRANQUE SIN TODO ABIERTO (`paceAbiertoHastaV1()` en false: en la web,
+   el primero con su tienda vendiendo; en las apps, el de `PREMIUM_ABIERTO_HASTA_V1` en false). Ese arranque
    apunta `pasoV1` en el estado, una sola vez y para siempre (va en la copia de «Tus datos»):
      · quien aún no tenía nada (instala ya en v1): { at, previo: false };
      · quien ya usaba PACE: { at, previo: true, hasta: at + 7 días, rutinas: [...], avisado }.
@@ -18796,7 +18826,7 @@ function pacePasoV1Catalogo() {
 function pacePasoV1() {
   try {
     if (_pacePasoV1.calculando && _pacePasoV1.promesa) return _pacePasoV1.promesa;
-    if (window.PREMIUM_ABIERTO_HASTA_V1 === true || pacePasoV1Leer()) return Promise.resolve(pacePasoV1Leer());
+    if ((window.paceAbiertoHastaV1 ? window.paceAbiertoHastaV1() : window.PREMIUM_ABIERTO_HASTA_V1 === true) || pacePasoV1Leer()) return Promise.resolve(pacePasoV1Leer());
     var at = Date.now();
     if (!pacePasoV1UsabaPace(getState())) {
       setState({ pasoV1: { at: at, previo: false } });
@@ -26679,6 +26709,10 @@ Object.assign(window, { PremiumInvitacion, PremiumAvisoPrueba, PremiumPasoV1, Pa
 
 
 
+
+
+
+
 const { useState: useStatePTP, useEffect: useEffectPTP } = React;
 
 function premiumTrasPausaToca(s) {
@@ -26697,8 +26731,8 @@ function PremiumTrasPausa() {
   if (!toca || cerrada) return null;
   return (
     React.createElement("div", { "data-pace-premium-tras-pausa": true, style: premiumTrasPausaStyles.caja },
-    React.createElement("div", { style: premiumTrasPausaStyles.titulo }, t('premium.tras.titulo')),
-    React.createElement("p", { style: premiumTrasPausaStyles.texto }, t('premium.tras.texto')),
+    React.createElement("div", { style: premiumTrasPausaStyles.titulo }, t(paceTextoV1('premium.tras.abierto.titulo'))),
+    React.createElement("p", { style: premiumTrasPausaStyles.texto }, t(paceTextoV1('premium.tras.abierto.texto'))),
     React.createElement("div", { style: premiumTrasPausaStyles.fila },
     React.createElement("button", { type: "button", "data-pace-premium-tras-ahora-no": true, onClick: () => setCerrada(true), style: premiumTrasPausaStyles.ahoraNo },
     t('premium.tras.ahoraNo')
@@ -51084,7 +51118,7 @@ function OnbCompletoPaso(_ref) {let { modo, onFin, fuera } = _ref;
 
 
   const nativo = !!(window.paceTiendaCanal && window.paceTiendaCanal() !== 'web');
-  const todoAbierto = abierto || window.PREMIUM_ABIERTO_HASTA_V1 === true;
+  const todoAbierto = abierto || paceAbiertoHastaV1();
 
   return (
     React.createElement(React.Fragment, null,
@@ -51102,6 +51136,10 @@ function OnbCompletoPaso(_ref) {let { modo, onFin, fuera } = _ref;
     React.createElement("p", { "data-pace-onb-precios": true, style: onbCompletoStyles.precios },
     tn(abierto ? paceTextoV1('premium.onb.abierto.precios') : dias ? 'premium.onb.precios' : 'premium.onb.precios.sin', { vida: vida.precio, mes: mes.precio, dias })
     ),
+
+
+    abierto && !mes && vida &&
+    React.createElement("p", { "data-pace-onb-precios": true, style: onbCompletoStyles.precios }, tn(paceTextoV1('premium.onb.abierto.vida'), { vida: vida.precio })),
 
     soloVida && React.createElement("p", { "data-pace-onb-precios": true, style: onbCompletoStyles.precios }, tn('premium.onb.vida.sola', { vida: vida.precio })),
     abierto ?
@@ -54588,7 +54626,7 @@ Object.assign(window, { ritmoCartaStyles, RitmoCartaLeida, RitmoCartaVentana, ri
 
 function paceLunesToca(s) {
   try {
-    if (window.PREMIUM_ABIERTO_HASTA_V1 === true) return false;
+    if (paceAbiertoHastaV1()) return false;
     if (typeof puedeAprender !== 'function' || puedeAprender()) return false;
     if (!s || s.firstSeen == null) return false;
     return new Date().getDay() === 1;

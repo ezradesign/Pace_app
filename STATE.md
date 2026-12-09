@@ -1,6 +1,6 @@
 # PACE · Estado
 
-**Versión:** v0.222.0 · 9 dic. 2026, en la rama `claude/pulido-frontend-26nov` hasta el «júntalo» de Ez (el pulido del 26 nov.: letra de 12 px, la home se calla durante un Foco). En `main`, la 0.221.0 (la primera impresión, juntada el 9 dic.). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
+**Versión:** v0.223.0 · 9 dic. 2026, en la rama `claude/web-cobra-9dic` hasta el «júntalo» de Ez (la web cobra sin cerrar las apps). En `main`, la 0.222.0 (el pulido del 26 nov., juntado el 9 dic.). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
 romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 
 ## Punto de partida (25 nov.)
@@ -18,12 +18,13 @@ Ez lo pida. La dirección siguiente es la **«A»**: avisos durante la jornada s
 - **Android**: cada push a `main` compila el APK y el AAB firmado (`pace-play-vX.Y.Z`). **iPhone**, dentro de v1: TestFlight se
   sube desde GitHub sin Mac. La 0.205.0 está en revisión en la prueba cerrada de Play y en TestFlight desde el 15 nov.
 - **La app**, entera: Foco, Respira, Mueve, Estira, Hidrátate, logros, Estadísticas con «Qué te ayuda» y «A tu ritmo».
-  PACE completo, abierto para todos hasta v1 (`PREMIUM_ABIERTO_HASTA_V1`); la compra de las tres tiendas está escrita y
-  apagada hasta las altas (0.211.0). Los Caminos, ocultos hasta después de v1 (`SHOW_CAMINOS`).
+  PACE completo, abierto por canal (`paceAbiertoHastaV1`, 0.223.0): en Android y el iPhone, hasta v1
+  (`PREMIUM_ABIERTO_HASTA_V1`); en la web, hasta que su tienda tenga el enlace de pago de Stripe. La web vende solo el de por
+  vida, a 9,99 € «precio de lanzamiento» (sin tachar nada). La compra de las apps, escrita y apagada hasta las altas. Los Caminos, ocultos hasta después de v1 (`SHOW_CAMINOS`).
 
 ## Lo siguiente
 
-**Decisión de Ez (9 dic.):** Android e iPhone siguen con PACE completo abierto; la web empieza a cobrar cuanto antes (el interruptor `PREMIUM_ABIERTO_HASTA_V1`, por canal).
+**Decisión de Ez (9 dic.):** Android e iPhone siguen con PACE completo abierto; la web cobra cuanto antes y es el campo de pruebas. Montado en la 0.223.0: el día que Ez pegue el enlace de Stripe en `PACE_TIENDA_WEB.enlaces.vida` (y `ENLACE_VIDA` de /premium), la web se cierra sola y quien ya la usaba recibe su semana.
 
 El orden hasta v1 está en `ROADMAP.md` («Lo que queda hasta v1.0», al día el 23 nov.). El tramo de código está hecho: **la
 fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han empezado, y las altas de Ez para cobrar.**
