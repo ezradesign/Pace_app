@@ -171,8 +171,9 @@ const sidebarStyles = {
     display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 7,
     marginBottom: 9,
   },
+  /* A 11 px, como el rótulo, aunque la letra pequeña de la app sea de 12 (Ez, 9 dic. 2026: C). */
   fecha: {
-    fontSize: 'var(--size-meta)', letterSpacing: 'var(--track-meta)',
+    fontSize: 11, letterSpacing: 'var(--track-meta)',
     textTransform: 'uppercase', color: 'var(--ink-3)',
   },
 

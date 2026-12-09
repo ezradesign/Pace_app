@@ -191,6 +191,9 @@ if (typeof document !== 'undefined' && !document.getElementById('pace-sidebar-re
        --pace-capsula-p lo pone SidebarWeek (alto ÷ 40). Los días pasados, más suaves.
        Sin «color-mix» (navegadores viejos) queda el oliva a media opacidad, que es
        como era. */
+    /* Los rótulos de la barra lateral («Hoy», «Para ahora», «Bibliotecas»…) se quedan a 11 px, como antes del
+       pulido del 26 nov.: Ez, 9 dic. 2026, C («volver a como estaban»). El resto de la app sigue a 12. */
+    [data-pace-sidebar] .pace-meta { font-size: 11px; line-height: inherit; }
     [data-pace-sidebar] [data-pace-capsula] { box-shadow: inset 0 0 0 1px var(--line); }
     [data-pace-sidebar] [data-futuro="1"] [data-pace-capsula] { opacity: .55; }
     /* Un día sin nada es un punto al pie, no una cápsula vacía, que parecía un campo de formulario
