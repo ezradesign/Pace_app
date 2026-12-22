@@ -380,10 +380,12 @@ test('nº 8 · al encenderlo se pide el permiso ahí mismo; si se niega, la lín
   expect(await pedidos(page), 'al guardar volvió a enseñar la ventana del permiso').toBe(1);
 });
 
-test('en la web no hay interruptor: sin servidor no puede avisar con PACE cerrado', async ({ page, context }) => {
+/* En su sitio, la web del ordenador tiene desde el 22 dic. 2026 el del aviso que salta solo
+   (recordar.spec.js), que sí puede: pide PACE abierto. */
+test('en la web no hay interruptor de la hora de entrada: sin servidor no puede avisar con PACE cerrado', async ({ page, context }) => {
   await sembrar(context, { ritmo: { semanaTipo: SEMANA, horario: HORARIO } });
   await irAlArtefacto(page);
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('pace:ritmo-semana')));
   await expect(page.locator('[data-pace-semana-hoja]')).toBeVisible();
-  await expect(page.locator('[data-pace-semana-aviso]')).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: 'Avísame a mi hora de entrada' })).toHaveCount(0);
 });

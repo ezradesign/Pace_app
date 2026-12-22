@@ -214,14 +214,19 @@ function OnbLogo() {
 function OnbSemanaPaso({ state, ultima, onSeguir, borrador, onBorrador }) {
   const { t } = useT();
   const b = useRitmoSemanaBorrador(state, borrador);
+  const rec = useRitmoRecordar(state, borrador ? borrador.recordar : null);
   /* El borrador sube a la bienvenida en cada cambio: «← Atrás» desmonta este paso. */
-  useEffectONBS(() => { onBorrador({ dias: b.dias, horas: b.horas }); }, [b.dias, b.horas]);
-  const guardar = (tipo) => { ritmoGuardarSemana(tipo, b.horas); onSeguir(); };
+  useEffectONBS(() => { onBorrador({ dias: b.dias, horas: b.horas, recordar: rec.quiere }); }, [b.dias, b.horas, rec.quiere]);
+  const guardar = (tipo) => { ritmoGuardarSemana(tipo, b.horas); if (tipo) rec.guardar(); onSeguir(); };
   return (
     <React.Fragment>
       <h2 style={onboardingStyles.title}>{t('ritmo.st.titulo')}</h2>
       <p style={onboardingStyles.lede}>{t('ritmo.st.sub')}</p>
-      <RitmoSemanaEditor dias={b.dias} onDias={b.setDias} horario={b.horario} onHora={b.onHora} />
+      {/* Los dos en un hijo: el reveal cuenta seis. */}
+      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <RitmoSemanaEditor dias={b.dias} onDias={b.setDias} horario={b.horario} onHora={b.onHora} />
+        <RitmoSemanaRecordar rec={rec} />
+      </div>
       <button data-pace-cta data-pace-semana-guardar onClick={() => guardar(b.dias)} style={onboardingStyles.cta}>
         {t(ultima ? 'onboarding.welcome.cta' : 'onboarding.next')}
       </button>

@@ -4775,6 +4775,14 @@ Object.assign(window.PACE_STRINGS.es, {
   'ritmo.st.aria': '{dia}, {tipo}',
   'ritmo.st.ajustes': 'Tu semana',
 
+  'notify.recordar.titulo': 'Una pausa: {plato} · {min} min',
+  'notify.recordar.cuerpo': 'Cuando te venga bien.',
+  'notify.recordar.muestra': 'Así te avisaré cuando toque parar.',
+  'ritmo.st.ajustes.avisos': 'Tu semana y recordatorios',
+  'notify.recordar.ahora': 'Ahora',
+  'notify.recordar.luego': 'En 10 min',
+  'ritmo.st.recordar.verbo': 'Recuérdame',
+  'ritmo.st.recordar.resto': 'parar cada 50 min, con PACE abierto',
   'ritmo.st.aviso.verbo': 'Avísame',
   'ritmo.st.aviso.resto': 'a mi hora de entrada',
   'ritmo.manana.titulo': 'Hoy, como cada {dia}',
@@ -4973,6 +4981,14 @@ Object.assign(window.PACE_STRINGS.en, {
   'ritmo.st.guardar': 'Save my week',
   'ritmo.st.aria': '{dia}, {tipo}',
   'ritmo.st.ajustes': 'Your week',
+  'notify.recordar.titulo': 'A break: {plato} · {min} min',
+  'notify.recordar.cuerpo': 'Whenever it suits you.',
+  'notify.recordar.muestra': 'This is how I’ll remind you to pause.',
+  'ritmo.st.ajustes.avisos': 'Your week and reminders',
+  'notify.recordar.ahora': 'Now',
+  'notify.recordar.luego': 'In 10 min',
+  'ritmo.st.recordar.verbo': 'Remind me',
+  'ritmo.st.recordar.resto': 'to pause every 50 min, while PACE is open',
   'ritmo.st.aviso.verbo': 'Remind me',
   'ritmo.st.aviso.resto': 'at my start time',
   'ritmo.manana.titulo': 'Today, like every {dia}',
@@ -7976,7 +7992,7 @@ const LS_KEY = 'pace.state.v2';
 
 
 
-const PACE_VERSION = 'v0.222.1';
+const PACE_VERSION = 'v0.224.0';
 
 
 
@@ -12989,6 +13005,110 @@ function ritmoPausaTrasBloque(s, endsAt) {
 
 Object.assign(window, { ritmoAviso, ritmoAvisoFin, ritmoAvisoFijo, ritmoPausaTrasBloque });
 ;Object.assign(window, { ritmoAviso, ritmoAvisoFin, ritmoAvisoTras, ritmoAvisoFijo, ritmoPausaTrasBloque });
+})();
+</script>
+  <!-- ritmo.recordar: cuándo salta solo el aviso de parar (Ez, 22 dic. 2026). Pura; la pone a andar
+       ui/recordar.web.js. -->
+  <script>
+;(function () {
+/* PACE · Foco · Cuerpo
+   Copyright © 2026 ezradesign
+   Licensed under the Elastic License 2.0 — see LICENSE
+
+   ritmo.recordar.js — LOS AVISOS QUE SALTAN SOLOS: LA REGLA
+   ============================================================
+   Un aviso para parar sin haber empezado un Foco (Ez, 22 dic. 2026: «solo notifica cuando es
+   necesario»). Aquí solo está CUÁNDO, sin navegador, sin estado y sin reloj propio: quien llama dice
+   qué hora es y qué pasa. Lo usa la web (ui/recordar.web.js) y es la misma regla que usará el
+   escritorio, que además sabrá si la persona no está delante (`ausente`).
+
+   Los valores son los que Ez aprobó el 9 dic. (P03): cada 50 min, «En 10 min», 30 s a la vista y 5 min
+   de respiro al volver. Un solo aviso a la vez y ninguno atrasado: tras un hueco no sale una ráfaga.
+
+   LO QUE PASA (`c`), de lo que más manda a lo que menos:
+     activo    encendido por la persona
+     jornada   dentro de su horario de hoy y fuera de la comida
+     haciendo  un Foco (también en pausa), una pausa o una sesión: tienen sus propios avisos
+     ausente   no está delante (solo lo sabe el escritorio)
+     reunion   una reunión conocida
+
+   Apagado, fuera de la jornada o haciendo algo, la cuenta vuelve a cero. En una reunión se sigue
+   sentado: la cuenta corre y el aviso espera a que acabe, con su respiro. Una ausencia no cuenta como
+   rato sentado ni como descanso.
+
+   `var`/`function` a propósito (un `const` no cruza la IIFE del artefacto). */
+
+var RECORDAR = {
+  cada: 50 * 60000,
+  luego: 10 * 60000,
+  visible: 30000,
+  respiro: 5 * 60000,
+
+  hueco: 150000
+};
+
+function recordarNuevo(ahora) {
+  return { visto: ahora, lleva: 0, espera: 0, luego: null, desde: null };
+}
+
+
+function recordarPaso(m, c, ahora) {
+  var r = Object.assign({}, m || recordarNuevo(ahora));
+  var dt = ahora - r.visto;
+  var hueco = dt < 0 || dt > RECORDAR.hueco;
+  var abierto = r.desde != null;
+  r.visto = ahora;
+  if (!c || !c.activo || !c.jornada || c.haciendo) {
+    return { m: recordarNuevo(ahora), que: abierto ? 'cerrar' : null };
+  }
+  if (hueco || c.ausente || c.reunion) {
+    if (c.reunion && !c.ausente && !hueco) r.lleva += dt;
+    r.espera = ahora + RECORDAR.respiro;
+    r.desde = null;
+
+    return { m: r, que: abierto ? 'cerrar' : null };
+  }
+  if (abierto) {
+    if (ahora - r.desde < RECORDAR.visible) return { m: r, que: null };
+    return { m: recordarNuevo(ahora), que: 'cerrar' };
+  }
+  r.lleva += dt;
+  var toca = r.luego != null ? ahora >= r.luego : r.lleva >= RECORDAR.cada;
+  if (!toca || ahora < r.espera) return { m: r, que: null };
+  r.luego = null;
+  r.desde = ahora;
+  return { m: r, que: 'avisar' };
+}
+
+
+function recordarResponder(m, respuesta, ahora) {
+  var r = recordarNuevo(ahora);
+  if (respuesta === 'luego') r.luego = ahora + RECORDAR.luego;
+  return r;
+}
+
+
+
+function recordarJornada(R, min) {
+  var tipo = R.dia && R.dia.opcion || R.habitual || RITMO_SEMANA_DEFECTO[(R.diaSemana || semanaISO(ritmoHoy()).diaSemana) - 1];
+  if (tipo === 'libre') return false;
+  var h = tipo === 'media' ? R.horario.media : R.horario;
+  if (min < h.inicio || min >= h.salida) return false;
+  if (tipo === 'media' || R.horario.sinComida) return true;
+  return min < R.horario.comida || min >= R.horario.comida + R.horario.comidaDur;
+}
+
+
+
+function recordarRutina(s, vez) {
+  var pozos = ritmoPozos(s, ritmoHoy());
+  var cortas = function (l) {return (l || []).filter(function (r) {return r.min >= 1 && r.min <= 3;});};
+  var a = cortas(pozos.estira),b = cortas(pozos.mueve);
+  var turno = vez % 2 ? [b, a] : [a, b];
+  var l = turno[0].length ? turno[0] : turno[1];
+  return l.length ? l[Math.floor(vez / 2) % l.length] : null;
+}
+;Object.assign(window, { RECORDAR, recordarNuevo, recordarPaso, recordarResponder, recordarJornada, recordarRutina });
 })();
 </script>
   <!-- El dia en el calendario: lo puro (eventos, .ics, reuniones como tramos), Google y
@@ -21375,6 +21495,152 @@ function paceEntradaEncender() {
 
 Object.assign(window, { paceEntradaAvisos, paceEntradaPoner, paceEntradaEncender, paceEntradaQuitar });
 ;Object.assign(window, { PACE_ENTRADA_PRIMER_ID, PACE_ENTRADA_DIAS, PACE_ENTRADA_CANAL, PACE_ENTRADA_CANAL_MUDO, PACE_ENTRADA_CANAL_VIEJO, PACE_ENTRADA_SONIDO, PACE_ENTRADA_SONIDO_IOS, paceEntradaTexto, PACE_ENTRADA_MADRUGADA, ritmoEntradaPrimera, paceEntradaAvisos, PACE_ENTRADA_CLAVE, _paceEntrada, paceEntradaLeer, paceEntradaGuardar, paceEntradaPoner, paceEntradaNotificacion, paceEntradaCanales, paceEntradaExacta, paceEntradaPonerYa, PACE_ENTRADA_TOPE_MS, paceEntradaQuitar, paceEntradaEncender });
+})();
+</script>
+  <!-- recordar.web: el aviso que salta solo, en la web del ordenador. Usa los textos de nativo.entrada. -->
+  <script>
+;(function () {
+/* PACE · Foco · Cuerpo
+   Copyright © 2026 ezradesign
+   Licensed under the Elastic License 2.0 — see LICENSE
+
+   recordar.web.js — LOS AVISOS QUE SALTAN SOLOS, EN LA WEB DEL ORDENADOR
+   ============================================================
+   Pone la regla de ritmo/ritmo.recordar.js a andar: cada 15 s mira qué pasa y enseña o quita el aviso
+   del sistema. Se enciende en «Tu semana» (`ritmo.recordar`), apagado de fábrica. Solo con PACE
+   abierto: una web cerrada no puede avisar, y el interruptor lo dice.
+
+   UN AVISO, UNA PESTAÑA: con dos abiertas avisa la que tiene el candado `pace-recordar`; al cerrarla lo
+   coge la otra. Lo que se contesta llega por el service worker a todas (`pace-recordar`), y abre la
+   rutina solo la que se pone delante.
+
+   La memoria vive en la página: al recargar, la cuenta empieza de cero en vez de suponer un rato.
+   No se ve una sesión abierta en OTRA pestaña; un Foco sí, que está en `pace.timer.v1`.
+
+   `var`/`function` a propósito (un `const` no cruza la IIFE del artefacto). */
+
+var RECORDAR_TAG = 'pace-recordar';
+var RECORDAR_TIC_MS = 15000;
+var _recordar = { m: null, vez: 0, candado: 'no' };
+
+
+function paceRecordarPuede() {
+  try {
+    if (typeof paceEsNativo === 'function' && paceEsNativo()) return false;
+    if (typeof Notification === 'undefined' || !Notification.requestPermission) return false;
+    return /^https?:$/.test(window.location.protocol) && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  } catch (e) {return false;}
+}
+
+function recordarHaciendo() {
+  if (typeof ritmoFocoCorriendo === 'function' && ritmoFocoCorriendo()) return true;
+  if (typeof pacePausaLleva === 'function' && pacePausaLleva() != null) return true;
+  return !!document.querySelector('[data-pace-session-root]');
+}
+
+function recordarContexto(s) {
+  var activo = !!(s && s.ritmo && s.ritmo.recordar === true) && window.PACE_CARA !== 'landing' &&
+  paceRecordarPuede() && Notification.permission === 'granted';
+  if (!activo) return { activo: false };
+  var R = ritmoDe(s),min = ritmoAhoraExacto();
+  return {
+    activo: true,
+    jornada: recordarJornada(R, min),
+    haciendo: recordarHaciendo(),
+    reunion: (R.ocupado || []).some(function (o) {return o && min >= o.desde && min < o.hasta;})
+  };
+}
+
+function recordarRegistro() {
+  var sw = navigator.serviceWorker;
+  return sw && sw.getRegistration ? sw.getRegistration().catch(function () {return null;}) : Promise.resolve(null);
+}
+
+
+
+function recordarCerrar() {
+  return recordarRegistro().then(function (reg) {
+    if (!reg || !reg.getNotifications) return null;
+    return reg.getNotifications({ tag: RECORDAR_TAG }).then(function (l) {(l || []).forEach(function (n) {n.close();});});
+  }).catch(function () {});
+}
+
+
+
+
+function recordarAvisar(s) {
+  var rutina = recordarRutina(s, _recordar.vez++);
+  if (!rutina) return;
+  var t = function (k, v) {return paceEntradaTexto(s, k, v);};
+  recordarCerrar().then(recordarRegistro).then(function (reg) {
+    if (!reg || !reg.showNotification) return null;
+    return reg.showNotification(t('notify.recordar.titulo', { plato: ritmoNombre(rutina, t, s.lang), min: rutina.min }), {
+      body: t('notify.recordar.cuerpo'), icon: '/icons/icon-192.png', badge: '/icons/icon-192.png',
+      tag: RECORDAR_TAG, silent: true, requireInteraction: true, data: { pace: RECORDAR_TAG, rutina: rutina.id },
+      actions: [{ action: 'ahora', title: t('notify.recordar.ahora') }, { action: 'luego', title: t('notify.recordar.luego') }]
+    });
+  }).catch(function () {});
+}
+
+
+
+
+function recordarMuestra() {
+  var s = getState(),rutina = recordarRutina(s, _recordar.vez);
+  if (!rutina || !navigator.serviceWorker) return;
+  var t = function (k, v) {return paceEntradaTexto(s, k, v);};
+  var poner = function (reg) {
+    return reg.showNotification(t('notify.recordar.titulo', { plato: ritmoNombre(rutina, t, s.lang), min: rutina.min }), {
+      body: t('notify.recordar.muestra'), icon: '/icons/icon-192.png', badge: '/icons/icon-192.png',
+      tag: RECORDAR_TAG, silent: true, data: { pace: RECORDAR_TAG }
+    });
+  };
+  recordarCerrar().then(recordarRegistro).then(poner).
+  catch(function () {return navigator.serviceWorker.ready.then(poner);}).catch(function () {});
+}
+
+
+function recordarMio() {
+  if (_recordar.candado === 'no') {
+    if (!(navigator.locks && navigator.locks.request)) {_recordar.candado = 'mio';return true;}
+    _recordar.candado = 'pedido';
+    navigator.locks.request(RECORDAR_TAG, function () {_recordar.candado = 'mio';return new Promise(function () {});}).
+    catch(function () {_recordar.candado = 'no';});
+  }
+  return _recordar.candado === 'mio';
+}
+
+function recordarTic() {
+  try {
+    var s = getState(),c = recordarContexto(s);
+    if (!c.activo && !_recordar.m) return;
+    if (c.activo && !recordarMio()) return;
+    var paso = recordarPaso(_recordar.m, c, Date.now());
+    _recordar.m = c.activo ? paso.m : null;
+    if (paso.que === 'avisar') recordarAvisar(s);
+    if (paso.que === 'cerrar') recordarCerrar();
+  } catch (e) {}
+}
+
+
+function recordarContestado(d) {
+  if (_recordar.m) _recordar.m = recordarResponder(_recordar.m, d.respuesta, Date.now());
+  if (d.respuesta !== 'ahora' || !d.tuya || !d.rutina) return;
+  if (recordarHaciendo() || typeof paceHayDialogo === 'function' && paceHayDialogo()) return;
+  window.dispatchEvent(new CustomEvent('pace:sidebar-action', { detail: { kind: 'suggest', targetId: d.rutina } }));
+}
+
+(function recordarArranca() {
+  try {
+    if (navigator.serviceWorker) {
+      navigator.serviceWorker.addEventListener('message', function (e) {
+        if (e.data && e.data.type === RECORDAR_TAG) recordarContestado(e.data);
+      });
+    }
+    setInterval(recordarTic, RECORDAR_TIC_MS);
+  } catch (e) {}
+})();
+;Object.assign(window, { RECORDAR_TAG, RECORDAR_TIC_MS, _recordar, paceRecordarPuede, recordarHaciendo, recordarContexto, recordarRegistro, recordarCerrar, recordarAvisar, recordarMuestra, recordarMio, recordarTic, recordarContestado });
 })();
 </script>
   <!-- valoracion: la ventana de la tienda para valorar PACE, una vez, tras la quinta pausa
@@ -31421,6 +31687,18 @@ Object.assign(window, { paceSobreApuntar, paceSobreLista, paceSobreHoy, PaceSobr
      es, en — las líneas, de una en una y cortas. */
 
 const PACE_NOVEDADES = [
+{
+  id: 'recuerdame-parar',
+  desde: '2026-12-22',
+  es: [
+  'En el ordenador, PACE puede recordarte que pares sin que empieces un Foco: cada 50 min, dentro de tus horas.',
+  'Se enciende en Ajustes, en «Tu semana y recordatorios». Vienen apagados y piden PACE abierto.'],
+
+  en: [
+  'On a computer, PACE can remind you to pause without starting a Focus: every 50 min, within your hours.',
+  'Turn it on in Settings, under “Your week and reminders”. It’s off by default and needs PACE open.']
+
+},
 {
   id: 'aro-lleva-la-jornada',
   desde: '2026-11-26',
@@ -47876,7 +48154,7 @@ function TweaksPanel(_ref) {let { open, onClose } = _ref;
 
 
 
-    React.createElement(AjustesSeccion, { titulo: t('settings.sec.sesiones'), accion: { texto: t('ritmo.st.ajustes'), onClick: ritmoSemanaAbrir } },
+    React.createElement(AjustesSeccion, { titulo: t('settings.sec.sesiones'), accion: { texto: t(paceRecordarPuede() ? 'ritmo.st.ajustes.avisos' : 'ritmo.st.ajustes'), onClick: ritmoSemanaAbrir } },
 
 
     canNotify && (() => {
@@ -50988,14 +51266,19 @@ function OnbLogo() {
 function OnbSemanaPaso(_ref4) {let { state, ultima, onSeguir, borrador, onBorrador } = _ref4;
   const { t } = useT();
   const b = useRitmoSemanaBorrador(state, borrador);
+  const rec = useRitmoRecordar(state, borrador ? borrador.recordar : null);
 
-  useEffectONBS(() => {onBorrador({ dias: b.dias, horas: b.horas });}, [b.dias, b.horas]);
-  const guardar = (tipo) => {ritmoGuardarSemana(tipo, b.horas);onSeguir();};
+  useEffectONBS(() => {onBorrador({ dias: b.dias, horas: b.horas, recordar: rec.quiere });}, [b.dias, b.horas, rec.quiere]);
+  const guardar = (tipo) => {ritmoGuardarSemana(tipo, b.horas);if (tipo) rec.guardar();onSeguir();};
   return (
     React.createElement(React.Fragment, null,
     React.createElement("h2", { style: onboardingStyles.title }, t('ritmo.st.titulo')),
     React.createElement("p", { style: onboardingStyles.lede }, t('ritmo.st.sub')),
+
+    React.createElement("div", { style: { width: '100%', display: 'flex', flexDirection: 'column', gap: 18 } },
     React.createElement(RitmoSemanaEditor, { dias: b.dias, onDias: b.setDias, horario: b.horario, onHora: b.onHora }),
+    React.createElement(RitmoSemanaRecordar, { rec: rec })
+    ),
     React.createElement("button", { "data-pace-cta": true, "data-pace-semana-guardar": true, onClick: () => guardar(b.dias), style: onboardingStyles.cta },
     t(ultima ? 'onboarding.welcome.cta' : 'onboarding.next')
     ),
@@ -54163,19 +54446,53 @@ function RitmoSemanaRaiz() {
 
 
 
-function RitmoSemanaAviso(_ref3) {let { on, onChange, nota } = _ref3;
+
+
+function RitmoSemanaAviso(_ref3) {let { on, onChange, nota, clave } = _ref3;
   const { t } = useT();
+  const k = 'ritmo.st.' + (clave || 'aviso');
   return (
     React.createElement("div", { "data-pace-semana-aviso": true, style: ritmoSemanaStyles.aviso },
-    React.createElement("span", { style: ritmoSemanaStyles.avisoFrase }, React.createElement("b", { style: ritmoSemanaStyles.nombre }, t('ritmo.st.aviso.verbo')), " ", t('ritmo.st.aviso.resto')),
+    React.createElement("span", { style: ritmoSemanaStyles.avisoFrase }, React.createElement("b", { style: ritmoSemanaStyles.nombre }, t(k + '.verbo')), " ", t(k + '.resto')),
     React.createElement("button", { type: "button", role: "switch", "aria-checked": on ? 'true' : 'false', className: "pace-aj-sw",
-      "aria-label": t('ritmo.st.aviso.verbo') + ' ' + t('ritmo.st.aviso.resto'), onClick: () => onChange(!on) }),
+      "aria-label": t(k + '.verbo') + ' ' + t(k + '.resto'), onClick: () => onChange(!on) }),
     nota && React.createElement("div", { className: "pace-aj-nota", "data-pace-semana-aviso-nota": true, style: ritmoSemanaStyles.avisoNota }, nota)
     ));
 
 }
 
-function RitmoSemanaHoja(_ref4) {let { onClose } = _ref4;
+
+
+function useRitmoRecordar(state, inicial) {
+  const puede = typeof paceRecordarPuede === 'function' && paceRecordarPuede();
+  const [quiere, setQuiere] = useStateRST(() => typeof inicial === 'boolean' ? inicial : !!(state && state.ritmo && state.ritmo.recordar === true));
+  const [permiso, setPermiso] = useStateRST(() => puede ? Notification.permission : 'denied');
+  const on = quiere && permiso !== 'denied';
+  return {
+    puede, quiere, on, bloqueado: quiere && permiso === 'denied',
+    cambiar: () => {
+      setQuiere(!on);
+      if (on) return;
+      if (permiso === 'granted') {recordarMuestra();return;}
+      if (permiso === 'denied') return;
+      try {
+        Promise.resolve(Notification.requestPermission()).then(() => {
+          setPermiso(Notification.permission);
+          if (Notification.permission === 'granted') recordarMuestra();
+        }, () => {});
+      } catch (e) {}
+    },
+    guardar: () => {if (puede) ritmoGuardar(() => ({ recordar: quiere }));}
+  };
+}
+function RitmoSemanaRecordar(_ref4) {let { rec } = _ref4;
+  const { t } = useT();
+  if (!rec.puede) return null;
+  return React.createElement(RitmoSemanaAviso, { clave: "recordar", on: rec.on, onChange: rec.cambiar,
+    nota: rec.bloqueado ? t('settings.notify.blocked.' + paceNavegador()) : null });
+}
+
+function RitmoSemanaHoja(_ref5) {let { onClose } = _ref5;
   const { t } = useT();
   const [state] = usePace();
   const b = useRitmoSemanaBorrador(state);
@@ -54199,8 +54516,10 @@ function RitmoSemanaHoja(_ref4) {let { onClose } = _ref4;
     if (!v || permiso === 'granted' || permiso === 'denied') return;
     try {Promise.resolve(paceNativoAvisoPedir()).then(() => setPermiso(paceNativoAvisoPermiso()), () => {});} catch (e) {}
   };
+  const rec = useRitmoRecordar(state);
   const guardar = (tipo) => {
     ritmoGuardarSemana(tipo, b.horas);
+    rec.guardar();
     if (movil) {
       ritmoGuardar(() => ({ avisoEntrada: aviso }));
 
@@ -54215,6 +54534,7 @@ function RitmoSemanaHoja(_ref4) {let { onClose } = _ref4;
     React.createElement(RitmoSemanaEditor, { dias: b.dias, onDias: b.setDias, horario: b.horario, onHora: b.onHora }),
     movil && React.createElement(RitmoSemanaAviso, { on: aviso && !bloqueado, onChange: () => ponerAviso(!aviso),
       nota: aviso && bloqueado ? t('settings.notify.blocked.' + pacePlataformaNativa()) : null }),
+    React.createElement(RitmoSemanaRecordar, { rec: rec }),
 
     typeof RitmoAprendido === 'function' && React.createElement(RitmoAprendido, { state: state }),
     React.createElement("div", { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 } },
@@ -54260,8 +54580,8 @@ const ritmoSemanaStyles = {
   saltar: { fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 14, color: 'var(--ink-3)', background: 'transparent', border: 'none', padding: '8px 10px', cursor: 'pointer' }
 };
 
-Object.assign(window, { RitmoSemanaGlifo, RitmoSemanaEditor, RitmoSemanaAviso, useRitmoSemanaBorrador, ritmoSemanaAbrir, RitmoSemanaRaiz, RitmoSemanaHoja });
-;Object.assign(window, { RitmoSemanaGlifo, RitmoSemanaEditor, useRitmoSemanaBorrador, ritmoSemanaAbrir, RitmoSemanaRaiz, RitmoSemanaAviso, RitmoSemanaHoja });
+Object.assign(window, { RitmoSemanaGlifo, RitmoSemanaEditor, RitmoSemanaAviso, useRitmoSemanaBorrador, useRitmoRecordar, RitmoSemanaRecordar, ritmoSemanaAbrir, RitmoSemanaRaiz, RitmoSemanaHoja });
+;Object.assign(window, { RitmoSemanaGlifo, RitmoSemanaEditor, useRitmoSemanaBorrador, ritmoSemanaAbrir, RitmoSemanaRaiz, RitmoSemanaAviso, useRitmoRecordar, RitmoSemanaRecordar, RitmoSemanaHoja });
 })();
 </script>
   <script>

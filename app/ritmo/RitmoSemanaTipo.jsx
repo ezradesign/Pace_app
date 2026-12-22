@@ -107,16 +107,50 @@ function RitmoSemanaRaiz() {
    SIN PERMISO DE AVISOS, LO DICE (novena pasada externa, nº 8): debajo, la nota de la fila de avisos
    de Ajustes, con sus palabras («Los avisos de PACE están desactivados en los ajustes de Android»),
    que es donde se activa: ni el complemento ni Ajustes tienen cómo abrir esa pantalla. */
-function RitmoSemanaAviso({ on, onChange, nota }) {
+/* EN LA WEB DEL ORDENADOR, EN ESE SITIO, EL AVISO QUE SALTA SOLO (`clave="recordar"`; Ez, 22 dic. 2026):
+   va con las horas porque solo avisa dentro de ellas (ui/recordar.web.js). */
+function RitmoSemanaAviso({ on, onChange, nota, clave }) {
   const { t } = useT();
+  const k = 'ritmo.st.' + (clave || 'aviso');
   return (
     <div data-pace-semana-aviso style={ritmoSemanaStyles.aviso}>
-      <span style={ritmoSemanaStyles.avisoFrase}><b style={ritmoSemanaStyles.nombre}>{t('ritmo.st.aviso.verbo')}</b> {t('ritmo.st.aviso.resto')}</span>
+      <span style={ritmoSemanaStyles.avisoFrase}><b style={ritmoSemanaStyles.nombre}>{t(k + '.verbo')}</b> {t(k + '.resto')}</span>
       <button type="button" role="switch" aria-checked={on ? 'true' : 'false'} className="pace-aj-sw"
-        aria-label={t('ritmo.st.aviso.verbo') + ' ' + t('ritmo.st.aviso.resto')} onClick={() => onChange(!on)} />
+        aria-label={t(k + '.verbo') + ' ' + t(k + '.resto')} onClick={() => onChange(!on)} />
       {nota && <div className="pace-aj-nota" data-pace-semana-aviso-nota style={ritmoSemanaStyles.avisoNota}>{nota}</div>}
     </div>
   );
+}
+
+/* El de la web, para la hoja y para la bienvenida: encenderlo pide el permiso del navegador dentro del
+   toque y, con él, enseña una muestra. `inicial` es lo que la bienvenida guarda al ir «← Atrás». */
+function useRitmoRecordar(state, inicial) {
+  const puede = typeof paceRecordarPuede === 'function' && paceRecordarPuede();
+  const [quiere, setQuiere] = useStateRST(() => (typeof inicial === 'boolean' ? inicial : !!(state && state.ritmo && state.ritmo.recordar === true)));
+  const [permiso, setPermiso] = useStateRST(() => (puede ? Notification.permission : 'denied'));
+  const on = quiere && permiso !== 'denied';
+  return {
+    puede, quiere, on, bloqueado: quiere && permiso === 'denied',
+    cambiar: () => {
+      setQuiere(!on);
+      if (on) return;
+      if (permiso === 'granted') { recordarMuestra(); return; }
+      if (permiso === 'denied') return;
+      try {
+        Promise.resolve(Notification.requestPermission()).then(() => {
+          setPermiso(Notification.permission);
+          if (Notification.permission === 'granted') recordarMuestra();
+        }, () => {});
+      } catch (e) {}
+    },
+    guardar: () => { if (puede) ritmoGuardar(() => ({ recordar: quiere })); },
+  };
+}
+function RitmoSemanaRecordar({ rec }) {
+  const { t } = useT();
+  if (!rec.puede) return null;
+  return <RitmoSemanaAviso clave="recordar" on={rec.on} onChange={rec.cambiar}
+    nota={rec.bloqueado ? t('settings.notify.blocked.' + paceNavegador()) : null} />;
 }
 
 function RitmoSemanaHoja({ onClose }) {
@@ -143,8 +177,10 @@ function RitmoSemanaHoja({ onClose }) {
     if (!v || permiso === 'granted' || permiso === 'denied') return;
     try { Promise.resolve(paceNativoAvisoPedir()).then(() => setPermiso(paceNativoAvisoPermiso()), () => {}); } catch (e) {}
   };
+  const rec = useRitmoRecordar(state);
   const guardar = (tipo) => {
     ritmoGuardarSemana(tipo, b.horas);
+    rec.guardar();
     if (movil) {
       ritmoGuardar(() => ({ avisoEntrada: aviso }));
       /* Si aún no se ha contestado, encenderlo pide el permiso dentro de este toque; negado, no se vuelve
@@ -159,6 +195,7 @@ function RitmoSemanaHoja({ onClose }) {
         <RitmoSemanaEditor dias={b.dias} onDias={b.setDias} horario={b.horario} onHora={b.onHora} />
         {movil && <RitmoSemanaAviso on={aviso && !bloqueado} onChange={() => ponerAviso(!aviso)}
           nota={aviso && bloqueado ? t('settings.notify.blocked.' + pacePlataformaNativa()) : null} />}
+        <RitmoSemanaRecordar rec={rec} />
         {/* Lo que el motor de la semana ha aprendido, con su «Olvidar» (RitmoCarta.jsx). */}
         {typeof RitmoAprendido === 'function' && <RitmoAprendido state={state} />}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
@@ -204,4 +241,4 @@ const ritmoSemanaStyles = {
   saltar: { fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 14, color: 'var(--ink-3)', background: 'transparent', border: 'none', padding: '8px 10px', cursor: 'pointer' },
 };
 
-Object.assign(window, { RitmoSemanaGlifo, RitmoSemanaEditor, RitmoSemanaAviso, useRitmoSemanaBorrador, ritmoSemanaAbrir, RitmoSemanaRaiz, RitmoSemanaHoja });
+Object.assign(window, { RitmoSemanaGlifo, RitmoSemanaEditor, RitmoSemanaAviso, useRitmoSemanaBorrador, useRitmoRecordar, RitmoSemanaRecordar, ritmoSemanaAbrir, RitmoSemanaRaiz, RitmoSemanaHoja });
