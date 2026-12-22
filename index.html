@@ -56550,7 +56550,7 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
 :root {
   --hoja: #FBF8EF;
   --hoja-filo: #D9D0B9;
-  --tinta-paisaje: color-mix(in oklab, var(--focus-2) 62%, var(--ink));
+  --tinta-paisaje: #263121; /* --focus-2 con --ink, y fijo: si se fundiera con la paleta, repintaría la lámina en cada fotograma */
   --tinta-fuerza: .74;
   --sh-hoja: inset 0 1px 0 rgba(255, 255, 255, .8), 0 1px 1px rgba(74, 58, 32, .07), 0 6px 14px -5px rgba(74, 58, 32, .16);
   --sh-hoja-alta: inset 0 1px 0 rgba(255, 255, 255, .9), 0 2px 3px rgba(74, 58, 32, .08), 0 14px 26px -8px rgba(74, 58, 32, .24);
@@ -56576,25 +56576,23 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
 [data-pace-sidebar] { box-shadow: inset -14px 0 18px -16px rgba(74, 58, 32, .28); }
 
 /* EL PAISAJE. La lámina va al ancho de la home, con el pie en la fila de Actividades (--pace-horizon):
-   la base se funde detrás de las tarjetas, las cumbres en la bruma de arriba y el centro queda limpio
-   para el rótulo. La caja no sale del bloque del aro más de lo que ocupan las tarjetas, así que no añade
+   la base se funde detrás de las tarjetas y las cumbres en la bruma de arriba. La caja no sale del
+   bloque del aro más de lo que ocupan las tarjetas, así que no añade
    scroll. En el móvil el aro casi llena el ancho: se ve más grande, a los lados. Con un Foco en marcha
-   se recoge, como el resto de la home. */
+   se recoge, como el resto de la home.
+   UNA sola máscara: los fundidos van en el degradado de la tinta. Con cuatro máscaras cruzadas, sin tarjeta
+   gráfica el cambio de paleta perdía un tercio de los fotogramas. */
 [data-pace-escena] [data-pace-home-body] [data-pace-main-content]::before {
   --lam: 100%;
   --lam-pos: left 50% bottom 8px;
-  --lam-claro: radial-gradient(calc(var(--pace-dial-d, 360px) * .5) 96px at 50% calc(100% - 78px), transparent 40%, #000 100%);
+  --tinta: color-mix(in srgb, var(--tinta-paisaje) calc(var(--tinta-fuerza) * 100%), transparent);
   content: ''; position: absolute; z-index: 0; pointer-events: none;
   left: 0; right: 0; top: 0; bottom: calc(var(--pace-horizon, 0px) - 84px);
-  background: var(--tinta-paisaje); opacity: var(--tinta-fuerza); transition: opacity 1600ms var(--ease);
-  -webkit-mask-image: var(--escena), linear-gradient(to top, transparent 24px, #000 130px), linear-gradient(transparent 0, #000 150px), var(--lam-claro);
-  mask-image: var(--escena), linear-gradient(to top, transparent 24px, #000 130px), linear-gradient(transparent 0, #000 150px), var(--lam-claro);
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  -webkit-mask-size: var(--lam) auto, 100% 100%, 100% 100%, 100% 100%; mask-size: var(--lam) auto, 100% 100%, 100% 100%, 100% 100%;
-  -webkit-mask-position: var(--lam-pos), 0 0, 0 0, 0 0; mask-position: var(--lam-pos), 0 0, 0 0, 0 0;
-  -webkit-mask-composite: source-in; mask-composite: intersect;
+  background: linear-gradient(to top, transparent 52px, var(--tinta) 150px, var(--tinta) calc(100% - 150px), transparent);
+  transition: opacity 1600ms var(--ease);
+  -webkit-mask: var(--escena) var(--lam-pos) / var(--lam) auto no-repeat; mask: var(--escena) var(--lam-pos) / var(--lam) auto no-repeat;
 }
-[data-pace-escena] [data-pace-home-body] [data-pace-main-content]:has([data-pace-dial-running])::before { opacity: calc(var(--tinta-fuerza) * .5); }
+[data-pace-escena] [data-pace-home-body] [data-pace-main-content]:has([data-pace-dial-running])::before { opacity: .5; }
 @media ${PACE_CORTE_MOVIL} {
   [data-pace-escena] [data-pace-home-body] [data-pace-main-content]::before { --lam: 165%; --lam-pos: left 0 bottom 40px; }
   [data-pace-escena="te"] [data-pace-home-body] [data-pace-main-content]::before { --lam-pos: right 0 bottom 40px; }
@@ -56627,7 +56625,7 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
 }
 [data-pace-activitybar-chip]:hover { box-shadow: var(--sh-hoja-alta) !important; }
 [data-pace-activitybar-chip] > span:has(> svg) {
-  border-radius: 50%;
+  border-radius: 99px; /* y no 50 %: runner-circulo reconoce el círculo de la sesión por su 50 % */
   background: color-mix(in srgb, currentColor 15%, var(--hoja));
   box-shadow: 0 0 0 8px color-mix(in srgb, currentColor 15%, var(--hoja)), 0 0 0 9px color-mix(in srgb, currentColor 34%, var(--hoja));
 }

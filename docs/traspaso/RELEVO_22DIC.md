@@ -43,9 +43,12 @@ prisa mientras no haya Stripe: al ir detrás, se le junta `main` y toma un núme
   «El paisaje y el relieve» en `DESIGN_SYSTEM.md`. Las tintas salen de las láminas de los Caminos con `scripts/ingest-paisaje.py`.
 - **Para verlo:** https://claude-project-thread-v3sekz.paceweb.pages.dev. Para cambiar de escena, en la consola:
   `document.documentElement.setAttribute('data-pace-escena', 'te')` (manana, mediodia, tarde, noche, finde, junco, te).
-- **Pruebas:** `npm run verify` pasa. En la subida anterior (`7c965f6`) falló una sola prueba, `oscuro-2` de
-  `tests/caza-oscuro.spec.js`; el trozo 5 de 6 no llegó a terminar. La causa era el desenfoque de detrás de los diálogos, que
-  retrasaba el cambio de color del filtro. Está quitado en `89fd74c`; falta verlo en verde en el CI.
+- **Pruebas:** `npm run verify` pasa. El CI tumbó tres pruebas del diseño nuevo, ya arregladas sin tocarlas. Dos por lo que costaba de
+  pintar, que retrasaba los cambios de color: `oscuro-2` (el desenfoque de detrás de los diálogos) y los colores de
+  `tests/ajustes.spec.js` (las cuatro máscaras del paisaje, ahora una). La otra, `runner-circulo`, confundía el icono de las
+  tarjetas con el círculo de la sesión. En local, `home-luz-curva` falló una vez entre 81 pruebas y luego pasó 16 de 16: sin causa
+  encontrada. **Mira el CI de la última subida.** Si se añade un efecto a pantalla completa, medir antes el cambio de paleta:
+  tiene que acabar en 640 ms.
 - **Lo que falta:**
   1. **Ez genera los tres primeros dibujos** (la vaca, la nevada y el pueblo de noche) con `docs/product/PAISAJES_ENCARGOS.md`, que
      tiene los doce textos y dice qué hacer cuando lleguen.
@@ -65,6 +68,8 @@ prisa mientras no haya Stripe: al ir detrás, se le junta `main` y toma un núme
 
 - En `main`, `docs/product/DECISIONES_TECNICAS_VIGENTES.md` tiene marcas de conflicto (`<<<<<<<`) bajo la cabecera de la tabla. El
   PR #21 rehace ese archivo y ya no las tiene.
+- El lunes 21 dic. el CI de `main` salió en rojo cuatro veces por las mismas dos pruebas, `tests/sello-espera.spec.js` y
+  `tests/sellos-juntos.spec.js`, sin cambiar el código. Está sin mirar; puede que solo fallen en lunes.
 - No está en el repositorio: el prototipo de bandeja y las llaves y contraseñas, que tiene Ez. La página privada de comparación «Antes /
   Después» tampoco, pero la sustituye la vista previa del PR #22.
 
