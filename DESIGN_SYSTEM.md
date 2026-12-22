@@ -465,8 +465,8 @@ alturas ≤512px muy por debajo. Ver `docs/product/AUDITORIA_SISTEMA_PACE.md` §
 Tres planos: la **mesa** (`--paper` con grano), el **dibujo a tinta** y las **hojas** (`--hoja`, un punto más claras, con
 `--sh-hoja` y `--sh-hoja-alta` al pasar). El dibujo son las láminas de los Caminos pasadas a tinta sola
 (`scripts/ingest-paisaje.py`) y pintadas como máscara en `--tinta-paisaje`, así que valen para las dos paletas. Cambia con la
-hora (`app/paisaje/paisaje.js`): mañana, mediodía, tarde y noche, y la cabaña el fin de semana. Con un Foco en marcha se
-recoge a la mitad. `app/paisaje/relieve.css.jsx` solo pinta: no cambia ni un tamaño, y carga la última.
+hora (`app/paisaje/paisaje.js`): mañana, mediodía, tarde y noche, y la cabaña el fin de semana. Si un momento tiene varias
+escenas, se turnan por días. Con un Foco en marcha se recoge a la mitad. `app/paisaje/relieve.css.jsx` solo pinta: no cambia ni un tamaño, y carga la última.
 
 ### La luz del Pomodoro (s159 · v0.90.0 — REEMPLAZA el amanecer de s156)
 

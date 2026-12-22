@@ -5,15 +5,29 @@
    <html data-pace-escena>; pintar es cosa de relieve.css.jsx. Sin el atributo no hay paisaje, así que
    un fallo aquí deja la home de siempre.
 
-   Entre semana: mañana (los cipreses), mediodía (las chumberas) y tarde (el banco). El fin de semana,
-   la cabaña. De noche, siempre el farol. */
+   Cada momento tiene una o varias escenas y se turnan por días: la de hoy es la misma todo el día y
+   mañana toca la siguiente. Para añadir un dibujo basta con su --escena en relieve.css.jsx y su nombre
+   en la lista. */
 (function () {
-  function paceEscenaDe(fecha) {
+  var PACE_ESCENAS = {
+    manana: ['manana', 'junco'],     /* los cipreses · el junco y el agua */
+    mediodia: ['mediodia'],          /* las chumberas */
+    tarde: ['tarde', 'te'],          /* el banco · el bambú y la tetera */
+    noche: ['noche'],                /* el farol */
+    finde: ['finde']                 /* la cabaña */
+  };
+  function paceMomentoDe(fecha) {
     var h = fecha.getHours(), d = fecha.getDay();
     if (h < 6 || h >= 20) return 'noche';
     if (d === 0 || d === 6) return 'finde';
     if (h < 12) return 'manana';
     return h < 16 ? 'mediodia' : 'tarde';
+  }
+  function paceEscenaDe(fecha) {
+    var lista = PACE_ESCENAS[paceMomentoDe(fecha)];
+    /* Número de día por fecha local: Date.UTC evita que el cambio de hora repita o salte una escena. */
+    var dia = Math.round(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()) / 86400000);
+    return lista[dia % lista.length];
   }
   function poner() {
     try {

@@ -56477,13 +56477,27 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
 
 
 
+
 (function () {
-  function paceEscenaDe(fecha) {
+  var PACE_ESCENAS = {
+    manana: ['manana', 'junco'],
+    mediodia: ['mediodia'],
+    tarde: ['tarde', 'te'],
+    noche: ['noche'],
+    finde: ['finde']
+  };
+  function paceMomentoDe(fecha) {
     var h = fecha.getHours(),d = fecha.getDay();
     if (h < 6 || h >= 20) return 'noche';
     if (d === 0 || d === 6) return 'finde';
     if (h < 12) return 'manana';
     return h < 16 ? 'mediodia' : 'tarde';
+  }
+  function paceEscenaDe(fecha) {
+    var lista = PACE_ESCENAS[paceMomentoDe(fecha)];
+
+    var dia = Math.round(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()) / 86400000);
+    return lista[dia % lista.length];
   }
   function poner() {
     try {
@@ -56554,6 +56568,8 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
 [data-pace-escena="tarde"]    { --escena: var(--lam-afternoon); }
 [data-pace-escena="noche"]    { --escena: var(--lam-dusk); }
 [data-pace-escena="finde"]    { --escena: var(--lam-weekend); }
+[data-pace-escena="junco"]    { --escena: var(--lam-breath); }
+[data-pace-escena="te"]       { --escena: var(--lam-tea); }
 
 /* LA MESA */
 [data-pace-app-root], [data-pace-sidebar] { background-image: ${grano} !important; }
@@ -56581,6 +56597,7 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
 [data-pace-escena] [data-pace-home-body] [data-pace-main-content]:has([data-pace-dial-running])::before { opacity: calc(var(--tinta-fuerza) * .5); }
 @media ${PACE_CORTE_MOVIL} {
   [data-pace-escena] [data-pace-home-body] [data-pace-main-content]::before { --lam: 165%; --lam-pos: left 0 bottom 40px; }
+  [data-pace-escena="te"] [data-pace-home-body] [data-pace-main-content]::before { --lam-pos: right 0 bottom 40px; }
   [data-pace-activitybar-chip] > span:has(> svg) { box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 15%, var(--hoja)), 0 0 0 6px color-mix(in srgb, currentColor 34%, var(--hoja)) !important; }
 }
 [data-pace-home-body] [data-pace-main-content] > div { position: relative; }
@@ -56637,6 +56654,8 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
   -webkit-mask: var(--lam-breath) no-repeat -18px -36px / 560px auto; mask: var(--lam-breath) no-repeat -18px -36px / 560px auto;
 }
 @container (max-height: 251px) { [data-pace-sidebar-spacer]::after { display: none; } }
+/* Con el junco en grande al lado, la espiga pequeña sería el mismo dibujo dos veces. */
+[data-pace-escena="junco"] [data-pace-sidebar-spacer]::after { display: none; }
 
 /* LOS DIÁLOGOS: fondo cálido en vez de caqui */
 [data-pace-modal-backdrop] { background: rgba(56, 42, 24, .34) !important; backdrop-filter: blur(5px) saturate(1.15) !important; }
