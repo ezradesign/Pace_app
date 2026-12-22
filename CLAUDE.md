@@ -10,14 +10,14 @@ ir a tu ritmo). React 18.3.1 sin bundler: Babel standalone en desarrollo (`PACE.
 1. Lee `STATE.md`: versión, qué sigue y qué espera a Ez.
    Mira el uso de la cuenta (`get_usage`): con dos cuentas, el relevo sigue `docs/WORKFLOW.md` §10.
    Si vienes de otra cuenta de Claude o de cero, lee también `docs/traspaso/LEEME.md`.
-2. Antes de tocar un subsistema, busca su fila en `docs/product/DECISIONES_TECNICAS_VIGENTES.md` (con
-   grep: el archivo es largo).
+2. Antes de tocar un subsistema, busca su fila en `docs/product/decisiones/` con el grep recortado de
+   `docs/product/DECISIONES_TECNICAS_VIGENTES.md`. Nunca abras uno de esos archivos entero.
 3. Si el cambio es visual, lee `DESIGN_SYSTEM.md`; si es de contenido, `CONTENT.md`.
 4. Lee el código antes de editarlo y no reinventes un componente que ya existe.
 
 ## Al terminar un cambio
 
-1. `npm run verify`. Si falla, no se sigue.
+1. `npm run verify`. Si falla, no se sigue. Escribe mucho: basta con los fallos y la última línea (`| tail -1`).
 2. Si hay versión nueva, `npm run bump -- X.Y.Z`: cambia a la vez los siete sitios de la versión.
 3. `node build-standalone.js` regenera `index.html`. También reescribe `PACE_standalone.html`, que es un
    export bajo demanda: déjalo como estaba con `git checkout -- PACE_standalone.html`.
@@ -27,8 +27,8 @@ ir a tu ritmo). React 18.3.1 sin bundler: Babel standalone en desarrollo (`PACE.
 6. `CHANGELOG.md`: una línea por versión nueva.
    Si el cambio cierra un hito, una decisión de Ez o algo que espera a Ez, ponlo al día en
    `docs/traspaso/LEEME.md`: es lo que permite seguir desde otra cuenta sin perder nada.
-7. Si nace una regla técnica que evita una regresión, una fila arriba del todo en
-   `DECISIONES_TECNICAS_VIGENTES.md`.
+7. Si nace una regla técnica que evita una regresión, una fila corta arriba del todo de su
+   tema en `docs/product/decisiones/`.
 8. Commit sin línea `Co-Authored-By`, con el porqué en el mensaje y con Ez de autor. Se sube a una rama y se
    abre un PR a `main`: no se junta con el CI en rojo ni sin el «júntalo» de Ez (H2A, 24 nov. 2026). Tres versiones
    se juntaron probadas solo en Windows y dejaron `main` en rojo en Linux, que pinta la letra como Android.
@@ -88,7 +88,7 @@ Ez elige.
 |---|---|
 | Presente y siguiente paso | `STATE.md` |
 | Orden de trabajo hasta v1 | `ROADMAP.md`, sección «Camino a v1.0» |
-| Reglas técnicas vigentes | `docs/product/DECISIONES_TECNICAS_VIGENTES.md` |
+| Reglas técnicas vigentes | `docs/product/decisiones/`, por temas |
 | Decisiones de producto | `docs/product/DECISIONES_PRODUCTO.md` |
 | Tokens, paleta y tipografía | `DESIGN_SYSTEM.md` |
 | Rutinas y logros | `CONTENT.md` |
