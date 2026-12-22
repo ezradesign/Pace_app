@@ -139,8 +139,9 @@
 /* Con el junco en grande al lado, la espiga pequeña sería el mismo dibujo dos veces. */
 [data-pace-escena="junco"] [data-pace-sidebar-spacer]::after { display: none; }
 
-/* LOS DIÁLOGOS: fondo cálido en vez de caqui */
-[data-pace-modal-backdrop] { background: rgba(56, 42, 24, .34) !important; backdrop-filter: blur(5px) saturate(1.15) !important; }
+/* LOS DIÁLOGOS: velo cálido y sin desenfoque. Con blur, cada fotograma repinta toda la home de detrás:
+   sin tarjeta gráfica, un filtro de la biblioteca tardaba más de 300 ms en cambiar de color. */
+[data-pace-modal-backdrop] { background: rgba(56, 42, 24, .5) !important; backdrop-filter: none !important; }
 [data-palette="oscuro"] [data-pace-modal-backdrop] { background: rgba(8, 6, 3, .58) !important; }
 [data-pace-modal-card] { background-image: ${grano} !important; box-shadow: 0 2px 6px rgba(56, 42, 24, .12), 0 30px 70px -18px rgba(56, 42, 24, .5) !important; }
 
