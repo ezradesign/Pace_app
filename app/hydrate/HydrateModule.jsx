@@ -29,11 +29,12 @@ function HydrateTracker({ open, onClose }) {
             onClick={() => { if (i < today) { addWaterGlass(-1); } else { addWaterGlass(1); try { playSound(today < goal && today + 1 >= goal ? 'hydrate.goal' : 'hydrate.sip'); } catch (e) {} } }}
             style={{
               aspectRatio: '1/1.3',
-              background: i < today ? 'var(--hydrate-soft)' : 'transparent',
-              border: `1.5px solid ${i < today ? 'var(--hydrate)' : 'var(--line)'}`,
+              /* Cristal: la luz entra por la izquierda y el agua tiene superficie y fondo. */
+              background: 'linear-gradient(100deg, rgba(255,255,255,.5) 0 12%, transparent 26%), var(--hydrate-soft)',
+              border: `1.5px solid ${i < today ? 'var(--hydrate)' : 'color-mix(in srgb, var(--hydrate) 45%, var(--line))'}`,
               /* Con forma de vaso y sin número: la cifra ya está arriba, en grande, y numerados
                  parecían casillas de un formulario (Ez, pulido del 26 nov. 2026, 5). */
-              borderRadius: '3px 3px 10px 10px',
+              borderRadius: '4px 4px 13px 13px',
               display: 'grid', placeItems: 'end center',
               padding: '0 0 8px',
               fontSize: 10,
@@ -46,9 +47,9 @@ function HydrateTracker({ open, onClose }) {
             }}>
             {i < today && (
               <div style={{
-                position: 'absolute', inset: 0, top: '40%',
-                background: 'var(--hydrate-soft)',
-                borderTop: '1px solid var(--hydrate)',
+                position: 'absolute', inset: 0, top: '26%',
+                background: 'linear-gradient(color-mix(in srgb, var(--hydrate) 46%, transparent), color-mix(in srgb, var(--hydrate) 78%, transparent))',
+                borderTop: '1.5px solid var(--hydrate-deep)',
               }} />
             )}
           </button>

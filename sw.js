@@ -161,6 +161,13 @@ const PRECACHE = [
      (el standalone las inlinea como data URI); precache = offline fiel. */
   '/app/paths/illustrations/assets/dawn.webp',
   '/app/paths/illustrations/assets/midday.webp',
+  '/app/paisaje/assets/afternoon.webp',
+  '/app/paisaje/assets/breath.webp',
+  '/app/paisaje/assets/dawn.webp',
+  '/app/paisaje/assets/dusk.webp',
+  '/app/paisaje/assets/midday.webp',
+  '/app/paisaje/assets/tea.webp',
+  '/app/paisaje/assets/weekend.webp',
   '/app/paths/illustrations/assets/afternoon.webp',
   '/app/paths/illustrations/assets/tea.webp',
   '/app/paths/illustrations/assets/dusk.webp',

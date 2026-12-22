@@ -448,6 +448,7 @@ function main() {
   //     arte. Añadir arte nuevo = añadir una fila aqui + su precache en sw.js.
   var CARPETAS_DE_ARTE = [
     { prefijo: 'app/paths/illustrations/assets/', que: 'lamina(s) de Caminos' },
+    { prefijo: 'app/paisaje/assets/',              que: 'lamina(s) del paisaje' },
     { prefijo: 'app/breathe/assets/',             que: 'arte de Respira' },
     { prefijo: 'app/glyphs/assets/logros/',        que: 'glifo(s) de logro' },
   ];
