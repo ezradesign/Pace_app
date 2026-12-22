@@ -211,6 +211,8 @@ Object.assign(window.PACE_STRINGS.es, {
     /* El interruptor del aviso a tu hora de entrada, solo en la app del móvil (Ez, 1A del 15 nov.). */
     'notify.recordar.titulo':        'Una pausa: {plato} · {min} min',
     'notify.recordar.cuerpo':        'Cuando te venga bien.',
+    'notify.recordar.muestra':       'Así te avisaré cuando toque parar.',
+    'ritmo.st.ajustes.avisos':       'Tu semana y recordatorios',
     'notify.recordar.ahora':         'Ahora',
     'notify.recordar.luego':         'En 10 min',
     'ritmo.st.recordar.verbo':       'Recuérdame',
@@ -415,6 +417,8 @@ Object.assign(window.PACE_STRINGS.en, {
     'ritmo.st.ajustes':              'Your week',
     'notify.recordar.titulo':        'A break: {plato} · {min} min',
     'notify.recordar.cuerpo':        'Whenever it suits you.',
+    'notify.recordar.muestra':       'This is how I’ll remind you to pause.',
+    'ritmo.st.ajustes.avisos':       'Your week and reminders',
     'notify.recordar.ahora':         'Now',
     'notify.recordar.luego':         'In 10 min',
     'ritmo.st.recordar.verbo':       'Remind me',

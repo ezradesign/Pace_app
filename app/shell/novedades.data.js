@@ -19,11 +19,11 @@ const PACE_NOVEDADES = [
     desde: '2026-12-22',
     es: [
       'En el ordenador, PACE puede recordarte que pares sin que empieces un Foco: cada 50 min, dentro de tus horas.',
-      'Se enciende en Ajustes, en «Tu semana». Vienen apagados y piden PACE abierto.',
+      'Se enciende en Ajustes, en «Tu semana y recordatorios». Vienen apagados y piden PACE abierto.',
     ],
     en: [
       'On a computer, PACE can remind you to pause without starting a Focus: every 50 min, within your hours.',
-      'Turn it on in Settings, under your week. It’s off by default and needs PACE open.',
+      'Turn it on in Settings, under “Your week and reminders”. It’s off by default and needs PACE open.',
     ],
   },
   {

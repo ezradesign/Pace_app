@@ -54,8 +54,10 @@ function recordarRegistro() {
   return sw && sw.getRegistration ? sw.getRegistration().catch(function () { return null; }) : Promise.resolve(null);
 }
 
+/* También antes de poner otro: con la misma etiqueta y sin sonido, el nuevo sustituiría al viejo de la
+   bandeja del sistema sin asomar. */
 function recordarCerrar() {
-  recordarRegistro().then(function (reg) {
+  return recordarRegistro().then(function (reg) {
     if (!reg || !reg.getNotifications) return null;
     return reg.getNotifications({ tag: RECORDAR_TAG }).then(function (l) { (l || []).forEach(function (n) { n.close(); }); });
   }).catch(function () {});
@@ -68,7 +70,7 @@ function recordarAvisar(s) {
   var rutina = recordarRutina(s, _recordar.vez++);
   if (!rutina) return;
   var t = function (k, v) { return paceEntradaTexto(s, k, v); };
-  recordarRegistro().then(function (reg) {
+  recordarCerrar().then(recordarRegistro).then(function (reg) {
     if (!reg || !reg.showNotification) return null;
     return reg.showNotification(t('notify.recordar.titulo', { plato: ritmoNombre(rutina, t, s.lang), min: rutina.min }), {
       body: t('notify.recordar.cuerpo'), icon: '/icons/icon-192.png', badge: '/icons/icon-192.png',
@@ -76,6 +78,23 @@ function recordarAvisar(s) {
       actions: [{ action: 'ahora', title: t('notify.recordar.ahora') }, { action: 'luego', title: t('notify.recordar.luego') }],
     });
   }).catch(function () {});
+}
+
+/* LA MUESTRA, AL ENCENDERLO: sin ella, quien lo enciende no ve nada en 50 minutos y no sabe si va (Ez,
+   22 dic. 2026: «No veo nada de eso»). Es el aviso de verdad sin botones, porque aún no toca parar;
+   tocarla solo trae PACE. Recién instalada, el service worker aún no está: se le espera. */
+function recordarMuestra() {
+  var s = getState(), rutina = recordarRutina(s, _recordar.vez);
+  if (!rutina || !navigator.serviceWorker) return;
+  var t = function (k, v) { return paceEntradaTexto(s, k, v); };
+  var poner = function (reg) {
+    return reg.showNotification(t('notify.recordar.titulo', { plato: ritmoNombre(rutina, t, s.lang), min: rutina.min }), {
+      body: t('notify.recordar.muestra'), icon: '/icons/icon-192.png', badge: '/icons/icon-192.png',
+      tag: RECORDAR_TAG, silent: true, data: { pace: RECORDAR_TAG },
+    });
+  };
+  recordarCerrar().then(recordarRegistro).then(poner)
+    .catch(function () { return navigator.serviceWorker.ready.then(poner); }).catch(function () {});
 }
 
 /* El candado se pide la primera vez que hace falta y se queda mientras viva la página. */

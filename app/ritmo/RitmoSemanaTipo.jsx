@@ -122,6 +122,37 @@ function RitmoSemanaAviso({ on, onChange, nota, clave }) {
   );
 }
 
+/* El de la web, para la hoja y para la bienvenida: encenderlo pide el permiso del navegador dentro del
+   toque y, con él, enseña una muestra. `inicial` es lo que la bienvenida guarda al ir «← Atrás». */
+function useRitmoRecordar(state, inicial) {
+  const puede = typeof paceRecordarPuede === 'function' && paceRecordarPuede();
+  const [quiere, setQuiere] = useStateRST(() => (typeof inicial === 'boolean' ? inicial : !!(state && state.ritmo && state.ritmo.recordar === true)));
+  const [permiso, setPermiso] = useStateRST(() => (puede ? Notification.permission : 'denied'));
+  const on = quiere && permiso !== 'denied';
+  return {
+    puede, quiere, on, bloqueado: quiere && permiso === 'denied',
+    cambiar: () => {
+      setQuiere(!on);
+      if (on) return;
+      if (permiso === 'granted') { recordarMuestra(); return; }
+      if (permiso === 'denied') return;
+      try {
+        Promise.resolve(Notification.requestPermission()).then(() => {
+          setPermiso(Notification.permission);
+          if (Notification.permission === 'granted') recordarMuestra();
+        }, () => {});
+      } catch (e) {}
+    },
+    guardar: () => { if (puede) ritmoGuardar(() => ({ recordar: quiere })); },
+  };
+}
+function RitmoSemanaRecordar({ rec }) {
+  const { t } = useT();
+  if (!rec.puede) return null;
+  return <RitmoSemanaAviso clave="recordar" on={rec.on} onChange={rec.cambiar}
+    nota={rec.bloqueado ? t('settings.notify.blocked.' + paceNavegador()) : null} />;
+}
+
 function RitmoSemanaHoja({ onClose }) {
   const { t } = useT();
   const [state] = usePace();
@@ -146,18 +177,10 @@ function RitmoSemanaHoja({ onClose }) {
     if (!v || permiso === 'granted' || permiso === 'denied') return;
     try { Promise.resolve(paceNativoAvisoPedir()).then(() => setPermiso(paceNativoAvisoPermiso()), () => {}); } catch (e) {}
   };
-  /* El de la web: el mismo trato con el permiso, el del navegador. */
-  const web = !movil && typeof paceRecordarPuede === 'function' && paceRecordarPuede();
-  const [recordar, setRecordar] = useStateRST(() => !!(state && state.ritmo && state.ritmo.recordar === true));
-  const [permisoWeb, setPermisoWeb] = useStateRST(() => (web ? Notification.permission : 'granted'));
-  const ponerRecordar = (v) => {
-    setRecordar(v);
-    if (!v || permisoWeb !== 'default') return;
-    try { Promise.resolve(Notification.requestPermission()).then(() => setPermisoWeb(Notification.permission), () => {}); } catch (e) {}
-  };
+  const rec = useRitmoRecordar(state);
   const guardar = (tipo) => {
     ritmoGuardarSemana(tipo, b.horas);
-    if (web) ritmoGuardar(() => ({ recordar }));
+    rec.guardar();
     if (movil) {
       ritmoGuardar(() => ({ avisoEntrada: aviso }));
       /* Si aún no se ha contestado, encenderlo pide el permiso dentro de este toque; negado, no se vuelve
@@ -172,8 +195,7 @@ function RitmoSemanaHoja({ onClose }) {
         <RitmoSemanaEditor dias={b.dias} onDias={b.setDias} horario={b.horario} onHora={b.onHora} />
         {movil && <RitmoSemanaAviso on={aviso && !bloqueado} onChange={() => ponerAviso(!aviso)}
           nota={aviso && bloqueado ? t('settings.notify.blocked.' + pacePlataformaNativa()) : null} />}
-        {web && <RitmoSemanaAviso clave="recordar" on={recordar && permisoWeb !== 'denied'} onChange={() => ponerRecordar(!(recordar && permisoWeb !== 'denied'))}
-          nota={recordar && permisoWeb === 'denied' ? t('settings.notify.blocked.' + paceNavegador()) : null} />}
+        <RitmoSemanaRecordar rec={rec} />
         {/* Lo que el motor de la semana ha aprendido, con su «Olvidar» (RitmoCarta.jsx). */}
         {typeof RitmoAprendido === 'function' && <RitmoAprendido state={state} />}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
@@ -219,4 +241,4 @@ const ritmoSemanaStyles = {
   saltar: { fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 14, color: 'var(--ink-3)', background: 'transparent', border: 'none', padding: '8px 10px', cursor: 'pointer' },
 };
 
-Object.assign(window, { RitmoSemanaGlifo, RitmoSemanaEditor, RitmoSemanaAviso, useRitmoSemanaBorrador, ritmoSemanaAbrir, RitmoSemanaRaiz, RitmoSemanaHoja });
+Object.assign(window, { RitmoSemanaGlifo, RitmoSemanaEditor, RitmoSemanaAviso, useRitmoSemanaBorrador, useRitmoRecordar, RitmoSemanaRecordar, ritmoSemanaAbrir, RitmoSemanaRaiz, RitmoSemanaHoja });

@@ -4777,6 +4777,8 @@ Object.assign(window.PACE_STRINGS.es, {
 
   'notify.recordar.titulo': 'Una pausa: {plato} · {min} min',
   'notify.recordar.cuerpo': 'Cuando te venga bien.',
+  'notify.recordar.muestra': 'Así te avisaré cuando toque parar.',
+  'ritmo.st.ajustes.avisos': 'Tu semana y recordatorios',
   'notify.recordar.ahora': 'Ahora',
   'notify.recordar.luego': 'En 10 min',
   'ritmo.st.recordar.verbo': 'Recuérdame',
@@ -4981,6 +4983,8 @@ Object.assign(window.PACE_STRINGS.en, {
   'ritmo.st.ajustes': 'Your week',
   'notify.recordar.titulo': 'A break: {plato} · {min} min',
   'notify.recordar.cuerpo': 'Whenever it suits you.',
+  'notify.recordar.muestra': 'This is how I’ll remind you to pause.',
+  'ritmo.st.ajustes.avisos': 'Your week and reminders',
   'notify.recordar.ahora': 'Now',
   'notify.recordar.luego': 'In 10 min',
   'ritmo.st.recordar.verbo': 'Remind me',
@@ -21552,8 +21556,10 @@ function recordarRegistro() {
   return sw && sw.getRegistration ? sw.getRegistration().catch(function () {return null;}) : Promise.resolve(null);
 }
 
+
+
 function recordarCerrar() {
-  recordarRegistro().then(function (reg) {
+  return recordarRegistro().then(function (reg) {
     if (!reg || !reg.getNotifications) return null;
     return reg.getNotifications({ tag: RECORDAR_TAG }).then(function (l) {(l || []).forEach(function (n) {n.close();});});
   }).catch(function () {});
@@ -21566,7 +21572,7 @@ function recordarAvisar(s) {
   var rutina = recordarRutina(s, _recordar.vez++);
   if (!rutina) return;
   var t = function (k, v) {return paceEntradaTexto(s, k, v);};
-  recordarRegistro().then(function (reg) {
+  recordarCerrar().then(recordarRegistro).then(function (reg) {
     if (!reg || !reg.showNotification) return null;
     return reg.showNotification(t('notify.recordar.titulo', { plato: ritmoNombre(rutina, t, s.lang), min: rutina.min }), {
       body: t('notify.recordar.cuerpo'), icon: '/icons/icon-192.png', badge: '/icons/icon-192.png',
@@ -21574,6 +21580,23 @@ function recordarAvisar(s) {
       actions: [{ action: 'ahora', title: t('notify.recordar.ahora') }, { action: 'luego', title: t('notify.recordar.luego') }]
     });
   }).catch(function () {});
+}
+
+
+
+
+function recordarMuestra() {
+  var s = getState(),rutina = recordarRutina(s, _recordar.vez);
+  if (!rutina || !navigator.serviceWorker) return;
+  var t = function (k, v) {return paceEntradaTexto(s, k, v);};
+  var poner = function (reg) {
+    return reg.showNotification(t('notify.recordar.titulo', { plato: ritmoNombre(rutina, t, s.lang), min: rutina.min }), {
+      body: t('notify.recordar.muestra'), icon: '/icons/icon-192.png', badge: '/icons/icon-192.png',
+      tag: RECORDAR_TAG, silent: true, data: { pace: RECORDAR_TAG }
+    });
+  };
+  recordarCerrar().then(recordarRegistro).then(poner).
+  catch(function () {return navigator.serviceWorker.ready.then(poner);}).catch(function () {});
 }
 
 
@@ -21617,7 +21640,7 @@ function recordarContestado(d) {
     setInterval(recordarTic, RECORDAR_TIC_MS);
   } catch (e) {}
 })();
-;Object.assign(window, { RECORDAR_TAG, RECORDAR_TIC_MS, _recordar, paceRecordarPuede, recordarHaciendo, recordarContexto, recordarRegistro, recordarCerrar, recordarAvisar, recordarMio, recordarTic, recordarContestado });
+;Object.assign(window, { RECORDAR_TAG, RECORDAR_TIC_MS, _recordar, paceRecordarPuede, recordarHaciendo, recordarContexto, recordarRegistro, recordarCerrar, recordarAvisar, recordarMuestra, recordarMio, recordarTic, recordarContestado });
 })();
 </script>
   <!-- valoracion: la ventana de la tienda para valorar PACE, una vez, tras la quinta pausa
@@ -31669,11 +31692,11 @@ const PACE_NOVEDADES = [
   desde: '2026-12-22',
   es: [
   'En el ordenador, PACE puede recordarte que pares sin que empieces un Foco: cada 50 min, dentro de tus horas.',
-  'Se enciende en Ajustes, en «Tu semana». Vienen apagados y piden PACE abierto.'],
+  'Se enciende en Ajustes, en «Tu semana y recordatorios». Vienen apagados y piden PACE abierto.'],
 
   en: [
   'On a computer, PACE can remind you to pause without starting a Focus: every 50 min, within your hours.',
-  'Turn it on in Settings, under your week. It’s off by default and needs PACE open.']
+  'Turn it on in Settings, under “Your week and reminders”. It’s off by default and needs PACE open.']
 
 },
 {
@@ -48131,7 +48154,7 @@ function TweaksPanel(_ref) {let { open, onClose } = _ref;
 
 
 
-    React.createElement(AjustesSeccion, { titulo: t('settings.sec.sesiones'), accion: { texto: t('ritmo.st.ajustes'), onClick: ritmoSemanaAbrir } },
+    React.createElement(AjustesSeccion, { titulo: t('settings.sec.sesiones'), accion: { texto: t(paceRecordarPuede() ? 'ritmo.st.ajustes.avisos' : 'ritmo.st.ajustes'), onClick: ritmoSemanaAbrir } },
 
 
     canNotify && (() => {
@@ -51243,14 +51266,19 @@ function OnbLogo() {
 function OnbSemanaPaso(_ref4) {let { state, ultima, onSeguir, borrador, onBorrador } = _ref4;
   const { t } = useT();
   const b = useRitmoSemanaBorrador(state, borrador);
+  const rec = useRitmoRecordar(state, borrador ? borrador.recordar : null);
 
-  useEffectONBS(() => {onBorrador({ dias: b.dias, horas: b.horas });}, [b.dias, b.horas]);
-  const guardar = (tipo) => {ritmoGuardarSemana(tipo, b.horas);onSeguir();};
+  useEffectONBS(() => {onBorrador({ dias: b.dias, horas: b.horas, recordar: rec.quiere });}, [b.dias, b.horas, rec.quiere]);
+  const guardar = (tipo) => {ritmoGuardarSemana(tipo, b.horas);if (tipo) rec.guardar();onSeguir();};
   return (
     React.createElement(React.Fragment, null,
     React.createElement("h2", { style: onboardingStyles.title }, t('ritmo.st.titulo')),
     React.createElement("p", { style: onboardingStyles.lede }, t('ritmo.st.sub')),
+
+    React.createElement("div", { style: { width: '100%', display: 'flex', flexDirection: 'column', gap: 18 } },
     React.createElement(RitmoSemanaEditor, { dias: b.dias, onDias: b.setDias, horario: b.horario, onHora: b.onHora }),
+    React.createElement(RitmoSemanaRecordar, { rec: rec })
+    ),
     React.createElement("button", { "data-pace-cta": true, "data-pace-semana-guardar": true, onClick: () => guardar(b.dias), style: onboardingStyles.cta },
     t(ultima ? 'onboarding.welcome.cta' : 'onboarding.next')
     ),
@@ -54433,7 +54461,38 @@ function RitmoSemanaAviso(_ref3) {let { on, onChange, nota, clave } = _ref3;
 
 }
 
-function RitmoSemanaHoja(_ref4) {let { onClose } = _ref4;
+
+
+function useRitmoRecordar(state, inicial) {
+  const puede = typeof paceRecordarPuede === 'function' && paceRecordarPuede();
+  const [quiere, setQuiere] = useStateRST(() => typeof inicial === 'boolean' ? inicial : !!(state && state.ritmo && state.ritmo.recordar === true));
+  const [permiso, setPermiso] = useStateRST(() => puede ? Notification.permission : 'denied');
+  const on = quiere && permiso !== 'denied';
+  return {
+    puede, quiere, on, bloqueado: quiere && permiso === 'denied',
+    cambiar: () => {
+      setQuiere(!on);
+      if (on) return;
+      if (permiso === 'granted') {recordarMuestra();return;}
+      if (permiso === 'denied') return;
+      try {
+        Promise.resolve(Notification.requestPermission()).then(() => {
+          setPermiso(Notification.permission);
+          if (Notification.permission === 'granted') recordarMuestra();
+        }, () => {});
+      } catch (e) {}
+    },
+    guardar: () => {if (puede) ritmoGuardar(() => ({ recordar: quiere }));}
+  };
+}
+function RitmoSemanaRecordar(_ref4) {let { rec } = _ref4;
+  const { t } = useT();
+  if (!rec.puede) return null;
+  return React.createElement(RitmoSemanaAviso, { clave: "recordar", on: rec.on, onChange: rec.cambiar,
+    nota: rec.bloqueado ? t('settings.notify.blocked.' + paceNavegador()) : null });
+}
+
+function RitmoSemanaHoja(_ref5) {let { onClose } = _ref5;
   const { t } = useT();
   const [state] = usePace();
   const b = useRitmoSemanaBorrador(state);
@@ -54457,18 +54516,10 @@ function RitmoSemanaHoja(_ref4) {let { onClose } = _ref4;
     if (!v || permiso === 'granted' || permiso === 'denied') return;
     try {Promise.resolve(paceNativoAvisoPedir()).then(() => setPermiso(paceNativoAvisoPermiso()), () => {});} catch (e) {}
   };
-
-  const web = !movil && typeof paceRecordarPuede === 'function' && paceRecordarPuede();
-  const [recordar, setRecordar] = useStateRST(() => !!(state && state.ritmo && state.ritmo.recordar === true));
-  const [permisoWeb, setPermisoWeb] = useStateRST(() => web ? Notification.permission : 'granted');
-  const ponerRecordar = (v) => {
-    setRecordar(v);
-    if (!v || permisoWeb !== 'default') return;
-    try {Promise.resolve(Notification.requestPermission()).then(() => setPermisoWeb(Notification.permission), () => {});} catch (e) {}
-  };
+  const rec = useRitmoRecordar(state);
   const guardar = (tipo) => {
     ritmoGuardarSemana(tipo, b.horas);
-    if (web) ritmoGuardar(() => ({ recordar }));
+    rec.guardar();
     if (movil) {
       ritmoGuardar(() => ({ avisoEntrada: aviso }));
 
@@ -54483,8 +54534,7 @@ function RitmoSemanaHoja(_ref4) {let { onClose } = _ref4;
     React.createElement(RitmoSemanaEditor, { dias: b.dias, onDias: b.setDias, horario: b.horario, onHora: b.onHora }),
     movil && React.createElement(RitmoSemanaAviso, { on: aviso && !bloqueado, onChange: () => ponerAviso(!aviso),
       nota: aviso && bloqueado ? t('settings.notify.blocked.' + pacePlataformaNativa()) : null }),
-    web && React.createElement(RitmoSemanaAviso, { clave: "recordar", on: recordar && permisoWeb !== 'denied', onChange: () => ponerRecordar(!(recordar && permisoWeb !== 'denied')),
-      nota: recordar && permisoWeb === 'denied' ? t('settings.notify.blocked.' + paceNavegador()) : null }),
+    React.createElement(RitmoSemanaRecordar, { rec: rec }),
 
     typeof RitmoAprendido === 'function' && React.createElement(RitmoAprendido, { state: state }),
     React.createElement("div", { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 } },
@@ -54530,8 +54580,8 @@ const ritmoSemanaStyles = {
   saltar: { fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 14, color: 'var(--ink-3)', background: 'transparent', border: 'none', padding: '8px 10px', cursor: 'pointer' }
 };
 
-Object.assign(window, { RitmoSemanaGlifo, RitmoSemanaEditor, RitmoSemanaAviso, useRitmoSemanaBorrador, ritmoSemanaAbrir, RitmoSemanaRaiz, RitmoSemanaHoja });
-;Object.assign(window, { RitmoSemanaGlifo, RitmoSemanaEditor, useRitmoSemanaBorrador, ritmoSemanaAbrir, RitmoSemanaRaiz, RitmoSemanaAviso, RitmoSemanaHoja });
+Object.assign(window, { RitmoSemanaGlifo, RitmoSemanaEditor, RitmoSemanaAviso, useRitmoSemanaBorrador, useRitmoRecordar, RitmoSemanaRecordar, ritmoSemanaAbrir, RitmoSemanaRaiz, RitmoSemanaHoja });
+;Object.assign(window, { RitmoSemanaGlifo, RitmoSemanaEditor, useRitmoSemanaBorrador, ritmoSemanaAbrir, RitmoSemanaRaiz, RitmoSemanaAviso, useRitmoRecordar, RitmoSemanaRecordar, RitmoSemanaHoja });
 })();
 </script>
   <script>

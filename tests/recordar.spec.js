@@ -85,8 +85,8 @@ test('la regla · «En 10 min» vuelve a los diez; saltar, a los cincuenta', () 
 });
 
 /* ---- La web ---- */
-async function abrir(page, context, { ritmo, cuando, permiso = 'granted' } = {}) {
-  await sembrar(context, { soundOn: false, lang: 'es', ritmo: Object.assign({ semanaTipo: SEMANA, horario: HORARIO, recordar: true }, ritmo) });
+async function abrir(page, context, { ritmo, cuando, permiso = 'granted', sinSembrar } = {}) {
+  if (!sinSembrar) await sembrar(context, { soundOn: false, lang: 'es', ritmo: Object.assign({ semanaTipo: SEMANA, horario: HORARIO, recordar: true }, ritmo) });
   await context.addInitScript((p) => {
     window.__avisos = []; window.__cerrados = 0; window.__permiso = p;
     Object.defineProperty(Notification, 'permission', { configurable: true, get: () => window.__permiso });
@@ -120,8 +120,9 @@ test('la web · avisa a los 50 min con una pausa corta, sin sonido y con sus dos
   expect(a.title).toMatch(/^Una pausa: .+ · [1-3] min$/);
   expect(a.silent).toBe(true);
   expect(a.actions).toEqual(['Ahora', 'En 10 min']);
+  /* Uno antes de ponerlo (que no quede otro en la bandeja) y otro al irse. */
   await pasar(page, 2);
-  await expect.poll(() => page.evaluate(() => window.__cerrados), { message: 'no se fue solo' }).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => window.__cerrados), { message: 'no se fue solo' }).toBe(2);
   await contestar(page, 'ahora', a.rutina);
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Empezar', exact: true })).toBeVisible();
   expect(errores).toEqual([]);
@@ -173,8 +174,27 @@ test('la web · «Tu semana» lo enciende, pide el permiso y lo guarda', async (
   await sw.click();
   await expect(sw).toHaveAttribute('aria-checked', 'true');
   expect(await page.evaluate(() => Notification.permission)).toBe('granted');
+  await expect.poll(() => avisos(page), { message: 'al encenderlo no enseñó la muestra' }).toHaveLength(1);
+  expect((await avisos(page))[0].actions).toEqual([]);
   await page.locator('[data-pace-semana-guardar]').click();
   expect(await page.evaluate(() => getState().ritmo.recordar)).toBe(true);
+});
+
+test('la bienvenida · lo ofrece con la semana, apagado, y «Comenzar» lo guarda', async ({ page, context }) => {
+  await abrir(page, context, { sinSembrar: true });
+  await page.getByRole('button', { name: 'Comenzar' }).click();
+  const sw = page.getByRole('switch', { name: 'Recuérdame parar cada 50 min, con PACE abierto' });
+  await expect(sw).toHaveAttribute('aria-checked', 'false');
+  await sw.click();
+  await page.locator('[data-pace-semana-guardar]').click();
+  await expect.poll(() => page.evaluate(() => (getState().ritmo || {}).recordar)).toBe(true);
+});
+
+test('en Ajustes, la entrada dice que ahí están los recordatorios', async ({ page, context }) => {
+  await abrir(page, context);
+  await page.getByRole('button', { name: 'Abrir ajustes' }).click();
+  await page.getByRole('button', { name: /^Tu semana y recordatorios/ }).click();
+  await expect(page.locator('[data-pace-semana-aviso]')).toBeVisible();
 });
 
 test('la web · bloqueados en el navegador, el interruptor sale apagado y lo dice', async ({ page, context }) => {
