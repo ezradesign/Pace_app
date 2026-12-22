@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PACE · Foco · Cuerpo — v0.222.1</title>
+  <title>PACE · Foco · Cuerpo — v0.224.0</title>
   <!-- Lo que leen los buscadores de la raíz: la frase de la landing. El « — vX.Y.Z» del
        título solo vive aquí, en desarrollo: el build lo quita de index.html (paso 8b). -->
   <meta name="description" content="Pausas activas para quien trabaja sentado. Foco, respiración, movilidad y agua, a tu ritmo. Sin cuenta, sin anuncios, sin rastreo: lo tuyo se queda en tu equipo.">
@@ -265,6 +265,9 @@
   <!-- ritmo.aviso (s198 · v0.133.0): el aviso del sistema nombra la pausa que toca.
        Solo se llama al acabar un bloque (FocusTimer); no hay nada al evaluarse. -->
   <script type="text/babel" data-presets="env,react" src="app/ritmo/ritmo.aviso.js"></script>
+  <!-- ritmo.recordar: cuándo salta solo el aviso de parar (Ez, 22 dic. 2026). Pura; la pone a andar
+       ui/recordar.web.js. -->
+  <script type="text/babel" data-presets="env,react" src="app/ritmo/ritmo.recordar.js"></script>
   <!-- El dia en el calendario: lo puro (eventos, .ics, reuniones como tramos), Google y
        Outlook desde el navegador, y los destinos. Solo se llaman al pulsar «Al calendario»
        y al volver a la app (destinos, para releer reuniones con un acceso ya dado). -->
@@ -341,6 +344,8 @@
   <script type="text/babel" src="app/ui/nativo.js"></script>
   <script type="text/babel" src="app/ui/nativo.calendario.js"></script>
   <script type="text/babel" src="app/ui/nativo.entrada.js"></script>
+  <!-- recordar.web: el aviso que salta solo, en la web del ordenador. Usa los textos de nativo.entrada. -->
+  <script type="text/babel" src="app/ui/recordar.web.js"></script>
   <!-- valoracion: la ventana de la tienda para valorar PACE, una vez, tras la quinta pausa
        entera (Ez, 15 oct.). La llaman las complete*Session; habla con la tienda por nativo. -->
   <script type="text/babel" src="app/ui/valoracion.js"></script>

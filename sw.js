@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pace-v0.222.1';
+const CACHE_NAME = 'pace-v0.224.0';
 /* s149: el export offline (PACE_standalone) SALE del precache. Es un export
    BAJO DEMANDA congelado a proposito (decision s134): estaba en v0.71.0 con la
    app en v0.81.0, asi que el SW metia un artefacto DIEZ versiones viejo en la
@@ -383,8 +383,29 @@ function pedirOtraVezLoGuardadoAlUsar(viejas) {
 /* s102: click en la notificación de fin de Pomodoro -> enfocar la app (o
    abrirla si no hay ventana). La notificación se muestra desde la página
    (FocusTimer.support.jsx) vía registration.showNotification. */
+/* El aviso que salta solo (app/ui/recordar.web.js): lo contestado se cuenta a todas las páginas, y
+   `tuya` a la que se pone delante, que es la que abre la rutina. «En 10 min» y cerrarlo no traen a nadie. */
+const RECORDAR_TAG = 'pace-recordar';
+function recordarContesta(notificacion, respuesta) {
+  return clients.matchAll({ type: 'window', includeUncontrolled: true }).then((lista) => {
+    const rutina = notificacion.data && notificacion.data.rutina;
+    lista.forEach((c, i) => c.postMessage({ type: RECORDAR_TAG, respuesta, rutina, tuya: i === 0 }));
+    if (respuesta !== 'ahora') return undefined;
+    return lista.length ? lista[0].focus() : clients.openWindow('/');
+  });
+}
+const esRecordar = (n) => !!(n.data && n.data.pace === RECORDAR_TAG);
+
+self.addEventListener('notificationclose', (event) => {
+  if (esRecordar(event.notification)) event.waitUntil(recordarContesta(event.notification, 'saltar'));
+});
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  if (esRecordar(event.notification)) {
+    event.waitUntil(recordarContesta(event.notification, event.action === 'luego' ? 'luego' : 'ahora'));
+    return;
+  }
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       for (const c of list) {

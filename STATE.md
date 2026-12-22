@@ -1,6 +1,6 @@
 # PACE · Estado
 
-**Versión:** v0.222.1 · 9 dic. 2026, en `main`. En el PR #18, la 0.223.0 (la web cobra) espera el «júntalo» de Ez. Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
+**Versión:** v0.224.0 · 22 dic. 2026, en el PR #21 hasta el «júntalo» de Ez (los avisos que saltan solos). En `main`, la 0.222.1. En el PR #18, la 0.223.0 (la web cobra) espera el «júntalo» de Ez. Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
 romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 
 ## Dirección (Ez, 22 dic.): escritorio y web

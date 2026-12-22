@@ -30,7 +30,7 @@ que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se ac
 - **`main` = 0.222.1** (PR #17). El PR #18 (0.223.0: la web cobra, 9,99 € de por vida, con la venta apagada hasta tener el
   enlace de Stripe) está en verde y espera el «júntalo» de Ez. Lo que hace Ez para cobrar sigue como el 9 dic., abajo.
 - **Dirección de Ez (22 dic.): escritorio y web** (`ROADMAP.md`). Deja sin efecto el «Escritorio: después de v1» de abajo.
-  Se empieza por los avisos que saltan solos, un motor para los dos, probado primero en la web (Ez, 22 dic.).
+  Se empieza por los avisos que saltan solos, un motor para los dos, probado primero en la web (Ez, 22 dic.): montados para la web en la 0.224.0 (PR #21), esperan que Ez los pruebe y su «júntalo». Lo siguiente, llevar `app/ritmo/ritmo.recordar.js` a la bandeja del escritorio.
 - **Escritorio**: en `feat/desktop` solo hay documentos y maquetas. El prototipo de bandeja de Codex, según esas notas, está
   solo en el PC de Ez (rama `feat/desktop-d1-bandeja`): hay que subirlo a GitHub.
 - **Ahorrar tokens (Ez, 22 dic.)**: las decisiones técnicas van por temas y se buscan recortadas; `ROADMAP.md` y este archivo,
