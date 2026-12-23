@@ -51,6 +51,10 @@ que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se ac
   2. Desplegar producción, reenviar desde Stripe el aviso de esa compra y ver si sale el código.
   3. Resend (`RESEND_CLAVE`).
   4. El modo real: su aviso tiene otro secreto, y en `PACE_ENLACES_STRIPE` va solo el `plink_` del enlace nuevo.
+- **Datos del cobro que no hay que volver a buscar:** cuenta de Stripe `ezradesign`; enlace de prueba
+  https://buy.stripe.com/test_3cI00kf83awSa9Q4kh6wE02 (`plink_1UpuV8JweaohZyG6sdwxxA6f`). Los de 19,99 € y 2,99 € son antiguos: ni
+  usarlos ni tocarlos. Cloudflare, cuenta Pace-App, proyecto `paceweb`. No crear otra llave k2. La compra de prueba no necesita el
+  #18. La lista de correo está sin montar: falta el almacén `pace-avisame` como `AVISAME` (`docs/launch/avisame.md`).
 - **Antes de abrir la venta real o la lista de correo:** Ez aclara con su gestor si lo de aplazar los datos legales era por el
   alta o también por lo que se publica en la web.
 - **Al cambiar de cuenta,** se archivan los hilos viejos.
