@@ -21,7 +21,7 @@
 /* ¿Toca hoy la línea? */
 function paceLunesToca(s) {
   try {
-    if (window.PREMIUM_ABIERTO_HASTA_V1 === true) return false;
+    if (paceAbiertoHastaV1()) return false;
     if (typeof puedeAprender !== 'function' || puedeAprender()) return false;
     if (!s || s.firstSeen == null) return false;
     return new Date().getDay() === 1;

@@ -17,7 +17,7 @@ test.use({ serviceWorkers: 'block' });
 const HOJA = '[data-pace-premium-hoja]';
 const DIA = 86400000;
 const PRECIOS = [
-  { plan: 'vida', texto: '19,99 €', importe: 19.99, moneda: 'EUR' },
+  { plan: 'vida', texto: '9,99 €', importe: 19.99, moneda: 'EUR' },
   { plan: 'mes', texto: '2,99 €', importe: 2.99, moneda: 'EUR', pruebaDias: 7 },
 ];
 
@@ -106,7 +106,7 @@ test('Android: la mensual con su prueba dice lo que da Google, cómo se renueva 
   await encender(page);
   await invitar(page);
   const hoja = page.locator(HOJA);
-  await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('19,99 € una vez, o 2,99 € al mes con 7 días gratis.');
+  await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('9,99 € una vez, o 2,99 € al mes con 7 días gratis.');
   await expect(hoja.locator('[data-pace-premium-mes]')).toHaveText('Probar 7 días gratis');
   await expect(hoja.locator('[data-pace-premium-renueva]')).toHaveText('Después, 2,99 € al mes. Se renueva cada mes hasta que canceles en Google Play.');
   await expect(hoja.locator('[data-pace-premium-aviso]')).toHaveCount(0);
@@ -129,13 +129,13 @@ test('Android: la mensual con su prueba dice lo que da Google, cómo se renueva 
 });
 
 test('sin prueba (ya la usó): ni «gratis» ni la oferta, y tras comprar dice que se renueva', async ({ page, context }) => {
-  await comoAppConTienda(context, 'android', { productos: [{ plan: 'vida', texto: '19,99 €', importe: 19.99, moneda: 'EUR' }, { plan: 'mes', texto: '2,99 €', importe: 2.99, moneda: 'EUR' }] });
+  await comoAppConTienda(context, 'android', { productos: [{ plan: 'vida', texto: '9,99 €', importe: 19.99, moneda: 'EUR' }, { plan: 'mes', texto: '2,99 €', importe: 2.99, moneda: 'EUR' }] });
   await sembrar(context);
   await irAlArtefacto(page);
   await encender(page);
   await invitar(page);
   const hoja = page.locator(HOJA);
-  await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('19,99 € una vez, o 2,99 € al mes.');
+  await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('9,99 € una vez, o 2,99 € al mes.');
   await expect(hoja.locator('[data-pace-premium-mes]')).toHaveText('2,99 € al mes');
   await expect(hoja.locator('[data-pace-premium-renueva]')).toHaveText('Se renueva cada mes hasta que canceles en Google Play.');
   await expect(hoja).not.toContainText('gratis');

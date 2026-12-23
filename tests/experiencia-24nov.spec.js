@@ -6,7 +6,7 @@
  *
  *   U1A El Foco a mano cuenta en bloques, como la jornada: «Bloque 1 de 4», y al acabar «Bloque terminado».
  *       Decía «Ciclo 1 / 4» y «Ciclo completado»: la misma cosa con dos nombres según el modo.
- *   U4A En la bienvenida, a 375 px, «19,99 € una vez.» no se parte: dejaba «vez.» sola en la última línea.
+ *   U4A En la bienvenida, a 375 px, «9,99 € una vez.» no se parte: dejaba «vez.» sola en la última línea.
  */
 'use strict';
 
@@ -28,7 +28,7 @@ for (const [lang, aro, fin] of [['es', 'Bloque 1 de 4', 'Bloque terminado'], ['e
   });
 }
 
-test('U4A · a 375 px, «19,99 € una vez.» va en la misma línea que el precio', async ({ page, context }) => {
+test('U4A · a 375 px, «9,99 € una vez.» va en la misma línea que el precio', async ({ page, context }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await sembrar(context);
   await irAlArtefacto(page);
@@ -49,7 +49,7 @@ test('U4A · a 375 px, «19,99 € una vez.» va en la misma línea que el preci
       }
       return null;
     };
-    return { texto: tn, precio: linea('19,99'), una: linea('una'), vez: linea('vez') };
+    return { texto: tn, precio: linea('9,99'), una: linea('una'), vez: linea('vez') };
   });
   expect(r.precio, 'GUARD: sale el precio de por vida ' + r.texto).not.toBeNull();
   expect(r.vez, '«vez.» sola en otra línea: ' + r.texto).toBe(r.una);

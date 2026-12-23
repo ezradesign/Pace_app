@@ -41,7 +41,7 @@ function OnbCompletoPaso({ modo, onFin, fuera }) {
   /* En las apps: sin el aviso de dos días (Ez, D-11 A), con la línea de la renovación y el pie de
      la tienda (PremiumInvitacion.tienda.jsx). La prueba, solo si la tienda dice que te toca. */
   const nativo = !!(window.paceTiendaCanal && window.paceTiendaCanal() !== 'web');
-  const todoAbierto = abierto || window.PREMIUM_ABIERTO_HASTA_V1 === true;
+  const todoAbierto = abierto || paceAbiertoHastaV1();
 
   return (
     <React.Fragment>
@@ -59,6 +59,10 @@ function OnbCompletoPaso({ modo, onFin, fuera }) {
         <p data-pace-onb-precios style={onbCompletoStyles.precios}>
           {tn(abierto ? paceTextoV1('premium.onb.abierto.precios') : (dias ? 'premium.onb.precios' : 'premium.onb.precios.sin'), { vida: vida.precio, mes: mes.precio, dias })}
         </p>
+      )}
+      {/* En la web, mientras está abierta, solo se anuncia el de por vida (Ez, 9 dic.). */}
+      {abierto && !mes && vida && (
+        <p data-pace-onb-precios style={onbCompletoStyles.precios}>{tn(paceTextoV1('premium.onb.abierto.vida'), { vida: vida.precio })}</p>
       )}
       {soloVida && <p data-pace-onb-precios style={onbCompletoStyles.precios}>{tn('premium.onb.vida.sola', { vida: vida.precio })}</p>}
       {abierto ? (

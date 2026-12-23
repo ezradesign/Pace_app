@@ -1,6 +1,6 @@
 # PACE · Estado
 
-**Versión:** v0.223.0 en `main` (23 dic. 2026, la apariencia con paisajes). La 0.224.0 (la web cobra, PR #18) está en verde y espera el «júntalo» de Ez. El relevo, en `docs/traspaso/LEEME.md`. Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
+**Versión:** v0.224.0 en `main` (23 dic. 2026: la web cobra, con la venta apagada). La 0.225.0 (el logo lleva a la portada, PR #26) espera el «júntalo» de Ez. El relevo, en `docs/traspaso/LEEME.md`. Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
 romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 
 ## Dirección (Ez, 22 dic.): escritorio y web
@@ -12,7 +12,8 @@ panel pequeño como el de una extensión del navegador y las estadísticas a man
 Lo guardado en etiquetas `archive/*-25nov` está en `docs/archive/LEEME_TRASPASO_HASTA_9DIC.md`.
 
 **Este mes (Ez, 23 dic.):** vender en la web a 9,99 € de por vida y abrir la lista de correo, sin funciones nuevas. Windows, solo
-si hay señales; Android e iPhone, detrás. **Lo primero:** el «júntalo» del #18 y volver a copiar `STRIPE_AVISO_SECRETO`.
+si hay señales; Android e iPhone, detrás. **Lo primero:** que Ez diga si se monta la página de venta nueva
+(`docs/proposals/venta-web-23dic/`). El cobro de prueba ya funciona de principio a fin.
 
 ## Dónde estamos
 
@@ -22,12 +23,13 @@ si hay señales; Android e iPhone, detrás. **Lo primero:** el «júntalo» del 
 - **Android**: cada push a `main` compila el APK y el AAB firmado (`pace-play-vX.Y.Z`). **iPhone**, dentro de v1: TestFlight se
   sube desde GitHub sin Mac. La 0.205.0 está en revisión en la prueba cerrada de Play y en TestFlight desde el 15 nov.
 - **La app**, entera: Foco, Respira, Mueve, Estira, Hidrátate, logros, Estadísticas con «Qué te ayuda» y «A tu ritmo».
-  PACE completo, abierto para todos hasta v1 (`PREMIUM_ABIERTO_HASTA_V1`); la compra de las tres tiendas está escrita y
-  apagada hasta las altas (0.211.0). Los Caminos, ocultos hasta después de v1 (`SHOW_CAMINOS`).
+  PACE completo, abierto por canal (`paceAbiertoHastaV1`, 0.224.0): en Android y el iPhone, hasta v1
+  (`PREMIUM_ABIERTO_HASTA_V1`); en la web, hasta que su tienda tenga el enlace de pago de Stripe. La web vende solo el de por
+  vida, a 9,99 € «precio de lanzamiento» (sin tachar nada). La compra de las apps, escrita y apagada hasta las altas. Los Caminos, ocultos hasta después de v1 (`SHOW_CAMINOS`).
 
 ## Lo siguiente
 
-**Decisión de Ez (9 dic.):** Android e iPhone siguen con PACE completo abierto; la web empieza a cobrar cuanto antes (el interruptor `PREMIUM_ABIERTO_HASTA_V1`, por canal).
+**Decisión de Ez (9 dic.):** Android e iPhone siguen con PACE completo abierto; la web cobra cuanto antes y es el campo de pruebas. Montado en la 0.224.0: el día que Ez pegue el enlace de Stripe en `PACE_TIENDA_WEB.enlaces.vida` (y `ENLACE_VIDA` de /premium), la web se cierra sola y quien ya la usaba recibe su semana.
 
 El orden hasta v1 está en `ROADMAP.md` («Lo que queda hasta v1.0», al día el 23 nov.). El tramo de código está hecho: **la
 fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han empezado, y las altas de Ez para cobrar.**
@@ -42,6 +44,8 @@ fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han e
 
 ## Espera a Ez
 
+- **Lo de hoy (23 dic.)**: la página de venta (montarla o cambios), el «júntalo» del PR #24 (fotos) y del #26 (el logo), y el halo del
+  Pomodoro (prefiere la A, sin decidir). El detalle, en `docs/traspaso/LEEME.md`.
 - **La «A»**: elegir las reglas de los avisos (R1-R6) antes de montar nada.
 - **Subir la 0.220.0** a la prueba interna de Play (y de ahí a la cerrada) y a TestFlight, con las notas de `SUBIDAS.md`.
   «Escríbenos» ya escribe a `hola.ezradesign@gmail.com` (Ez, 24 nov.).
@@ -49,8 +53,8 @@ fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han e
   móvil, 22 nov.), los pasos de cinco minutos de la página de las apps, lo privado del calendario en Android, la voz de Respira.
 - **Play Console**, al subir la siguiente beta: volver a pegar el párrafo «A tu ritmo» de `docs/launch/google-play/ficha.md`
   (es y en). **TestFlight**: dar la versión al grupo «Testers iPhone».
-- **Stripe** (`docs/launch/cobro-web.md`): el modo real está activado y con su aviso y su llave; para vender el de por vida
-  en la web faltan lo legal, Resend y la dirección del enlace real. El mensual llega con v1.
+- **Stripe** (`docs/launch/cobro-web.md`): la compra de prueba funciona entera (23 dic.); para vender el de por vida en la web
+  faltan Resend, lo legal y el modo real, que lleva otro secreto de aviso y el `plink_` del enlace nuevo. El mensual llega con v1.
 - **Sin decidir**: S3, el código portable. **Sin empezar**: la revisión de un fisioterapeuta que pide `CONTENT.md`; los
   dibujos de dos logros (Año nuevo, que se repite, y Vaca feliz).
 - **Cuentas**: la verificación en dos pasos en GitHub, Cloudflare, Stripe, Google y Apple; mandar a cada tester su enlace
