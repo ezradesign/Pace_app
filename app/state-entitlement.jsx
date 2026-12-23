@@ -57,6 +57,22 @@ function tieneLicenciaPremium() {
    (state-paso-v1.js). */
 const PREMIUM_ABIERTO_HASTA_V1 = true;
 
+/* ABIERTO POR CANAL (Ez, 9 dic. 2026: «la web la vamos a poner a vender cuanto antes»). El
+   interruptor de arriba es el de las APPS: Android e iPhone siguen con PACE completo abierto hasta
+   v1. La WEB se abre con él y se cierra sola en cuanto su tienda vende, es decir, cuando Ez pone el
+   enlace de pago de Stripe (`PACE_TIENDA_WEB.enlaces`, state-compra.js): ese arranque es su «paso a
+   v1» (la semana de prueba de quien ya la usaba y las de pago que hizo, state-paso-v1.js). Todo lo
+   que decide si está abierto pregunta aquí, nunca al interruptor; solo lo que existe en las apps
+   (la valoración de la tienda, valoracion.js) lo lee directo. Las pruebas apagan el interruptor para
+   medir el candado en cualquier canal. */
+function paceAbiertoHastaV1() {
+  if (window.PREMIUM_ABIERTO_HASTA_V1 !== true) return false;
+  const canal = window.paceTiendaCanal ? window.paceTiendaCanal() : 'web';
+  if (canal !== 'web') return true;
+  const web = window.paceTiendaWeb;
+  return !(web && web.listo && web.listo());
+}
+
 /* LOS TEXTOS QUE DICEN «HASTA v1» CAMBIAN CON EL INTERRUPTOR, TODOS A LA VEZ (Ez, 4A del 7 nov.
    2026). Cada texto de la app que habla de v1 como algo que llega va en esta lista con el que lo
    sustituye desde v1 (null: desde v1 no se dice nada), y se pinta con `paceTextoV1(clave)`, que
@@ -69,17 +85,20 @@ const PACE_TEXTOS_V1 = {
   'premium.onb.abierto.lede': 'premium.onb.lede',
   'premium.onb.abierto.precios': 'premium.onb.precios',
   'premium.onb.abierto.aviso': null,
+  'premium.onb.abierto.vida': 'premium.onb.vida.sola',
+  'premium.tras.abierto.titulo': 'premium.tras.titulo',
+  'premium.tras.abierto.texto': 'premium.tras.texto',
 };
 
 function paceTextoV1(clave) {
-  if (window.PREMIUM_ABIERTO_HASTA_V1 === true || !Object.prototype.hasOwnProperty.call(PACE_TEXTOS_V1, clave)) return clave;
+  if (paceAbiertoHastaV1() || !Object.prototype.hasOwnProperty.call(PACE_TEXTOS_V1, clave)) return clave;
   return PACE_TEXTOS_V1[clave];
 }
 
 /* ¿Está PACE completo abierto ahora sin código ni compra? Hasta v1, para todos; desde v1,
    durante la semana de prueba de quien ya usaba PACE. Es lo que abría el interruptor. */
 function paceAbiertoAhora() {
-  return window.PREMIUM_ABIERTO_HASTA_V1 === true || !!(window.pacePruebaV1Vigente && window.pacePruebaV1Vigente());
+  return paceAbiertoHastaV1() || !!(window.pacePruebaV1Vigente && window.pacePruebaV1Vigente());
 }
 
 /* canAccessRoutine(routineId, { tasting }) -> boolean
@@ -187,7 +206,7 @@ function paceTiendaPrecios(lang) {
    27 oct.); null si no toca ninguna. */
 function paceBienvenidaCompleto() {
   if (paceTiendaAbierta()) return 'compra';
-  if (window.PREMIUM_ABIERTO_HASTA_V1 === true && !hasPremiumEntitlement()) return 'abierto';
+  if (paceAbiertoHastaV1() && !hasPremiumEntitlement()) return 'abierto';
   return null;
 }
 
@@ -281,7 +300,7 @@ function tieneCompraVigente() {
 }
 
 Object.assign(window, {
-  canAccessRoutine, canAccessPath, hasPremiumEntitlement, tieneLicenciaPremium, puedeMantenerCalendario, puedeAprender, puedeVariar, puedeCrearRutinas, PREMIUM_ABIERTO_HASTA_V1, paceAbiertoAhora,
+  canAccessRoutine, canAccessPath, hasPremiumEntitlement, tieneLicenciaPremium, puedeMantenerCalendario, puedeAprender, puedeVariar, puedeCrearRutinas, PREMIUM_ABIERTO_HASTA_V1, paceAbiertoHastaV1, paceAbiertoAhora,
   paceTiendaAbierta, paceTiendaPlanes, paceTiendaPrecios, paceBienvenidaCompleto, paceComprar, paceGestionarCompra, paceTiendaPuedeGestionar, tieneCompraVigente,
   paceTiendaEstado, paceTiendaReintentar, paceTiendaPuedeRestaurar, paceRestaurarCompras, paceTiendaPuedeCanjear, paceTiendaCanjear, paceCompraEstado,
   paceConservarAlImportar, PACE_TEXTOS_V1, paceTextoV1,

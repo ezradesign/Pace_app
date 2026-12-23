@@ -1,12 +1,12 @@
 /* PACE · E2E · UNA FILA PARA COMPRAR, EN AJUSTES (Ez, 1A del 10 nov. 2026)
  * ========================================================================
  * Auditoría fable-9nov, propuesta 1: con la tienda abierta, «Tus datos» lleva «Tenerlo para
- * siempre · 19,99 €» y, debajo, «Tengo un código». No salta sola ni tapa nada: la primera abre la
+ * siempre · 9,99 €» y, debajo, «Tengo un código». No salta sola ni tapa nada: la primera abre la
  * invitación de siempre con su botón de compra; la segunda, la misma hoja con el campo del código.
  *
  * QUÉ DEFIENDE:
  *  · Con la tienda abierta, las dos filas, con el precio que da la tienda, en es y en en.
- *  · La primera abre la invitación con «Comprar, 19,99 €»; la segunda, el campo del código.
+ *  · La primera abre la invitación con «Comprar, 9,99 €»; la segunda, el campo del código.
  *  · Con la tienda cerrada, como antes: «PACE completo · Introducir código», sin precio.
  *  · Nada pide scroll ni sale de la ventana: a 360×640 (el móvil más bajo que se mide) y en el
  *    escritorio, con «Tus datos» plegada (1536×710, 1280×880) y abierta (1280×940).
@@ -38,14 +38,14 @@ const sinScroll = (page) => page.evaluate((sel) => {
   return { scroll, fuera };
 }, PANEL);
 
-test('con la tienda abierta: «Tenerlo para siempre · 19,99 €» abre la invitación con su compra', async ({ page, context }) => {
+test('con la tienda abierta: «Tenerlo para siempre · 9,99 €» abre la invitación con su compra', async ({ page, context }) => {
   const errores = capturarErrores(page);
   await sembrar(context);
   await irAlArtefacto(page);
   await abrirAjustes(page, '/index.html#tienda-vida');
   const comprar = page.locator(PANEL + ' button.pace-aj-accion', { hasText: 'Tenerlo para siempre' });
   await expect(comprar).toBeVisible();
-  await expect(comprar.locator('[data-pace-aj-comprar="vida"]')).toHaveText('19,99 €');
+  await expect(comprar.locator('[data-pace-aj-comprar="vida"]')).toHaveText('9,99 €');
   const codigo = page.locator(PANEL + ' button.pace-aj-accion', { hasText: 'Tengo un código' });
   await expect(codigo).toContainText('Introducir código');
   /* La de comprar va justo encima de la del código. */
@@ -55,7 +55,7 @@ test('con la tienda abierta: «Tenerlo para siempre · 19,99 €» abre la invit
 
   await comprar.click();
   await expect(page.locator(HOJA)).toBeVisible();
-  await expect(page.locator(HOJA + ' [data-pace-premium-vida]')).toHaveText('Comprar, 19,99 €');
+  await expect(page.locator(HOJA + ' [data-pace-premium-vida]')).toHaveText('Comprar, 9,99 €');
   await expect(page.locator(HOJA + ' [data-pace-premium-codigo]')).toHaveCount(0);
   expect(errores).toEqual([]);
 });
@@ -64,7 +64,7 @@ test('«Tengo un código» abre la hoja con el campo, y en inglés las dos filas
   await sembrar(context, { lang: 'en' });
   await irAlArtefacto(page);
   await abrirAjustes(page, '/index.html#tienda-vida');
-  await expect(page.locator(PANEL + ' button.pace-aj-accion', { hasText: 'Get it for life' }).locator('[data-pace-aj-comprar]')).toHaveText('€19.99');
+  await expect(page.locator(PANEL + ' button.pace-aj-accion', { hasText: 'Get it for life' }).locator('[data-pace-aj-comprar]')).toHaveText('€9.99');
   await page.locator(PANEL + ' button.pace-aj-accion', { hasText: 'I have a code' }).click();
   await expect(page.locator(HOJA + ' [data-pace-premium-codigo]')).toBeVisible();
 });

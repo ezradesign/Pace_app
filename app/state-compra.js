@@ -51,8 +51,10 @@
    alguno puesto, la tienda se abre. Hoy los dos son `null` y la venta está apagada:
    `vida` lo enciende Ez cuando pase su dirección, y `mes` vuelve con v1. */
 var PACE_TIENDA_WEB = {
+  /* El de por vida, a 9,99 € como precio de lanzamiento (Ez, 9 dic. 2026). Sin precio tachado: a otro
+     precio no se ha vendido nunca, y tachar uno que no se aplicó es un descuento falso. */
   precios: {
-    vida: { importe: 19.99, moneda: 'EUR' },
+    vida: { importe: 9.99, moneda: 'EUR' },
     mes:  { importe: 2.99, moneda: 'EUR', pruebaDias: 7 },
   },
   enlaces: { vida: null, mes: null },
@@ -84,9 +86,11 @@ var paceTiendaWeb = {
     var pr = PACE_TIENDA_WEB.precios || {};
     return paceTiendaWebCompra().map(function (p) { return Object.assign({ plan: p }, pr[p]); });
   },
+  /* En la web solo se anuncia el de por vida (Ez, 9 dic. 2026): el mensual no se vende aquí por ahora,
+     así que la bienvenida de «abierto» tampoco dice lo que costaría. Vuelve con su enlace (`planes()`). */
   precios: function () {
     var pr = PACE_TIENDA_WEB.precios || {};
-    return PACE_TIENDA_PLANES.filter(function (p) { return !!pr[p]; }).map(function (p) {
+    return PACE_TIENDA_PLANES.filter(function (p) { return p === 'vida' && !!pr[p]; }).map(function (p) {
       return Object.assign({ plan: p }, pr[p]);
     });
   },

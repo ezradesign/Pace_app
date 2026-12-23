@@ -76,16 +76,18 @@ test('con la tienda cerrada no hay nada que comprar: la bienvenida no habla de P
   /* La primera pausa entera: debajo de «¿Te ayudó?», la tarjeta, sin precios. */
   await primeraPausa(page);
   const tarjeta = page.locator('[data-pace-premium-tras-pausa]');
-  await expect(tarjeta).toContainText('Esto es PACE gratis');
-  await expect(tarjeta).toContainText('PACE completo añade las rutinas más profundas, las tuyas propias y una semana a tu medida.');
-  expect(await page.evaluate(() => /19,99|2,99/.test(document.body.innerText)), 'un precio en el cierre').toBe(false);
+  /* Mientras está abierto, dice la verdad: que ya lo tienes (Ez, 9 dic.). */
+  await expect(tarjeta).toContainText('Ahora tienes PACE completo');
+  await expect(tarjeta).toContainText('Mientras PACE está en pruebas, las rutinas más profundas, las tuyas propias y una semana a tu medida están abiertas para ti.');
+  await expect(tarjeta).not.toContainText('Esto es PACE gratis');
+  expect(await page.evaluate(() => /9,99|2,99/.test(document.body.innerText)), 'un precio en el cierre').toBe(false);
   await tarjeta.getByRole('button', { name: 'Ver qué incluye' }).click();
 
-  /* Lo que es verdad hoy: abierto para todos, lo que costará y lo que se queda al llegar v1. */
+  /* Lo que es verdad hoy: abierto para todos, lo que costará (en la web, solo el de por vida: Ez, 9 dic.) y lo que se queda al llegar v1. */
   const hoja = page.locator(HOJA_COMPLETO);
   await expect(hoja.getByRole('heading', { name: 'PACE es gratis.' })).toBeVisible();
   await expect(hoja).toContainText('Y mientras está en pruebas, PACE completo también está abierto para todos:');
-  await expect(hoja.locator('[data-pace-onb-precios]')).toHaveText('Después, 2,99 € al mes con 7 días gratis, o 19,99 € una vez.');
+  await expect(hoja.locator('[data-pace-onb-precios]')).toHaveText('Después, 9,99 € una vez, a precio de lanzamiento.');
   await expect(hoja.locator('[data-pace-onb-v1]')).toHaveText('Cuando salga a la venta tendrás tu semana de prueba, y las rutinas que ya hayas hecho se te quedan.');
   /* Un solo botón: no hay nada que comprar, y no empieza nada. */
   await expect(hoja.locator('[data-pace-onb-comenzar]')).toHaveText('Entendido');
@@ -132,12 +134,12 @@ test('con la tienda abierta, la pantalla enseña los dos precios y «Ahora no» 
 
   await expect(page.getByRole('heading', { name: 'PACE es gratis.' })).toBeVisible();
   /* Los precios, los de la tienda y escritos en el idioma de la app. */
-  await expect(page.locator('[data-pace-onb-precios]')).toHaveText('19,99 € una vez, o 2,99 € al mes con 7 días gratis.');
+  await expect(page.locator('[data-pace-onb-precios]')).toHaveText('9,99 € una vez, o 2,99 € al mes con 7 días gratis.');
   const probar = page.locator('[data-pace-onb-probar]');
   const ahora = page.locator('[data-pace-onb-ahora]');
   await expect(probar).toHaveText('Probar 7 días gratis');
   await expect(ahora).toHaveText('Ahora no');
-  await expect(page.locator('[data-pace-onb-vida]')).toHaveText('Prefiero pagarlo una vez, 19,99 €');
+  await expect(page.locator('[data-pace-onb-vida]')).toHaveText('Prefiero pagarlo una vez, 9,99 €');
 
   /* «Ahora no» igual de grande que «Probar 7 días gratis». */
   const [a, b] = [await probar.boundingBox(), await ahora.boundingBox()];
@@ -158,7 +160,7 @@ test.describe('en un móvil en inglés', () => {
     await abrirTiendaWeb(page);
     await abrirCompleto(page);
 
-    await expect(page.locator('[data-pace-onb-precios]')).toHaveText('€19.99 once, or €2.99 a month with 7 days free.');
+    await expect(page.locator('[data-pace-onb-precios]')).toHaveText('€9.99 once, or €2.99 a month with 7 days free.');
     const [a, b] = [await page.locator('[data-pace-onb-probar]').boundingBox(), await page.locator('[data-pace-onb-ahora]').boundingBox()];
     expect(Math.abs(a.width - b.width)).toBeLessThan(1);
     expect(b.y).toBeGreaterThan(a.y + a.height - 1);
@@ -181,7 +183,7 @@ test('«Probar 7 días gratis» cierra la pantalla y lleva a la página de pago 
    quien ya pagó. Ahora, con la compra vigente, se recorren las tres puertas de la compra (el final de la
    bienvenida, Ajustes › Tus datos y la invitación) y se cuentan cero botones de compra y cero precios.
    Mutante: con la fila de Ajustes sin mirar `paceTiendaAbierta` (PremiumSection.jsx), sale «Tenerlo para
-   siempre · 19,99 €» y la prueba cae. */
+   siempre · 9,99 €» y la prueba cae. */
 const COMPRA = '[data-pace-onb-probar], [data-pace-onb-vida], [data-pace-aj-comprar], [data-pace-premium-vida], [data-pace-premium-precios]';
 const precioALaVista = (page) => page.evaluate(() => /19,99|2,99/.test(document.body.innerText));
 

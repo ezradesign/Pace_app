@@ -167,7 +167,7 @@ test.describe('4A · la lista del día de v1', () => {
 
     await page.evaluate(() => { window.PREMIUM_ABIERTO_HASTA_V1 = false; });
     const despues = await leer();
-    expect(despues.map((x) => x.k)).toEqual(['premium.v1', 'premium.onb.abierto.lede', 'premium.onb.abierto.precios', 'premium.onb.abierto.aviso']);
+    expect(despues.map((x) => x.k)).toEqual(['premium.v1', 'premium.onb.abierto.lede', 'premium.onb.abierto.precios', 'premium.onb.abierto.aviso', 'premium.onb.abierto.vida', 'premium.tras.abierto.titulo', 'premium.tras.abierto.texto']);
     despues.forEach((x) => {
       if (x.d === null) return;
       expect(x.d, x.k + ' cambia').not.toBe(x.k);

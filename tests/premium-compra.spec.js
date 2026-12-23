@@ -79,7 +79,7 @@ test.describe('3A · la invitación con la tienda abierta', () => {
     await expect(hoja).toContainText('Es parte de PACE completo.');
     await expect(hoja.locator('[data-pace-premium-v1]')).toHaveCount(0);
     /* Los precios, los de la tienda y escritos en el idioma de la app. */
-    await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('19,99 € una vez, o 2,99 € al mes con 7 días gratis.');
+    await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('9,99 € una vez, o 2,99 € al mes con 7 días gratis.');
     const ahora = hoja.getByRole('button', { name: 'Ahora no' });
     await expect(hoja.getByRole('button', { name: 'Probar 7 días gratis' })).toBeVisible();
     const [a, b] = await dosBotones(page, 'Probar 7 días gratis', 'Ahora no');
@@ -87,7 +87,7 @@ test.describe('3A · la invitación con la tienda abierta', () => {
     expect(Math.abs(a.alto - b.alto)).toBeLessThan(1);
     expect(a.arriba, 'lado a lado en el ordenador').toBe(b.arriba);
     await expect(hoja).toContainText('Te avisamos dos días antes de que acabe la prueba.');
-    await expect(hoja.locator('[data-pace-premium-vida]')).toHaveText('Prefiero pagarlo una vez, 19,99 €');
+    await expect(hoja.locator('[data-pace-premium-vida]')).toHaveText('Prefiero pagarlo una vez, 9,99 €');
     await expect(hoja.locator('[data-pace-premium-tengo]')).toHaveText('Tengo un código');
 
     await ahora.click();
@@ -140,11 +140,11 @@ test.describe('3A en un móvil en inglés', () => {
     await comoEnV1(page, true);
     await invitar(page);
     const hoja = page.locator(HOJA);
-    await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('€19.99 once, or €2.99 a month with 7 days free.');
+    await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('€9.99 once, or €2.99 a month with 7 days free.');
     const [a, b] = await dosBotones(page, 'Try 7 days free', 'Not now');
     expect(Math.abs(a.ancho - b.ancho)).toBeLessThan(1);
     expect(b.arriba, 'uno sobre otro en el móvil').toBeGreaterThan(a.arriba + a.alto - 1);
-    await expect(hoja.locator('[data-pace-premium-vida]')).toHaveText('I’d rather pay once: €19.99');
+    await expect(hoja.locator('[data-pace-premium-vida]')).toHaveText('I’d rather pay once: €9.99');
     const caja = await page.locator('[data-pace-modal-card]').boundingBox();
     expect(caja.y).toBeGreaterThanOrEqual(0);
     expect(caja.y + caja.height).toBeLessThanOrEqual(740);

@@ -27,11 +27,14 @@ que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se ac
 
 ## AL RELEVO (23 dic.): manda sobre todo lo de abajo
 
-- **PR #22 = 0.223.0**, la apariencia con paisajes: Ez la vio y dijo «Así está bien». Va directa sobre `main` y espera su «júntalo».
-  Los doce dibujos están aprobados: no se cambian.
+- **`main` = 0.223.0**, la apariencia con paisajes (PR #22, juntado el 23 dic. con el «júntalo» de Ez). Los doce dibujos están
+  aprobados: no se cambian.
 - **PR #21 (los avisos cada 50 min), aparte**: Ez, 23 dic., «no me convence». Sigue abierto y no se junta. Su commit de documentos
   partidos por temas entró con el #22.
-- **PR #18 (la web cobra)**: va detrás del #22; al juntarle `main` toma un número nuevo (el 0.223.0 ya es de la apariencia).
+- **PR #18 = 0.224.0 (la web cobra)**, ya con `main` dentro: espera su propio «júntalo». Al juntarlo se cierra el #16. La venta
+  sigue apagada hasta poner el enlace real de Stripe; los pasos, en `docs/launch/cobro-web.md`.
+- **El rumbo (Ez, 23 dic., un mes):** vender ya en la web a 9,99 € de por vida y abrir la lista de correo, sin funciones nuevas.
+  Windows, solo si hay señales; Android e iPhone, detrás.
 
 ## AL RELEVO (22 dic.)
 
@@ -45,6 +48,13 @@ que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se ac
   sin historia.
 
 ## AL RELEVO (9 dic.)
+
+- **Después (9 dic., tarde):** el #15 (0.222.0) está juntado. **0.223.0 (hoy 0.224.0) en `claude/web-cobra-9dic`** (su PR espera el «júntalo»):
+  PACE completo, abierto por canal con `paceAbiertoHastaV1()` (Android e iPhone hasta v1; la web, hasta que
+  `PACE_TIENDA_WEB.enlaces.vida` tenga el enlace de Stripe, y entonces se cierra sola). Ez decidió: en la web solo el de por
+  vida, **9,99 € «precio de lanzamiento», sin tachar 19,99 €** (nunca se vendió a ese precio); la tarjeta tras la primera pausa
+  dice «Ahora tienes PACE completo» mientras está abierto. Lleva minimatch 11.0.10 (cierra el #16 de Dependabot). Las dos
+  «decisiones abiertas» y el «Sin empezar» de abajo quedan resueltos con esto.
 
 - **`main` = 0.221.0** (PR #14, la primera impresión, juntado el 9 dic. con el «adelante» de Ez). El AAB firmado está en los
   artefactos del CI (`pace-play-v0.221.0`); su borrador de release no se creó (GitHub dio un 500 al crearlo; un reintento ya gastado).

@@ -14,6 +14,10 @@
    «Llega cuando salga a la venta», y a quien ya lo tiene abierto le sonaría a que no. «Ahora no»
    quita la tarjeta. Sin precios aquí: los dice esa pantalla, de la tienda.
 
+   QUÉ DICE (Ez, 9 dic. 2026: «el texto que sea honesto»): mientras todo está abierto, que ya lo
+   tienes («Ahora tienes PACE completo»); cuando ese canal vende, «Esto es PACE gratis» y lo que añade.
+   Lo elige `paceTextoV1`, que sabe si el canal está abierto.
+
    A QUIÉN: a quien acaba la bienvenida desde esta versión (`premiumTrasPausa: 'pendiente'`, lo pone
    Onboarding.jsx), y solo si PACE completo no es suyo ya (`paceBienvenidaCompleto`). Quien ya usaba
    PACE vio los precios en su bienvenida y no la ve. Se apunta 'vista' al montarse: una pausa más y
@@ -37,8 +41,8 @@ function PremiumTrasPausa() {
   if (!toca || cerrada) return null;
   return (
     <div data-pace-premium-tras-pausa style={premiumTrasPausaStyles.caja}>
-      <div style={premiumTrasPausaStyles.titulo}>{t('premium.tras.titulo')}</div>
-      <p style={premiumTrasPausaStyles.texto}>{t('premium.tras.texto')}</p>
+      <div style={premiumTrasPausaStyles.titulo}>{t(paceTextoV1('premium.tras.abierto.titulo'))}</div>
+      <p style={premiumTrasPausaStyles.texto}>{t(paceTextoV1('premium.tras.abierto.texto'))}</p>
       <div style={premiumTrasPausaStyles.fila}>
         <button type="button" data-pace-premium-tras-ahora-no onClick={() => setCerrada(true)} style={premiumTrasPausaStyles.ahoraNo}>
           {t('premium.tras.ahoraNo')}

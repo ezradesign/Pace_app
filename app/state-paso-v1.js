@@ -10,7 +10,8 @@
    sale de lo guardado en su equipo y se fija una sola vez, al pasar a v1. Lo que más castigan
    las reseñas es que se quite lo que ya se tenía.
 
-   «PASAR A v1» ES EL PRIMER ARRANQUE CON `PREMIUM_ABIERTO_HASTA_V1` EN FALSE. Ese arranque
+   «PASAR A v1» ES EL PRIMER ARRANQUE SIN TODO ABIERTO (`paceAbiertoHastaV1()` en false: en la web,
+   el primero con su tienda vendiendo; en las apps, el de `PREMIUM_ABIERTO_HASTA_V1` en false). Ese arranque
    apunta `pasoV1` en el estado, una sola vez y para siempre (va en la copia de «Tus datos»):
      · quien aún no tenía nada (instala ya en v1): { at, previo: false };
      · quien ya usaba PACE: { at, previo: true, hasta: at + 7 días, rutinas: [...], avisado }.
@@ -123,7 +124,7 @@ function pacePasoV1Catalogo() {
 function pacePasoV1() {
   try {
     if (_pacePasoV1.calculando && _pacePasoV1.promesa) return _pacePasoV1.promesa;
-    if (window.PREMIUM_ABIERTO_HASTA_V1 === true || pacePasoV1Leer()) return Promise.resolve(pacePasoV1Leer());
+    if ((window.paceAbiertoHastaV1 ? window.paceAbiertoHastaV1() : window.PREMIUM_ABIERTO_HASTA_V1 === true) || pacePasoV1Leer()) return Promise.resolve(pacePasoV1Leer());
     var at = Date.now();
     if (!pacePasoV1UsabaPace(getState())) {
       setState({ pasoV1: { at: at, previo: false } });
