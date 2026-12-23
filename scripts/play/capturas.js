@@ -7,9 +7,11 @@
  *   - docs/launch/google-play/capturas-sin-marco/<idioma>/N-nombre.png, la pantalla tal cual;
  *   - docs/launch/google-play/capturas/<idioma>/N-nombre.png, la misma con su título encima
  *     (la serif recta de los títulos, sin cursiva: Ez, 20 oct. 2026).
- * Con `--beta-oscuro`, solo las tres de /beta (jornada, respira y logros) con la app y el marco en
- * oscuro, en beta/<nombre>-<idioma>-oscuro.webp a 540 × 960: las enseña la web a quien la ve en
- * oscuro (Ez, 10 nov. 2026). No toca las de Google Play.
+ * Con `--beta`, solo las tres que enseñan /beta y la landing (jornada, respira y logros), en
+ * beta/<nombre>-<idioma>.webp a 540 × 960; con `--beta-oscuro`, las mismas con la app y el marco en
+ * oscuro, en beta/<nombre>-<idioma>-oscuro.webp, para quien ve la web en oscuro (Ez, 10 nov. 2026).
+ * Son de un día en que el paisaje es el de la vaca, como la portada de /premium (capturas-portada.js).
+ * No tocan las de Google Play.
  * Las pantallas se preparan como en scripts/audit/recorrido-app.js: estado sembrado en
  * localStorage y la hora fija. No pulsa nada que guarde fuera del navegador.
  */
@@ -27,6 +29,7 @@ const PUERTO = Number(process.argv.slice(2).find((a) => /^\d+$/.test(a)) || 8793
    que Play acepta en apaisado), sin título, en capturas-ordenador/<idioma>/. */
 const ORDENADOR = process.argv.includes('--ordenador');
 const BETA_OSCURO = process.argv.includes('--beta-oscuro');
+const BETA = BETA_OSCURO || process.argv.includes('--beta');
 /* `--solo=6` (o `--solo=1,6`): solo esas escenas, sin tocar las demás. Para rehacer una captura
    cuyo texto cambió sin mover las otras, que se rehacen juntas al final (SUBIDAS.md). */
 const SOLO = ((process.argv.find((a) => /^--solo=/.test(a)) || '').slice(7)).split(',').filter(Boolean).map(Number);
@@ -34,8 +37,10 @@ const DE_BETA = ['jornada', 'respira', 'logros'];
 const BASE = 'http://localhost:' + PUERTO;
 const SALIDA = path.join(ROOT, 'docs', 'launch', 'google-play');
 const CLAVE = 'pace.state.v2';
-const JUEVES_9 = new Date('2026-09-17T09:00:00+02:00');
-const JORNADA = { fecha: '2026-09-17', opcion: 'jornada', desde: 540, cicloBase: 0, cambios: {} };
+/* El 18 de septiembre toca el prado con la vaca (app/paisaje/paisaje.js). */
+const DIA = BETA ? '2026-09-18' : '2026-09-17';
+const A_LAS_9 = new Date(DIA + 'T09:00:00+02:00');
+const JORNADA = { fecha: DIA, opcion: 'jornada', desde: 540, cicloBase: 0, cambios: {} };
 const LOGROS = ['first.step', 'first.breath', 'first.stretch', 'first.sip', 'first.extra', 'first.cycle', 'first.ritual',
   'first.day', 'first.plan', 'explore.box', 'explore.coherent', 'explore.physiological', 'explore.neck', 'explore.desk',
   'explore.hips', 'explore.shoulders'];
@@ -81,7 +86,7 @@ const ESCENAS = [
     titulo: { es: 'Foco tranquilo', en: 'Calm focus' },
     sub: { es: 'Un Pomodoro sin prisas, también de noche.', en: 'A gentle pomodoro, day or night.' } },
   { n: 6, id: 'logros',
-    semilla: (l) => base(l, 'crema', { achievements: Object.fromEntries(LOGROS.map((id, i) => [id, { unlockedAt: JUEVES_9.getTime() - (LOGROS.length - i) * 86400000 }])) }),
+    semilla: (l) => base(l, 'crema', { achievements: Object.fromEntries(LOGROS.map((id, i) => [id, { unlockedAt: A_LAS_9.getTime() - (LOGROS.length - i) * 86400000 }])) }),
     llegar: (page) => clic(page, B.logros),
     titulo: { es: 'Logros para explorar', en: 'Achievements to explore' },
     sub: { es: 'Sellos de libreta de campo, sin rachas que castigan.', en: 'Field-notebook stamps, no streaks that punish you.' } },
@@ -179,7 +184,7 @@ async function main() {
       const dirs = ORDENADOR ? ['capturas-ordenador'] : ['capturas', 'capturas-sin-marco'];
       for (const dir of dirs) fs.mkdirSync(path.join(SALIDA, dir, lang), { recursive: true });
       for (const esc of ESCENAS) {
-        if (BETA_OSCURO && !DE_BETA.includes(esc.id)) continue;
+        if (BETA && !DE_BETA.includes(esc.id)) continue;
         if (SOLO.length && !SOLO.includes(esc.n)) continue;
         const semilla = Object.assign(esc.semilla(lang), BETA_OSCURO ? { palette: 'oscuro' } : {});
         const ctx = await navegador.newContext({
@@ -191,7 +196,7 @@ async function main() {
         page.setDefaultTimeout(8000);
         const errores = [];
         page.on('pageerror', (e) => errores.push(e.message));
-        await page.clock.install({ time: JUEVES_9 });
+        await page.clock.install({ time: A_LAS_9 });
         await page.goto(BASE + '/index.html');
         await page.waitForTimeout(1500);
         if (esc.llegar) await esc.llegar(page);
@@ -200,18 +205,18 @@ async function main() {
         await page.waitForTimeout(esc.espera || 2500);
         await page.evaluate(() => document.fonts.ready);
         const nombre = esc.n + '-' + esc.id + '.png';
-        if (BETA_OSCURO) {
+        if (BETA) {
           const cruda = await page.screenshot();
           await ctx.close();
           const lienzo = await navegador.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
           await lienzo.goto(BASE + '/safety.html');
-          await lienzo.setContent(marco(lang, esc, 'data:image/png;base64,' + cruda.toString('base64'), true));
+          await lienzo.setContent(marco(lang, esc, 'data:image/png;base64,' + cruda.toString('base64'), BETA_OSCURO));
           await lienzo.evaluate(() => document.fonts.ready);
           await lienzo.waitForLoadState('networkidle');
           const webp = await require('sharp')(await lienzo.locator('.lienzo').screenshot()).resize(540, 960).webp({ quality: 82 }).toBuffer();
           await lienzo.close();
-          await guardar(path.join(ROOT, 'beta', esc.id + '-' + lang + '-oscuro.webp'), webp);
-          console.log(lang, esc.id, 'oscuro', Math.round(webp.length / 1024) + ' KB', errores.length ? 'ERRORES: ' + errores.join(' | ') : 'ok');
+          await guardar(path.join(ROOT, 'beta', esc.id + '-' + lang + (BETA_OSCURO ? '-oscuro' : '') + '.webp'), webp);
+          console.log(lang, esc.id, BETA_OSCURO ? 'oscuro' : 'claro', Math.round(webp.length / 1024) + ' KB', errores.length ? 'ERRORES: ' + errores.join(' | ') : 'ok');
           continue;
         }
         const cruda = path.join(SALIDA, dirs[dirs.length - 1], lang, nombre);
