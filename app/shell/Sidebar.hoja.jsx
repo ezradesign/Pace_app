@@ -168,6 +168,7 @@ if (typeof document !== 'undefined' && !document.getElementById('pace-sidebar-re
     }
     [data-pace-sidebar] [data-pace-biblioteca]:hover { background: var(--paper-3); }
     [data-pace-sidebar] [data-pace-sidebar-ultimo]:hover [data-pace-sidebar-ultimo-titulo] { text-decoration: underline; text-underline-offset: 3px; }
+    [data-pace-sidebar] button[data-pace-sidebar-logo]:focus-visible,
     [data-pace-sidebar] [data-pace-hoy] button:focus-visible,
     [data-pace-sidebar] [data-pace-sidebar-accion] button:focus-visible,
     [data-pace-sidebar] [data-pace-biblioteca]:focus-visible,

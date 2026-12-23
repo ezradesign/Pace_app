@@ -13,6 +13,7 @@
    `pace-landing`; `android-www.js` lo quita al copiar a www/, así que en Android y en iPhone
    no existe y la app monta como siempre.
 
+   VE LA LANDING, AUNQUE YA USE PACE: quien la pide con el logo de la app (`#portada`).
    VE LA APP: Android e iPhone; quien llega con `#codigo=` o `?go=`; quien abre desde el icono
    instalado; quien ya la vio alguna vez (la marca `pace-cara`); quien tiene algo guardado de la
    app (cualquier clave `pace.*` que no sea de las páginas sueltas). ANTE CUALQUIER ERROR, LA APP:
@@ -27,15 +28,22 @@
   var raiz = document.documentElement;
   var MARCA = 'pace-cara';
   /* Las páginas sueltas guardan su idioma con `pace.`: no son de la app. */
+  /* LA VUELTA A LA PORTADA (Ez, 23 dic. 2026): el logo de la app, en una pestaña del navegador. Va con
+     `#portada` y no con una clave guardada, así recargar no cambia de cara y la pestaña de al lado no
+     se entera; y con `#` y no con `?`, para que el service worker no guarde otra copia de la app. */
+  var PORTADA = '#portada';
+  var pedida = false;
   var AJENAS = { 'pace.premium.lang': 1, 'pace.beta.lang': 1, 'pace.landing.lang': 1 };
 
   function decidir() {
     if (window.Capacitor || location.protocol === 'capacitor:') return 'app';
     if (/(^#|[#&])codigo=/.test(location.hash)) return 'app';
-    if (/[?&]go=/.test(location.search)) return 'app';
     /* Sin soporte de display-mode, `browser` no casa y sale la app: se yerra hacia la app. */
     if (!window.matchMedia || !window.matchMedia('(display-mode: browser)').matches) return 'app';
     if (navigator.standalone === true) return 'app';
+    window.pacePortada = irAPortada;
+    if (location.hash === PORTADA) { pedida = true; return 'landing'; }
+    if (/[?&]go=/.test(location.search)) return 'app';
     var ls = window.localStorage;
     if (ls.getItem(MARCA)) return 'app';
     for (var i = 0; i < ls.length; i++) {
@@ -48,12 +56,28 @@
   var cara = 'app';
   try { cara = decidir(); } catch (e) { cara = 'app'; }
 
+  /* Recarga: la app se apaga entera (reloj, sonido, vigilantes) y lo suyo ya está guardado. */
+  function irAPortada() {
+    history.pushState(null, '', location.pathname + PORTADA);
+    location.reload();
+  }
+
+  /* Atrás y Adelante del navegador, entre la app y la portada pedida. */
+  window.addEventListener('popstate', function () {
+    var quiere = location.hash === PORTADA;
+    if (quiere && window.PACE_CARA === 'app' && window.pacePortada) location.reload();
+    else if (!quiere && pedida && window.PACE_CARA === 'landing') paceAbrirApp();
+  });
+
   function idiomaLanding() {
     try {
       var m = location.search.match(/[?&]lang=(es|en)\b/);
       if (m) return m[1];
       var g = localStorage.getItem('pace.landing.lang');
       if (g === 'es' || g === 'en') return g;
+      /* Quien viene de la app sigue en su idioma. */
+      var s = pedida ? JSON.parse(localStorage.getItem('pace.state.v2') || 'null') : null;
+      if (s && (s.lang === 'es' || s.lang === 'en')) return s.lang;
     } catch (e) {}
     return /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
   }
@@ -90,6 +114,7 @@
   function paceAbrirApp() {
     if (window.PACE_CARA !== 'landing') return;
     try { localStorage.setItem(MARCA, 'app'); } catch (e) {}
+    if (location.hash === PORTADA) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
     window.PACE_CARA = 'app';
     raiz.setAttribute('data-pace-cara', 'app');
     raiz.removeAttribute('data-pace-landing-idioma');
@@ -115,6 +140,9 @@
     try { localStorage.setItem('pace.landing.lang', otro); } catch (e) {}
     ponerIdioma(otro);
   });
+
+  /* Quien pidió la portada desde la app tiene eventos: la red de abajo lo devolvería a ella. */
+  if (pedida) return;
 
   /* LA RED DE LOS EVENTOS: quien tiene eventos y no `localStorage` (caso raro) ve la app.
      Es asíncrono, así que va después de pintar; no crea la base si no existe. */
@@ -2212,6 +2240,15 @@ Object.assign(window.PACE_STRINGS.es, {
   'sidebar.collapse.title': 'Colapsar ({k})',
   'sidebar.collapse.aria': 'Colapsar panel',
   'sidebar.logo.title': '¿Le haces cosquillas?',
+
+  'portada.ir': 'Ir a la portada',
+  'portada.titulo': '¿Salir a la portada?',
+  'portada.quedarme': 'Quedarme',
+  'portada.nada': 'Todo lo tuyo se queda guardado. Para volver, pulsa «Abrir PACE».',
+  'portada.foco': 'Tu Foco sigue contando y no se pierde, pero en la portada no sonará al acabar. Para volver, pulsa «Abrir PACE».',
+  'portada.parado': 'Tu Foco se queda en pausa, donde está, hasta que acabe el día. Para volver, pulsa «Abrir PACE».',
+  'portada.ritmo': 'Tu pausa sigue contando y no se pierde, pero en la portada no sonará al acabar. Para volver, pulsa «Abrir PACE».',
+  'portada.pausa': 'Tienes una pausa empezada. Si sales ahora, se pierde.',
   'sidebar.days': 'L,M,X,J,V,S,D',
   'sidebar.open.title': 'Abrir panel ({k})',
   'sidebar.open.aria': 'Abrir panel',
@@ -2385,6 +2422,14 @@ Object.assign(window.PACE_STRINGS.en, {
   'sidebar.collapse.title': 'Collapse ({k})',
   'sidebar.collapse.aria': 'Collapse panel',
   'sidebar.logo.title': 'Give the cow a tickle?',
+  'portada.ir': 'Go to the home page',
+  'portada.titulo': 'Leave for the home page?',
+  'portada.quedarme': 'Stay here',
+  'portada.nada': 'Everything stays saved. To come back, press “Open PACE”.',
+  'portada.foco': 'Your Focus keeps counting and won’t be lost, but there’s no sound on the home page when it ends. To come back, press “Open PACE”.',
+  'portada.parado': 'Your Focus stays paused, right where it is, until the end of the day. To come back, press “Open PACE”.',
+  'portada.ritmo': 'Your break keeps counting and won’t be lost, but there’s no sound on the home page when it ends. To come back, press “Open PACE”.',
+  'portada.pausa': 'A break is in progress. Leaving now ends it.',
   'sidebar.days': 'Mo,Tu,We,Th,Fr,Sa,Su',
   'sidebar.open.title': 'Open panel ({k})',
   'sidebar.open.aria': 'Open panel',
@@ -7982,7 +8027,7 @@ const LS_KEY = 'pace.state.v2';
 
 
 
-const PACE_VERSION = 'v0.224.0';
+const PACE_VERSION = 'v0.225.0';
 
 
 
@@ -29394,8 +29439,9 @@ Object.assign(window, {
                     encierra cada archivo en su IIFE)
          selectors (los cuatro selectores PUROS; s180)
          parts     (las secciones de UI)
+         logo      (el logo y la vuelta a la portada)
          Sidebar   (orquestador)
-       El orquestador consume los cuatro. -->
+       El orquestador consume los demás. -->
   <script>
 ;(function () {
 
@@ -29568,6 +29614,7 @@ if (typeof document !== 'undefined' && !document.getElementById('pace-sidebar-re
     }
     [data-pace-sidebar] [data-pace-biblioteca]:hover { background: var(--paper-3); }
     [data-pace-sidebar] [data-pace-sidebar-ultimo]:hover [data-pace-sidebar-ultimo-titulo] { text-decoration: underline; text-underline-offset: 3px; }
+    [data-pace-sidebar] button[data-pace-sidebar-logo]:focus-visible,
     [data-pace-sidebar] [data-pace-hoy] button:focus-visible,
     [data-pace-sidebar] [data-pace-sidebar-accion] button:focus-visible,
     [data-pace-sidebar] [data-pace-biblioteca]:focus-visible,
@@ -30919,7 +30966,99 @@ Object.assign(window, {
 </script>
   <script>
 ;(function () {
+
+
+
+
+
+
+
+
+
+
+
+
+
+const { useState: useStateSL, useRef: useRefSL, useEffect: useEffectSL } = React;
+
+const PACE_LOGO_ESPERA_MS = 300;
+const PACE_LOGO_COSQUILLAS = 3;
+
+
+function portadaQuePasa(state) {
+  if (typeof paceFocoEmpezado === 'function' && paceFocoEmpezado()) return paceEnSesion() ? 'foco' : 'parado';
+  if (typeof pacePausaLleva === 'function' && pacePausaLleva() != null) {
+    return typeof ritmoPausaCuenta === 'function' && ritmoPausaCuenta(state) ? 'ritmo' : 'pausa';
+  }
+  return 'nada';
+}
+
+function SidebarLogo() {
+  const [state] = usePace();
+  const { t } = useT();
+  const [pregunta, setPregunta] = useStateSL(null);
+  const clics = useRefSL(0);
+  const espera = useRefSL(null);
+  useEffectSL(() => () => clearTimeout(espera.current), []);
+
+  const cosquilla = () => window.dispatchEvent(new CustomEvent('pace:cow-click'));
+  const dibujo = React.createElement(PaceWordmark, { variant: state.logoVariant, color: "var(--ink)" });
+
+  if (typeof window.pacePortada !== 'function') {
+    return (
+      React.createElement("div", { style: { ...sidebarStyles.logo, cursor: 'pointer' }, "data-pace-sidebar-logo": true,
+        onClick: cosquilla, title: t('sidebar.logo.title') },
+      dibujo
+      ));
+
+  }
+
+  const preguntar = () => {clics.current = 0;setPregunta(portadaQuePasa(getState()));};
+  const alPulsar = (e) => {
+    clearTimeout(espera.current);
+    if (e.detail === 0) {preguntar();return;}
+    cosquilla();
+    clics.current += 1;
+    espera.current = setTimeout(() => {
+      if (clics.current < PACE_LOGO_COSQUILLAS) preguntar();else clics.current = 0;
+    }, PACE_LOGO_ESPERA_MS);
+  };
+  const cerrar = () => setPregunta(null);
+
+
+
+  return (
+    React.createElement(React.Fragment, null,
+    React.createElement("button", { type: "button", style: { ...sidebarStyles.logo, padding: 0, border: 0, background: 'none', cursor: 'pointer' },
+      "data-pace-sidebar-logo": true, onClick: alPulsar, title: t('portada.ir'), "aria-label": t('portada.ir') },
+    dibujo
+    ),
+    pregunta && ReactDOM.createPortal(
+      React.createElement(Modal, { open: true, onClose: cerrar, maxWidth: 440, title: t('portada.titulo') },
+      React.createElement("p", { "data-pace-portada-aviso": pregunta, style: { margin: '0 0 22px', color: 'var(--ink-2)', fontSize: 15, lineHeight: 1.55 } },
+      pregunta === 'foco' ? t('portada.foco') :
+      pregunta === 'parado' ? t('portada.parado') :
+      pregunta === 'ritmo' ? t('portada.ritmo') :
+      pregunta === 'pausa' ? t('portada.pausa') :
+      t('portada.nada')
+      ),
+      React.createElement("div", { style: { display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' } },
+      React.createElement(Button, { variant: "secondary", onClick: () => window.pacePortada() }, t('portada.ir')),
+      React.createElement(Button, { variant: "primary", onClick: cerrar }, t('portada.quedarme'))
+      )
+      ), document.body)
+    ));
+
+}
+
+Object.assign(window, { SidebarLogo, portadaQuePasa });
+;Object.assign(window, { portadaQuePasa, SidebarLogo });
+})();
+</script>
+  <script>
+;(function () {
 function _extends() {return _extends = Object.assign ? Object.assign.bind() : function (n) {for (var e = 1; e < arguments.length; e++) {var t = arguments[e];for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]);}return n;}, _extends.apply(null, arguments);}
+
 
 
 
@@ -31208,16 +31347,8 @@ function Sidebar() {
     React.createElement("div", { "data-pace-sidebar-escala": true, ref: escalaRef },
 
 
-
     React.createElement("div", { style: sidebarStyles.logoBar, "data-pace-sidebar-logobar": true },
-    React.createElement("div", {
-      style: { ...sidebarStyles.logo, cursor: 'pointer' },
-      "data-pace-sidebar-logo": true,
-      onClick: () => window.dispatchEvent(new CustomEvent('pace:cow-click')),
-      title: t('sidebar.logo.title') },
-
-    React.createElement(PaceWordmark, { variant: state.logoVariant, color: "var(--ink)" })
-    )
+    React.createElement(SidebarLogo, null)
     ),
 
     secciones.map((sec, i) =>
