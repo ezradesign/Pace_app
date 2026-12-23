@@ -25,7 +25,7 @@ rama del PR #21. Estados comprobados en GitHub el 22 dic. a las 19:55 (Madrid); 
 | PR | Qué | Estado | Qué falta |
 |---|---|---|---|
 | [#21](https://github.com/ezradesign/pace_app/pull/21) · `claude/project-thread-l36wmm` | 0.224.0: recordatorio cada 50 min en la web, y los documentos partidos por temas para gastar menos | CI en verde, sin conflictos con `main` | Que Ez lo pruebe en https://claude-project-thread-l36wmm.paceweb.pages.dev y diga «júntalo» |
-| [#22](https://github.com/ezradesign/pace_app/pull/22) · `claude/project-thread-v3sekz` | La apariencia: paisajes a tinta y tarjetas con relieve. Sin número de versión | Borrador. El CI estaba corriendo: mirarlo | Los dibujos de Ez, el número de versión y su «júntalo» |
+| [#22](https://github.com/ezradesign/pace_app/pull/22) · `claude/project-thread-v3sekz` | La apariencia: paisajes a tinta y tarjetas con relieve. Sin número de versión | Borrador, con los doce dibujos de Ez (23 dic.) | El visto bueno de Ez, el número de versión y su «júntalo» |
 | [#18](https://github.com/ezradesign/pace_app/pull/18) · `claude/web-cobra-9dic` | 0.223.0: la web cobra, 9,99 € de por vida, con la venta apagada hasta que haya enlace de Stripe | CI en verde, sin conflictos con `main` | Su «júntalo». Para vender: datos legales, Resend y Stripe, de Ez (`docs/launch/cobro-web.md`) |
 
 Los #16, #19 y #20 son de Dependabot y están sin revisar (el #16 ya lo cubre el #18).
@@ -42,7 +42,8 @@ prisa mientras no haya Stripe: al ir detrás, se le junta `main` y toma un núme
 - **Qué hay:** `app/paisaje/` (`paisaje.js` elige la escena por hora y las turna por días; `relieve.css.jsx` pinta y no cambia tamaños) y
   «El paisaje y el relieve» en `DESIGN_SYSTEM.md`. Las tintas salen de las láminas de los Caminos con `scripts/ingest-paisaje.py`.
 - **Para verlo:** https://claude-project-thread-v3sekz.paceweb.pages.dev. Para cambiar de escena, en la consola:
-  `document.documentElement.setAttribute('data-pace-escena', 'te')` (manana, mediodia, tarde, noche, finde, junco, te).
+  `document.documentElement.setAttribute('data-pace-escena', 'te')` (manana, mediodia, tarde, noche, finde, junco, te,
+  prado-vaca, trigal, vinedo, pueblo-noche, lago, invierno, primavera, costa, otono).
 - **Pruebas:** `npm run verify` pasa. El CI tumbó tres pruebas del diseño nuevo, ya arregladas sin tocarlas. Dos por lo que costaba de
   pintar, que retrasaba los cambios de color: `oscuro-2` (el desenfoque de detrás de los diálogos) y los colores de
   `tests/ajustes.spec.js` (las cuatro máscaras del paisaje, ahora una). La otra, `runner-circulo`, confundía el icono de las
@@ -50,9 +51,10 @@ prisa mientras no haya Stripe: al ir detrás, se le junta `main` y toma un núme
   encontrada. **Mira el CI de la última subida.** Si se añade un efecto a pantalla completa, medir antes el cambio de paleta:
   tiene que acabar en 640 ms.
 - **Lo que falta:**
-  1. **Ez genera los tres primeros dibujos** (la vaca, la nevada y el pueblo de noche) con `docs/product/PAISAJES_ENCARGOS.md`, que
-     tiene los doce textos y dice qué hacer cuando lleguen.
-  2. El turno por estaciones ya está programado (23 dic.): espera los dibujos en `PACE_ESTACIONES` (`paisaje.js`).
+  1. Que Ez vea los doce dibujos puestos. Los hizo con Codex (PR #23, rama `paisajes-prueba`): su commit está dentro de esta rama, así que el #23
+     no se junta aparte. Encima, Claude corrigió el encuadre en teléfono y tableta, los bordes cortados y la × tapada en las bibliotecas.
+     No tocar los dibujos: están aprobados.
+  2. Los paisajes suman 1,8 MB a lo que se descarga para funcionar sin conexión.
   3. Con el #21 dentro: juntar `main`, `npm run bump`, `CHANGELOG.md`, `STATE.md`, build y suite.
   4. **La página de entrada (la landing) sigue sin tocar.** Sería lo siguiente.
 

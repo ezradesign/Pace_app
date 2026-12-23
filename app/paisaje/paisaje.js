@@ -9,8 +9,7 @@
    mañana toca la siguiente. Para añadir un dibujo basta con su --escena en relieve.css.jsx y su nombre
    en la lista.
 
-   Los dibujos de estación entran en el turno de las escenas de día en sus tres meses, y nunca de noche.
-   Una estación sin dibujo no cambia nada. */
+   Los dibujos de estación entran en el turno de las escenas de día en sus tres meses, y nunca de noche. */
 (function () {
   var PACE_ESCENAS = {
     manana: ['manana', 'junco', 'prado-vaca'], /* los cipreses · el junco · la vaca */
@@ -19,13 +18,12 @@
     noche: ['noche', 'pueblo-noche'], /* el farol · el pueblo dormido */
     finde: ['finde', 'lago'] /* la cabaña · el lago */
   };
-  /* El nombre se pone al llegar su dibujo (docs/product/PAISAJES_ENCARGOS.md): sin --escena, la home
-     se quedaría vacía ese día. */
+  /* Cada nombre necesita su --escena en relieve.css.jsx: sin ella, la home se quedaría vacía ese día. */
   var PACE_ESTACIONES = {
     invierno: ['invierno'],          /* dic., ene. y feb.: la nevada */
-    primavera: ['primavera'],                   /* mar., abr. y may.: los almendros */
-    verano: ['costa'],                      /* jun., jul. y ago.: la costa */
-    otono: ['otono']                        /* sep., oct. y nov.: el castañar */
+    primavera: ['primavera'],        /* mar., abr. y may.: los almendros */
+    verano: ['costa'],               /* jun., jul. y ago.: la costa */
+    otono: ['otono']                 /* sep., oct. y nov.: el castañar */
   };
   function paceEstacionDe(fecha) {
     return ['invierno', 'primavera', 'verano', 'otono'][Math.floor(((fecha.getMonth() + 1) % 12) / 3)];
@@ -50,7 +48,7 @@
       if (raiz.getAttribute('data-pace-escena') !== e) raiz.setAttribute('data-pace-escena', e);
     } catch (err) {}
   }
-  Object.assign(window, { paceEscenaDe: paceEscenaDe, PACE_ESTACIONES: PACE_ESTACIONES });
+  Object.assign(window, { paceEscenaDe: paceEscenaDe, PACE_ESCENAS: PACE_ESCENAS, PACE_ESTACIONES: PACE_ESTACIONES });
   if (typeof document === 'undefined') return;
   poner();
   /* La hora cambia con la app abierta: se mira al volver a la pestaña y cada diez minutos. */

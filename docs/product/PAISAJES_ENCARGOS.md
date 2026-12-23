@@ -1,5 +1,8 @@
 # Paisajes por dibujar: doce encargos
 
+**Hechos los doce (23 dic. 2026).** Los generó Ez con Codex, los aprobó y están puestos (PR #23, dentro del #22). Lo de abajo queda
+por si hace falta otro.
+
 22 dic. 2026. Ez quiere más paisajes como los de la home, «para darle empaque y variedad». Los genera Ez en GPT Image, como
 las láminas y los glifos. **Empieza por los tres primeros**: si el estilo casa, siguen los demás.
 

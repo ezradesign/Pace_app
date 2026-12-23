@@ -63,15 +63,15 @@
 [data-pace-escena="noche"]    { --escena: var(--lam-dusk); }
 [data-pace-escena="finde"]    { --escena: var(--lam-weekend); }
 [data-pace-escena="junco"]    { --escena: var(--lam-breath); }
-[data-pace-escena="prado-vaca"] { --escena: var(--lam-prado-vaca); }
+[data-pace-escena="prado-vaca"] { --escena: var(--lam-prado-vaca); --alto: -6vw; }
 [data-pace-escena="invierno"] { --escena: var(--lam-invierno); }
 [data-pace-escena="pueblo-noche"] { --escena: var(--lam-pueblo-noche); }
-[data-pace-escena="trigal"] { --escena: var(--lam-trigal); }
+[data-pace-escena="trigal"] { --escena: var(--lam-trigal); --alto: -2vw; }
 [data-pace-escena="vinedo"] { --escena: var(--lam-vinedo); }
-[data-pace-escena="lago"] { --escena: var(--lam-lago); }
+[data-pace-escena="lago"] { --escena: var(--lam-lago); --alto: -7vw; }
 [data-pace-escena="costa"] { --escena: var(--lam-costa); }
-[data-pace-escena="primavera"] { --escena: var(--lam-primavera); }
-[data-pace-escena="otono"] { --escena: var(--lam-otono); }
+[data-pace-escena="primavera"] { --escena: var(--lam-primavera); --alto: 2vw; }
+[data-pace-escena="otono"] { --escena: var(--lam-otono); --alto: 4vw; }
 [data-pace-escena="te"]       { --escena: var(--lam-tea); }
 
 /* LA MESA */
@@ -97,18 +97,20 @@
 }
 [data-pace-escena] [data-pace-home-body] [data-pace-main-content]:has([data-pace-dial-running])::before { opacity: .5; }
 @media ${PACE_CORTE_MOVIL} {
-  [data-pace-escena] [data-pace-home-body] [data-pace-main-content]::before { --lam: 165%; --lam-pos: left 0 bottom 40px; }
-  /* Los motivos de los extremos asoman junto a la parte alta del aro. */
-  :is([data-pace-escena="prado-vaca"], [data-pace-escena="invierno"], [data-pace-escena="pueblo-noche"],
-      [data-pace-escena="trigal"], [data-pace-escena="vinedo"], [data-pace-escena="lago"], [data-pace-escena="costa"], [data-pace-escena="primavera"], [data-pace-escena="otono"]) [data-pace-home-body] [data-pace-main-content]::before {
-    --lam: 100%;
-    --lam-pos: center bottom calc(var(--pace-dial-d) * .74);
-  }
-  :is([data-pace-escena="prado-vaca"], [data-pace-escena="lago"]) [data-pace-home-body] [data-pace-main-content]::before {
-    --lam-pos: center bottom calc(var(--pace-dial-d) * .81);
-  }
+  :is([data-pace-escena="manana"], [data-pace-escena="mediodia"], [data-pace-escena="tarde"], [data-pace-escena="noche"], [data-pace-escena="finde"],
+      [data-pace-escena="junco"], [data-pace-escena="te"]) [data-pace-home-body] [data-pace-main-content]::before { --lam: 165%; --lam-pos: left 0 bottom 40px; }
   [data-pace-escena="te"] [data-pace-home-body] [data-pace-main-content]::before { --lam-pos: right 0 bottom 40px; }
   [data-pace-activitybar-chip] > span:has(> svg) { box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 15%, var(--hoja)), 0 0 0 6px color-mix(in srgb, currentColor 34%, var(--hoja)) !important; }
+}
+/* En el teléfono los doce dibujos del 23 dic. no caben a los lados del aro: asoman por sus dos hombros. La tinta
+   empieza debajo de los minutos, que se tienen que leer, y se funde en el pie. --alto sube o baja cada uno para
+   que su motivo quede entre los minutos y el aro. En vertical y más ancho (una tableta) van como en el escritorio. */
+@media (max-width: 600px) and (orientation: portrait) {
+  :is([data-pace-escena="prado-vaca"], [data-pace-escena="trigal"], [data-pace-escena="vinedo"], [data-pace-escena="pueblo-noche"], [data-pace-escena="lago"],
+      [data-pace-escena="invierno"], [data-pace-escena="primavera"], [data-pace-escena="costa"], [data-pace-escena="otono"]) [data-pace-home-body] [data-pace-main-content]::before {
+    --lam-pos: center top var(--alto, 0px);
+    background: linear-gradient(transparent 38px, var(--tinta) 66px, var(--tinta) calc(var(--alto, 0px) + 40vw), transparent calc(var(--alto, 0px) + 52vw));
+  }
 }
 [data-pace-home-body] [data-pace-main-content] > div { position: relative; }
 
@@ -173,7 +175,8 @@
 [data-palette="oscuro"] [data-pace-modal-backdrop] { background: rgba(8, 6, 3, .58) !important; }
 [data-pace-modal-card] { background-image: ${grano} !important; box-shadow: 0 2px 6px rgba(56, 42, 24, .12), 0 30px 70px -18px rgba(56, 42, 24, .5) !important; }
 
-[data-pace-modal-close] { background: var(--hoja) !important; border-radius: 50% !important; box-shadow: 0 0 0 1px var(--hoja-filo); }
+/* z-index: la lámina de la cabecera de una biblioteca se pintaba encima de la × y no se veía. */
+[data-pace-modal-close] { z-index: 2; background: var(--hoja) !important; border-radius: 50% !important; box-shadow: 0 0 0 1px var(--hoja-filo); }
 
 /* ESTADÍSTICAS: las cuatro cifras son hojas, y un día en blanco enseña el paisaje en vez de un hueco */
 [data-pace-stats-tarjeta] { background-color: var(--hoja) !important; box-shadow: var(--sh-hoja); }
@@ -195,8 +198,8 @@
 [data-pace-hidr-progreso]::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: var(--tinta-paisaje); opacity: calc(var(--tinta-fuerza) * .78);
-  -webkit-mask: var(--lam-fuente) center 64% / 100% auto no-repeat, linear-gradient(90deg, black 18%, transparent 34% 66%, black 82%);
-  mask: var(--lam-fuente) center 64% / 100% auto no-repeat, linear-gradient(90deg, black 18%, transparent 34% 66%, black 82%);
+  -webkit-mask: var(--lam-fuente) center 64% / 100% auto no-repeat, linear-gradient(90deg, black 18%, transparent 34% 66%, black 82%), linear-gradient(transparent, black 22%, black 70%, transparent);
+  mask: var(--lam-fuente) center 64% / 100% auto no-repeat, linear-gradient(90deg, black 18%, transparent 34% 66%, black 82%), linear-gradient(transparent, black 22%, black 70%, transparent);
   -webkit-mask-composite: source-in; mask-composite: intersect;
 }
 
@@ -210,8 +213,9 @@
   .pace-lib:is([data-tone*="move"], [data-tone*="extra"]) .pace-lib-hd-fila::after {
     content: ''; order: 1; align-self: center; flex: 0 1 98px; height: 32px;
     background: var(--tinta-paisaje); opacity: var(--tinta-fuerza);
-    -webkit-mask: var(--lamina) center var(--lam-y) / 100% auto no-repeat;
-    mask: var(--lamina) center var(--lam-y) / 100% auto no-repeat;
+    -webkit-mask: var(--lamina) center var(--lam-y) / 100% auto no-repeat, linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(transparent, #000 25%, #000 75%, transparent);
+    mask: var(--lamina) center var(--lam-y) / 100% auto no-repeat, linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(transparent, #000 25%, #000 75%, transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
   }
   .pace-lib-link { order: 2; }
 }
