@@ -1,6 +1,6 @@
 # PACE · Estado
 
-**Versión:** v0.227.0 · 24 dic. 2026, en su PR hasta el «júntalo» de Ez (la miniventana, con el paisaje de la hora). En `main`, la 0.224.0 (la web cobra, con la venta apagada); la 0.225.0 (el logo) y la 0.226.0 (la luz del aro), en los PR #26 y #28. Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
+**Versión:** v0.227.0 · 24 dic. 2026 (la miniventana, con el paisaje de la hora; Ez, 24 dic.: «Adelante con las dos», ella y la 0.226.0, la luz del pomodoro detrás del dibujo). La 0.225.0 (el logo lleva a la portada) está en el PR #26 y, al entrar después, necesita otro número. Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
 romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 
 ## Dirección (Ez, 22 dic.): escritorio y web
