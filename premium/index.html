@@ -270,19 +270,20 @@
     .costa { margin-left: -88px; padding: 90px 0 110px; }
     .cierre { padding-top: 52px; }
   }
-  @media (min-width: 1100px) {
-    /* Más ancha que el resto de la página: la captura necesita unos 650 px para que se lea. */
-    .portada { --texto: clamp(350px, 32vw, 440px); --a: clamp(800px, 70vw, 1080px); margin: 0 calc(50% - min(50vw - 32px, 700px)); padding: 44px 0 0;
+  @media (min-width: 960px) {
+    /* Más ancha que el resto de la página: la captura necesita todo el sitio que se le pueda dar para leerse. */
+    .portada { --texto: clamp(340px, 32vw, 440px); --a: clamp(700px, 70vw, 1080px); margin: 0 calc(50% - min(50vw - 24px, 700px)); padding: 44px 0 0;
       display: grid; grid-template-columns: minmax(0, 1fr) var(--texto); gap: clamp(36px, 4.2vw, 64px); align-items: start; }
     .portada > div:first-child { grid-column: 2; grid-row: 1; text-align: left; margin-bottom: calc(var(--a) * .27); }
     .portada .foto { grid-column: 1; grid-row: 1; margin: 0; }
-    h1 { font-size: clamp(50px, 4.6vw, 62px); margin: 0 0 18px; }
+    /* 7.2em: tres líneas siempre; en dos, la primera se metería debajo de ES·EN. */
+    h1 { font-size: clamp(44px, 4.6vw, 62px); max-width: 7.2em; margin: 0 0 18px; }
     .lede { margin-left: 0; }
     .portada .botones { justify-content: flex-start; flex-wrap: nowrap; }
-    .portada .boton { padding: 8px clamp(12px, 4.4vw - 36px, 23px); font-size: clamp(16px, 1.33vw, 17px); white-space: nowrap; }
+    .portada .boton { padding: 8px clamp(10px, 4.4vw - 36px, 23px); font-size: clamp(15px, .9vw + 6.2px, 17px); white-space: nowrap; }
     /* El molino (`--a`, el ancho de su lámina) cuelga del final del texto, midan lo que midan sus líneas: el .124 es el
        cielo de la lámina, y el .27 de arriba, lo que baja su suelo. El trigo se funde: la app lo dejaría cortado. */
-    .molino { width: var(--a); left: auto; right: -32px; transform: none; top: calc(100% + 10px - var(--a) * .124); }
+    .molino { width: var(--a); left: auto; right: -24px; transform: none; top: calc(100% + 10px - var(--a) * .124); }
     .portada .lam { background: radial-gradient(58% 38% at 82% 41%, var(--tinta) 60%, transparent); }
   }
   @media (min-width: 1140px) {
