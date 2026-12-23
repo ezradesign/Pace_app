@@ -24,14 +24,15 @@ Las capturas no están por la regla de peso de `CLAUDE.md`; salen en un minuto:
 - La primera vuelta (D), rechazada: «muy recargada y pierde la esencia». Se conserva el diseño que ya había, nada inventado que
   no salga en la app, y sus glifos.
 - Le gustan: los paisajes de fondo, la app en grande, la tira de las cuatro pausas con glifos y «Así se ve PACE completo».
-- Esta vuelta (F) lleva lo último que pidió: la línea del día como la de la app (también la del margen), sin logo en la cabecera
-  y todo a la misma altura, «Gratis» y «PACE completo» en su hoja, las capturas antes que esos dos, y español e inglés.
-  «Ánimo la puedes dejar muy profesional, muy zen, muy pace».
+- La vuelta F añadió hojas para «Gratis» y «PACE completo», las capturas antes que esos dos, la línea del margen y el inglés.
+- Esta vuelta (G) lleva lo último que pidió: fuera la tarjeta «Media jornada», que repetía la captura; la portada centrada entre
+  el trigo y el molino; un glifo propio para cada sección de la línea (las cuatro pausas, un cuadro, un brote de dos hojas, una
+  llave, tres piedras y una pregunta) y las tarjetas de color a la mitad de alto. La barra que se llena al bajar «me encanta».
 
 ## Al montarla
 
 - `premium/index.html` queda con `ENLACE_VIDA = null`: la venta sigue apagada. Falta repasar cómo se ve así, con su nota, y
   los textos de `data-v1`, que no se han tocado en esta vuelta.
-- El archivo pasa de 500 líneas (582): ver si `verify` lo mide y trocearlo si hace falta.
+- El archivo pasa de 500 líneas (556): ver si `verify` lo mide y trocearlo si hace falta.
 - Pruebas que miran esta página: `premium-pagina`, `compra-solo-vida`, `verify.promesas` y `verify.dia-v1`.
 - PR a `main`, y no se junta sin el «júntalo» de Ez. Va después del PR 24, o con él dentro.

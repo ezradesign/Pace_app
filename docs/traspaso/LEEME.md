@@ -35,7 +35,7 @@ que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se ac
 
 **Lo que espera a Ez, en este orden.** Su «Perfecto» de las 22:42 pedía este relevo: no elige opción ni aprueba ningún PR.
 
-1. **La página de venta nueva** (`/premium`): móntala o quiero cambios. La última maqueta lleva todo lo que pidió y está entera en
+1. **La página de venta nueva** (`/premium`): móntala o quiero cambios. La última maqueta (G, 23:10) lleva todo lo que pidió y está entera en
    `docs/proposals/venta-web-23dic/` (empieza por su `LEEME.md`): la página hecha, lo que la genera y lo que falta al montarla.
    Sustituye a las opciones A, B y C de antes.
 2. **PR #24, fotos nuevas con paisajes** (`claude/project-thread-n1l394`, sin versión nueva): en verde y sin conflictos. Ez las vio y

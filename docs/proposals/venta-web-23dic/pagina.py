@@ -72,27 +72,24 @@ G['sobre']=('0 0 24 24',1.3,'<rect x="3" y="5.5" width="18" height="13" rx="1.5"
 G['datos']=('0 0 24 24',1.3,'<path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 6-6"/>')
 G['logros']=('0 0 24 24',1.3,'<circle cx="12" cy="9" r="6"/><path d="M8 14l-1 7 5-3 5 3-1-7"/>')
 G['dia']=('0 0 12 12',.62,'<rect x="1.2" y="2.2" width="9.6" height="8.6" rx="1.6"/><path d="M1.2 4.9h9.6"/><path d="M3.9 1v2.3M8.1 1v2.3"/>')
+for k,x in dict(
+  pausas='<circle cx="14" cy="14" r="8.5" opacity=".45"/>'+''.join(f'<circle cx="{x}" cy="{y}" r="2.6" style="fill:var(--{c});stroke:none"/>' for x,y,c in((14,5.5,'breathe'),(22.5,14,'extra'),(14,22.5,'move'),(5.5,14,'hydrate'))),
+  ver='<rect x="4.5" y="6" width="19" height="16" rx="2.2"/><circle cx="18.4" cy="10.8" r="1.7"/><path d="M5 19.5l5.6-6 4 4.2 2.6-2.4 5.8 5"/>',
+  hojas='<path d="M14 23.5V13.5"/><path d="M14 16c-5.2 0-8.2-2.8-8.6-7.8 5.1.2 8.4 3 8.6 7.8z"/><path d="M14 13.2c.2-5 3.3-7.9 8.6-8.2.2 5.2-3 8.2-8.6 8.2z" fill="currentColor" fill-opacity=".35"/><path d="M9.5 23.5h9" opacity=".45"/>',
+  llave='<circle cx="9.5" cy="18.5" r="4.3"/><path d="M12.6 15.4l9.9-9.9M19.2 8.8l2.8 2.8M16.2 11.8l2.1 2.1"/>',
+  piedras='<ellipse cx="14" cy="20.8" rx="9.4" ry="2.9"/><ellipse cx="13.2" cy="15.2" rx="6.8" ry="2.6"/><ellipse cx="14.6" cy="10.2" rx="4.4" ry="2.2"/>',
+  duda='<path d="M10 10.6c0-2.6 1.8-4.1 4.1-4.1s4 1.5 4 3.7c0 3-4.1 3.3-4.1 6.8"/><circle cx="14" cy="21" r="1.1" fill="currentColor" stroke="none"/>',
+  libro='<path d="M14 8.5c-2-1.6-5-2.2-9-2v13.6c4-.2 7 .4 9 2 2-1.6 5-2.2 9-2V6.5c-4-.2-7 .4-9 2z"/><path d="M14 8.5v13.6"/>',
+  giro='<path d="M6 12.5a8.3 8.3 0 0 1 14.6-3.4M21 5.2v4.2h-4.2M22 15.5a8.3 8.3 0 0 1-14.6 3.4M7 22.8v-4.2h4.2"/>',
+  lapiz='<path d="M6 22l1.2-4.8L18.8 5.6a1.8 1.8 0 0 1 2.6 0l1 1a1.8 1.8 0 0 1 0 2.6L10.8 20.8zM16.6 7.8l3.6 3.6"/>',
+  loto='<path d="M14 21.5c-3-2.6-4-5.6-4-8 0-2.6 1.6-5.2 4-7 2.4 1.8 4 4.4 4 7 0 2.4-1 5.4-4 8z"/><path d="M10 13c-2-.8-3.8-.9-5.5-.5.3 4.5 3.8 8.3 9.5 9 5.7-.7 9.2-4.5 9.5-9-1.7-.4-3.5-.3-5.5.5"/>').items():G[k]=('0 0 28 28',1.35,x)
 simbolos='<svg width="0" height="0" style="position:absolute" aria-hidden="true">'+''.join(f'<symbol id="g-{k}" viewBox="{v}"><g fill="none" stroke="currentColor" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round">{x}</g></symbol>' for k,(v,w,x) in G.items())+'</svg>\n'
 def g(k):return f'<svg class="gl" aria-hidden="true"><use href="#g-{k}"/></svg>'
 i=s.index('  <header>');j=s.index('</header>',i);cab=s[i:j];boton=re.search(r'<button class="idioma".*?</button>',cab,re.S)[0]
 s=s[:i]+s[j+len('</header>\n\n'):]
 r('<div class="portada">\n    <div>\n','<div class="portada">\n    <div>\n      '+boton+'\n')
 r('<main class="marco">',simbolos+'<main class="marco">')
-# la media jornada que da la app a las 9:00 (RitmoLinea.jsx), con sus horas y sus nombres
-D=[(45,'move','mueve','9:50','Piernas sin pasos','Legs in Place','3 min · Mueve','3 min · Move'),
-(45,'breathe','respira estira','10:40','Coherente 5·5 + Hombros','Coherent 5·5 + Shoulders','Pausa larga · 15 min','Long break · 15 min'),
-(45,'extra','estira','11:40','Espalda de pie','Standing Back','3 min · Estira','3 min · Stretch'),
-(35,'extra','estira','12:20','Escritorio express','Desk Express','2 min · Estira','2 min · Stretch'),
-(30,'breathe','respira','12:55','Diafragmática','Diaphragmatic Breathing','5 min · Respira','5 min · Breathe')]
-li=''.join(f'''
-      <li style="--n:{n};--s:{sig};--c:var(--{c})"><span class="nodo{' larga' if ' ' in k else ''}">{''.join(f'<i style="color:var(--{dict(mueve="move",respira="breathe",estira="extra")[z]})">{g(z)}</i>' for z in k.split())}</span><span class="etiq"><small>{h}</small><b data-en="{en}">{es}</b><small class="may" data-en="{e2}">{s2}</small></span></li>''' for (n,c,k,h,es,en,s2,e2),sig in zip(D,[x[0] for x in D[1:]]+[0]))
-corte('<div class="paradas"','\n\n  <section>',f'''<div class="dia hoja">
-    <p class="dia-t"><b data-en="Half day">Media jornada</b> <span data-en="· from 9:00 to 13:00">· de 9:00 a 13:00</span></p>
-    <p class="dia-q" data-en="You say how long you work. PACE places the breaks.">Tú dices cuánto trabajas. PACE coloca las pausas.</p>
-    <p class="ahora"><span data-en="Now">Ahora</span></p>
-    <ol class="linea">{li}
-    </ol>
-  </div>''')
+corte('<div class="paradas"','\n\n  <section>','')
 # las capturas, antes de Gratis y PACE completo; y esos dos, cada uno en su hoja
 i=s.index('  <section class="dos">\n    <div>\n      <h2 data-en="Free, and');j=s.index('  <section id="capturas">');k=s.index('  <section id="precio">')
 def fila(ic,c,es,en,d,de):return f'\n        <li style="--c:var(--{c})"><span class="nodo">{g(ic)}</span><span><b data-en="{en}">{es}</b><small data-en="{de}">{d}</small></span></li>'
@@ -100,13 +97,13 @@ hojas='''  <section class="dos hojas">
     <div class="hoja">
       <h2 data-en="Free">Gratis</h2>
       <p class="sub" data-en="and it will stay free">y lo seguirá siendo</p>
-      <ul class="filas">'''+fila('foco','focus','El Foco entero','All Focus features','Pomodoro, pausas y aviso','Pomodoro, breaks and reminders')+fila('dia','focus','«A tu ritmo», cada día','«At your pace», every day','tu día con sus pausas','your day with its breaks')+fila('mueve','move','35 rutinas','35 routines','de Respira, Mueve y Estira','from Breathe, Move and Stretch')+fila('agua','hydrate','Hidrátate','Hydrate','tus vasos del día','your daily water log')+fila('logros','breathe','Logros, hoy y la semana','Achievements, your day and your week','tus sellos y tus estadísticas','your stamps and your stats')+'''
+      <ul class="filas">'''+fila('foco','focus','El Foco entero','All Focus features','Pomodoro, pausas y aviso','Pomodoro, breaks and reminders')+fila('dia','focus','«A tu ritmo», cada día','«At your pace», every day','tu día con sus pausas','your day with its breaks')+fila('libro','move','35 rutinas','35 routines','de Respira, Mueve y Estira','from Breathe, Move and Stretch')+fila('agua','hydrate','Hidrátate','Hydrate','tus vasos del día','your daily water log')+fila('logros','breathe','Logros, hoy y la semana','Achievements, your day and your week','tus sellos y tus estadísticas','your stamps and your stats')+'''
       </ul>
     </div>
     <div class="hoja completo">
       <h2 data-en="PACE Complete">PACE completo</h2>
       <p class="sub" data-en="for when you want more">para cuando quieras más</p>
-      <ul class="filas">'''+fila('respira','breathe','Las rutinas más profundas','More in-depth routines','de Respira, Mueve y Estira','from Breathe, Move and Stretch')+fila('estira','extra','Pausas que cambian de un día a otro','Breaks that change from day to day','sin tener que elegirlas','without having to pick them')+fila('mueve','move','Tus propias rutinas','Your own routines','con el catálogo','from the catalog')+fila('sobre','breathe','Una semana a tu medida','A week tailored to you','la carta del lunes','the Monday letter')+fila('datos','focus','Tu mes, tu año y qué te ayuda','Your month, your year and what helps','en tus estadísticas','in your stats')+'''
+      <ul class="filas">'''+fila('loto','breathe','Las rutinas más profundas','More in-depth routines','de Respira, Mueve y Estira','from Breathe, Move and Stretch')+fila('giro','extra','Pausas que cambian de un día a otro','Breaks that change from day to day','sin tener que elegirlas','without having to pick them')+fila('lapiz','move','Tus propias rutinas','Your own routines','con el catálogo','from the catalog')+fila('sobre','breathe','Una semana a tu medida','A week tailored to you','la carta del lunes','the Monday letter')+fila('datos','focus','Tu mes, tu año y qué te ayuda','Your month, your year and what helps','en tus estadísticas','in your stats')+'''
       </ul>
     </div>
   </section>
@@ -115,7 +112,7 @@ hojas='''  <section class="dos hojas">
 s=s[:i]+s[j:k]+hojas+s[k:]
 r('>Pausas activas para quien trabaja sentado.</h1>','>Pausas&nbsp;activas para quien trabaja sentado.</h1>')
 # una sola línea para toda la página, con una parada por sección
-PI=iter([('foco','focus'),('respira','breathe'),('mueve','move'),('estira','extra'),('agua','hydrate'),('foco','focus')])
+PI=iter([(k,'focus') for k in('pausas','ver','hojas','llave','piedras','duda')])
 def par(m):
     k,c=next(PI);return m[0]+f'\n    <span class="nodo parada" style="--c:var(--{c})" aria-hidden="true">{g(k)}</span>'
 s=re.sub(r'  <section[^>]*>',par,s);assert next(PI,None) is None
@@ -147,27 +144,15 @@ r('</style>\n<!-- WEB','''
   .portada .foto { margin: 34px auto 0; max-width: 300px; } .foto picture { border-color: var(--filo); box-shadow: var(--sh); }
   .molino { --l: url('/app/paisaje/assets/trigal.webp'); width: 560px; left: auto; right: -62px; transform: none; bottom: auto; top: 218px; }
   .portada .nota { max-width: 12em; }
-  .pausas > div.r::after { height: 41%; }
   .portada h1 { padding-top: 0; } .portada .idioma { float: right; margin: 8px 0 0 8px; } .portada .lam { background: linear-gradient(90deg, transparent 50%, var(--tinta) 74%); }
   .costa::before { content: ''; position: absolute; z-index: -2; left: calc(var(--x) - 8px); width: 20px; top: 0; bottom: 0; background: linear-gradient(transparent, var(--paper) 60px, var(--paper) calc(100% - 60px), transparent); }
   .hoja { background: var(--hoja); border: 1px solid var(--filo); border-radius: 18px; box-shadow: var(--sh); }
-  /* La línea del día y sus nodos, con las medidas y los colores de RitmoLinea.jsx. */
+  /* Los nodos de la línea del día de la app (RitmoLinea.jsx). */
   .gl { display: block; width: 100%; height: 100%; }
   .nodo { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 2px; width: 32px; height: 32px; padding: 5px; border-radius: 99px; color: var(--c); background: var(--hoja); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); }
-  .nodo i { display: block; width: 20px; height: 20px; } .nodo.larga { width: 54px; }
-  .dia { margin: 34px 0 0; padding: 20px 18px 22px; }
-  .dia-t { margin: 0; color: var(--ink-2); font: italic 400 17px/1.3 var(--display); } .dia-t b { font-weight: 500; font-size: 25px; color: var(--ink); }
-  .dia-q { font-size: 14px; margin: 2px 0 14px; color: var(--ink-3); }
-  .ahora { display: flex; align-items: center; gap: 39px; margin: 0 0 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
-  .ahora::before { content: ''; width: 4px; height: 26px; margin-left: 25px; border-radius: 2px; background: color-mix(in srgb, var(--focus) 45%, var(--paper-3)); }
-  .linea { list-style: none; margin: 0; padding: 0; } .linea li { display: grid; grid-template: auto 1fr / 54px 1fr; gap: 0 12px; }
-  .linea li::after { content: ''; grid-area: 2 / 1; justify-self: center; width: 4px; min-height: calc(var(--s) * .6px); margin: 4px 0; border-radius: 2px; background: var(--paper-3); } .linea li:last-child::after { display: none; }
-  .linea .nodo { grid-area: 1 / 1; justify-self: center; } .linea .etiq { grid-area: 1 / 2 / span 2; margin-top: -2px; padding-bottom: 12px; } .linea li:last-child .etiq { padding: 0; }
-  .etiq small { display: block; font-size: 12px; line-height: 1.3; letter-spacing: .04em; color: var(--ink-3); font-variant-numeric: tabular-nums; } .etiq .may { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
-  .etiq b { display: block; font: italic 500 18px/1.15 var(--display); color: var(--ink); }
   /* La misma línea baja por el margen y cada título es una parada; se llena al bajar. */
   section::before, section::after { display: none; }
-  .jornada { position: relative; margin-top: 30px; --x: 9px; }
+  .jornada { position: relative; --x: 9px; }
   .jornada::before, .jornada::after { content: ''; position: absolute; left: var(--x); top: 0; width: 4px; border-radius: 2px; background: var(--paper-3); bottom: 0; }
   .jornada::after { background: color-mix(in srgb, var(--focus) 45%, var(--paper-3)); bottom: auto; height: min(var(--hecho, 0px), 100%); }
   .jornada section { z-index: 1; } .jornada section:last-of-type::before { display: block; z-index: -1; left: calc(var(--x) - 2px); width: 8px; border: 0; top: 60px; background: var(--paper); }
@@ -180,14 +165,14 @@ r('</style>\n<!-- WEB','''
   .filas .nodo { width: 38px; height: 38px; padding: 7px; background: color-mix(in srgb, var(--c) 9%, var(--hoja)); } .filas b { display: block; font: italic 500 21px/1.15 var(--display); color: var(--ink); } .filas small { display: block; font-size: 14px; line-height: 1.35; color: var(--ink-3); margin-top: 2px; }
   /* Las cuatro pausas: cada una con su glifo (ActivityBar.jsx) y el paisaje de su biblioteca. */
   .pausas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
-  .pausas > div { position: relative; isolation: isolate; overflow: hidden; border-radius: 16px; min-height: 285px; padding: 20px 16px; color: #FBF8EF; background: var(--c); box-shadow: var(--sh); }
-  .pausas > div::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 48%; background: #FBF8EF; opacity: .8; -webkit-mask: var(--l) var(--x) 100% / auto 122% no-repeat; mask: var(--l) var(--x) 100% / auto 122% no-repeat; }
-  .pausas .g { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #FBF8EF; color: var(--c); box-shadow: 0 0 0 4px var(--c), 0 0 0 5px rgba(251,248,239,.55); margin: 4px 0 16px 4px; }
-  .pausas svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-  .pausas b { display: block; font: italic 500 30px/1.05 var(--display); } .pausas small { display: block; font-size: 14px; line-height: 1.35; margin-top: 4px; }
-  .pausas .r { --c: #A85E43; --l: url('/app/paisaje/assets/breath.webp'); --x: 0%; } .pausas .e { --c: #55647A; --l: url('/app/paisaje/assets/sauce.webp'); --x: 100%; }
-  .pausas .m { --c: #7C6038; --l: url('/app/paisaje/assets/puente.webp'); --x: 100%; } .pausas .h { --c: #44707E; --l: url('/app/paisaje/assets/fuente.webp'); --x: 100%; }
-  .pausas > .r::after { -webkit-mask-position: 0 86%; mask-position: 0 86%; -webkit-mask-size: auto 128%; mask-size: auto 128%; }
+  .pausas > div { position: relative; isolation: isolate; overflow: hidden; border-radius: 16px; min-height: 166px; padding: 14px; color: #FBF8EF; background: var(--c); box-shadow: var(--sh); }
+  .pausas > div::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(var(--h, 90deg), transparent 22%, #FBF8EF 62%); opacity: .85; -webkit-mask: var(--l) 100% 100% / var(--w, 112%) auto no-repeat; mask: var(--l) 100% 100% / var(--w, 112%) auto no-repeat; }
+  .pausas .g { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #FBF8EF; color: var(--c); box-shadow: 0 0 0 3px var(--c), 0 0 0 4px rgba(251,248,239,.55); margin: 3px 0 10px 3px; }
+  .pausas svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .pausas b { display: block; font: italic 500 25px/1 var(--display); } .pausas small { display: block; font-size: 13px; line-height: 1.3; margin-top: 3px; max-width: 8.6em; }
+  .pausas .r { --c: #A85E43; --l: url('/app/paisaje/assets/breath.webp'); } .pausas .e { --c: #55647A; --l: url('/app/paisaje/assets/sauce.webp'); }
+  .pausas .m { --c: #7C6038; --l: url('/app/paisaje/assets/puente.webp'); } .pausas .h { --c: #44707E; --l: url('/app/paisaje/assets/fuente.webp'); }
+  .pausas > .r::after { --h: 270deg; --w: 100%; transform: scaleX(-1); -webkit-mask-position: 0 100%; mask-position: 0 100%; }
   /* El botón lleno, como el «Empezar» de la app: un sello de lacre verde (relieve.css.jsx). */
   .boton.lleno, .pie-marca span { background: linear-gradient(color-mix(in srgb, #3E5A3A 88%, #fff), #3E5A3A); border-color: #2A3E27; color: #FBF8EF; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(42,62,39,.3), 0 8px 16px -6px rgba(42,62,39,.5); }
   @media (prefers-color-scheme: dark) { .boton.lleno, .pie-marca span { background: linear-gradient(#93B085, #7F9E72); border-color: #6d8a61; color: #1d1a14; } }
@@ -205,24 +190,21 @@ r('</style>\n<!-- WEB','''
   footer { border-top: 0; }
   @media (min-width: 700px) {
     .portada .foto { max-width: none; margin-top: 44px; } .portada .lam { background: var(--tinta); }
-    .molino { width: 100vw; right: auto; left: 50%; transform: translateX(-50%); bottom: auto; top: calc(400px - 29vw); -webkit-mask: var(--l) center / 100% auto no-repeat, linear-gradient(90deg, transparent 42%, #000 60%); mask: var(--l) center / 100% auto no-repeat, linear-gradient(90deg, transparent 42%, #000 60%); -webkit-mask-composite: source-in; mask-composite: intersect; }
-    .pausas { grid-template-columns: repeat(4, 1fr); gap: 16px; } .pausas > div { min-height: 340px; }
-    .pausas > div::after { height: 62%; } .portada .nota { max-width: none; }
+    .molino { --a: min(100vw, 1680px); width: var(--a); right: auto; left: 50%; transform: translateX(-50%); top: calc(410px - var(--a) * .29); }
+    .portada > div:first-child { text-align: center; } .portada h1, .lede { margin-left: auto; margin-right: auto; } .portada .botones { justify-content: center; }
+    .portada .idioma { float: none; position: absolute; right: 0; top: 30px; margin: 0; }
+    .pausas { grid-template-columns: repeat(4, 1fr); gap: 16px; } .pausas > div { min-height: 180px; }
+    .portada .nota { max-width: none; }
     .costa { padding: 90px 0 60px; } .costa .lam { width: min(100vw, 1500px); top: 50%; transform: translate(-50%, -53%); }
     .cierre .lam { height: 47.5vw; margin-top: -8vw; }
   }
   @media (min-width: 900px) {
     .portada { padding-top: 34px; } .portada h1 { max-width: 8.6em; } .lede { max-width: 27em; }
     .portada .foto { margin: 52px 0 0; }
-    .portada .idioma { float: none; position: absolute; right: 0; top: 36px; margin: 0; }
-    .dia { margin-top: 40px; padding: 24px 32px 96px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; } .dia-t b { font-size: 30px; } .dia-q { font-size: 15px; margin: 0; }
-    .ahora { flex: 0 0 100%; margin: 20px 0 0; } .ahora::before, .linea li::after { display: none; } .linea { display: flex; flex: 0 0 100%; } .linea li { position: relative; display: flex; align-items: center; gap: 0; flex: var(--n) 1 0; }
-    .linea li::before { content: ''; border-radius: 2px; background: var(--paper-3); flex: 1; width: auto; height: 4px; margin: 0 4px; } .linea li:first-child::before { margin-left: 0; background: color-mix(in srgb, var(--focus) 45%, var(--paper-3)); }
-    .linea .etiq { position: absolute; top: 40px; right: 16px; width: max-content; max-width: 150px; transform: translateX(50%); text-align: center; margin: 0; padding: 0; } .linea .larga + .etiq { right: 27px; } .linea li:last-child .etiq { right: 0; transform: none; text-align: right; max-width: 112px; } .etiq b { font-size: 17px; }
-    .pausas > div.r::after { height: 56%; }
-    .jornada { margin-top: 44px; --x: 29px; } .parada { width: 36px; height: 36px; padding: 6px; left: calc(var(--x) - 16px); top: 71px; } .jornada section:last-of-type::before { top: 90px; }
+    .jornada { --x: 29px; } .parada { width: 36px; height: 36px; padding: 5px; left: calc(var(--x) - 16px); top: 71px; } .jornada section:last-of-type::before { top: 90px; }
     .hojas { gap: 28px; } .hojas .hoja { padding: 34px 34px 20px; } .filas li { padding: 14px 0; } .filas b { font-size: 23px; }
-    .pausas { gap: 20px; margin-top: 30px; } .pausas > div { min-height: 400px; padding: 26px 22px; } .pausas b { font-size: 36px; } .pausas small { font-size: 15px; }
+    .pausas { gap: 20px; margin-top: 30px; } .pausas > div { --w: 124%; min-height: 200px; padding: 18px; display: grid; grid-template: auto 1fr / auto 1fr; column-gap: 14px; }
+    .pausas .g { grid-row: 1 / span 2; align-self: start; width: 42px; height: 42px; margin: 4px 0 0 4px; } .pausas svg { width: 28px; height: 28px; } .pausas b { font-size: 31px; } .pausas small { font-size: 14px; }
     #precio { padding-bottom: 90px; } .costa { margin-left: -88px; padding: 110px 0 120px; } .cierre { padding-top: 70px; }
   }
 </style>
