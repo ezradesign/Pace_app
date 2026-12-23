@@ -26,11 +26,8 @@
    «AHORA» se ancla al bloque de ahora, y se pisaban cada tarde. Ahora es RitmoSobre,
    en la cabecera del panel, bajo los chips.
 
-   LAS ETIQUETAS SE COLOCAN MIDIENDO (rondas 1 a 4 de la maqueta): si se pisan, se
-   reparten en hasta TRES niveles de forma VORAZ —cada una va al primero donde no
-   choca— y cada nivel empieza bajo la más alta del anterior. El reparto alterno
-   (par arriba, impar abajo) no miraba la última, que va alineada a la derecha, y
-   con dos paradas a 30 min chocaba. La zona reservada se mide SIEMPRE. */
+   LAS ETIQUETAS SE COLOCAN MIDIENDO y en un alto fijo, para que el aro no encoja con las
+   paradas que tenga el día: ritmo.etiquetas.jsx. */
 
 const { useRef: useRefRL, useLayoutEffect: useLayoutEffectRL, useState: useStateRL, useEffect: useEffectRL, useCallback: useCallbackRL } = React;
 
@@ -38,70 +35,30 @@ function RitmoEtiqueta({ it, final, t, tn, lang, estado, min }) {
   let nombre, meta;
   if (it.tipo === 'comida') {
     nombre = t('ritmo.comida');
-    meta = t('ritmo.comida.lejos');
+    meta = <span className="pace-rt-m-que">{t('ritmo.comida.lejos')}</span>;
   } else if (estado) {
     /* s195: lo pasado dice si se hizo: «hecha · 3 min» (los que hiciste, 7A) o «saltada» */
     nombre = it.larga ? it.platos.map((p, i) => (
-      <React.Fragment key={p.id}>{i ? <br /> : null}{i ? '+ ' : ''}{ritmoNombre(p.rutina, t, lang)}</React.Fragment>
+      <React.Fragment key={p.id}>{i ? <br /> : null}{i ? ' + ' : ''}{ritmoNombre(p.rutina, t, lang)}</React.Fragment>
     )) : ritmoPlatos(it, t, lang);
     meta = estado === 'hecha' ? ritmoMetaHecha(min, t) : t('ritmo.' + (estado === 'cuenta' ? 'cuenta' : 'saltada'));
   } else if (it.larga) {
     nombre = it.platos.map((p, i) => (
-      <React.Fragment key={p.id}>{i ? <br /> : null}{i ? '+ ' : ''}{ritmoNombre(p.rutina, t, lang)}</React.Fragment>
+      <React.Fragment key={p.id}>{i ? <br /> : null}{i ? ' + ' : ''}{ritmoNombre(p.rutina, t, lang)}</React.Fragment>
     ));
-    meta = tn('ritmo.larga', { n: it.dur });
+    meta = <React.Fragment><span className="pace-rt-m-que">{t('focus.mode.long')} · </span>{it.dur} min</React.Fragment>;
   } else {
     nombre = ritmoPlatos(it, t, lang);
-    meta = it.platos[0].min + ' min · ' + ritmoModulo(it.platos[0].modulo, t);
+    meta = <React.Fragment>{it.platos[0].min} min<span className="pace-rt-m-que"> · {ritmoModulo(it.platos[0].modulo, t)}</span></React.Fragment>;
   }
   /* SPAN y no DIV: la etiqueta de una parada vive dentro de su <button>. */
   return (
     <span className={'pace-rt-etiq' + (final ? ' pace-rt-final' : '')} data-pace-ritmo-etiq>
       <span className="pace-rt-h">{ritmoHora(it.desde)}</span>
-      <span className="pace-rt-n">{nombre}</span>
+      <span className="pace-rt-n" data-larga={it.larga ? t('focus.mode.long') : undefined}><span>{nombre}</span></span>
       <span className="pace-rt-m">{meta}{it.agua && estado !== 'saltada' ? <RitmoGlifo modulo="agua" className="pace-rt-gota" /> : null}</span>
     </span>
   );
-}
-
-/* Hasta tres niveles, voraz. Devuelve nada: escribe `top` y el hilo. */
-function ritmoColocarEtiquetas(lin, zona) {
-  if (!lin || !zona || !lin.offsetParent) return;   /* oculta (piel móvil) */
-  const l = Array.prototype.slice.call(lin.querySelectorAll('[data-pace-ritmo-etiq]'));
-  l.forEach((e) => { e.style.top = ''; e.style.marginLeft = ''; e.style.removeProperty('--rt-hilo'); e.classList.remove('pace-rt-alta'); });
-  if (!l.length) return;
-  /* s195: NINGUNA ETIQUETA SE SALE DEL MARCO. Van centradas bajo su parada, y la
-     primera parada de un día empezado tarde cae junto al borde: «Cadena posterior
-     de pie» asomaba 37 px fuera del panel (captura del usuario). Se mide cuánto
-     sobresale de la línea —con 16 px de aire, dentro del padding del panel— y se
-     empuja con margin-left; el hilo (--rt-hilo) se desplaza lo contrario para
-     seguir apuntando a su parada. Antes de repartir niveles, para que el
-     reparto vea las cajas ya empujadas. */
-  const marco = paceCaja(lin);
-  l.forEach((e) => {
-    const b = paceCaja(e);
-    const dx = b.left < marco.left - 16 ? marco.left - 16 - b.left : b.right > marco.right + 16 ? marco.right + 16 - b.right : 0;
-    if (dx) { e.style.marginLeft = Math.round(dx) + 'px'; e.style.setProperty('--rt-hilo', Math.round(-dx) + 'px'); }
-  });
-  const r = l.map((e) => paceCaja(e));
-  const niveles = [[], [], []];
-  l.forEach((e, i) => {
-    const cabe = (n) => niveles[n].every((j) => r[j].right + 6 <= r[i].left || r[i].right + 6 <= r[j].left);
-    niveles[cabe(0) ? 0 : cabe(1) ? 1 : 2].push(i);
-  });
-  const arriba = paceCaja(lin).top;
-  let y = 30;
-  niveles.forEach((idx, n) => {
-    if (!idx.length) return;
-    idx.forEach((i) => {
-      const padre = l[i].offsetParent ? paceCaja(l[i].offsetParent).top - arriba : 0;
-      l[i].style.top = (y - padre) + 'px';
-      if (n) { l[i].classList.add('pace-rt-alta'); l[i].style.setProperty('--rt-sube', (y - 26) + 'px'); }
-    });
-    y += Math.max.apply(null, idx.map((i) => l[i].offsetHeight)) + 6;
-  });
-  const fondo = Math.max.apply(null, l.map((e) => paceCaja(e).bottom));
-  zona.style.height = Math.ceil(fondo - paceCaja(zona).top + 2) + 'px';
 }
 
 /* El índice de AHORA: la pausa abierta si la hay, si no el bloque que toca. */
@@ -301,4 +258,4 @@ function RitmoMini({ plan }) {
   );
 }
 
-Object.assign(window, { RitmoLinea, RitmoMini, RitmoEtiqueta, RitmoFicha, ritmoColocarEtiquetas, ritmoIndiceAhora, ritmoEmpezarParada, ritmoNombresParadas });
+Object.assign(window, { RitmoLinea, RitmoMini, RitmoEtiqueta, RitmoFicha, ritmoIndiceAhora, ritmoEmpezarParada, ritmoNombresParadas });
