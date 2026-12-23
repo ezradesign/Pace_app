@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PACE · Foco · Cuerpo — v0.223.0</title>
+  <title>PACE · Foco · Cuerpo — v0.224.0</title>
   <!-- Lo que leen los buscadores de la raíz: la frase de la landing. El « — vX.Y.Z» del
        título solo vive aquí, en desarrollo: el build lo quita de index.html (paso 8b). -->
   <meta name="description" content="Pausas activas para quien trabaja sentado. Foco, respiración, movilidad y agua, a tu ritmo. Sin cuenta, sin anuncios, sin rastreo: lo tuyo se queda en tu equipo.">
@@ -670,6 +670,9 @@
   <!-- La piel de ESCRITORIO, cortada de la anterior en s197 al pasar de 500 lineas.
        VA JUSTO DESPUES: misma especificidad, gana quien se inyecta ultimo. -->
   <script type="text/babel" src="app/main/_responsive.pieles.esc.js"></script>
+  <!-- El paisaje y el relieve: la hoja va DESPUES de todas las demas de la home y las bibliotecas. -->
+  <script type="text/babel" src="app/paisaje/paisaje.js"></script>
+  <script type="text/babel" src="app/paisaje/relieve.css.jsx"></script>
   <script type="text/babel" src="app/main/TopBar.jsx"></script>
   <script type="text/babel" src="app/main/ActivityBar.jsx"></script>
   <!-- Sacados de main.jsx en s193 al tocar el límite de §1: el asa flotante de

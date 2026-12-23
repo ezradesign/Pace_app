@@ -1,14 +1,15 @@
 # PACE · Estado
 
-**Versión:** v0.223.0 · 9 dic. 2026, en la rama `claude/web-cobra-9dic` hasta el «júntalo» de Ez (la web cobra sin cerrar las apps). En `main`, la 0.222.0 (el pulido del 26 nov., juntado el 9 dic.). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
+**Versión:** v0.224.0 · 23 dic. 2026, en el PR #18 hasta el «júntalo» de Ez (la web cobra sin cerrar las apps). En `main`, la 0.223.0 (la apariencia con paisajes, juntada el 23 dic.). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
 romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 
-## Punto de partida (25 nov.)
+## Dirección (Ez, 22 dic.): escritorio y web
 
-Ez limpió el proyecto para retomar desde lo publicado: **`main` = 0.220.0** más el arreglo de `ritmo.spec` (ef0e2be, CI en
-verde). No hay más ramas ni PRs abiertos. Lo que no entró (las V, M5A/M12A, las tiendas 0.221.0, los diagnósticos) quedó
-guardado en etiquetas `archive/*-25nov` (lista en `docs/traspaso/LEEME.md`); nada de eso cuenta como pendiente salvo que
-Ez lo pida. La dirección siguiente es la **«A»**: avisos durante la jornada sin pulsar nada (en diseño, sin código).
+La web, muy atractiva y útil, para venderla. El escritorio, un icono en la bandeja que solo avisa cuando hace falta, con un
+panel pequeño como el de una extensión del navegador y las estadísticas a mano para quien las quiera (`ROADMAP.md`; diseño, en
+`feat/desktop`). **Los avisos que saltan solos (PR #21) quedan aparte**: no convencen a Ez
+(23 dic.); el PR sigue abierto. El orden de «Lo siguiente» es el de antes de este giro.
+Lo guardado en etiquetas `archive/*-25nov` está en `docs/archive/LEEME_TRASPASO_HASTA_9DIC.md`.
 
 ## Dónde estamos
 
@@ -18,13 +19,13 @@ Ez lo pida. La dirección siguiente es la **«A»**: avisos durante la jornada s
 - **Android**: cada push a `main` compila el APK y el AAB firmado (`pace-play-vX.Y.Z`). **iPhone**, dentro de v1: TestFlight se
   sube desde GitHub sin Mac. La 0.205.0 está en revisión en la prueba cerrada de Play y en TestFlight desde el 15 nov.
 - **La app**, entera: Foco, Respira, Mueve, Estira, Hidrátate, logros, Estadísticas con «Qué te ayuda» y «A tu ritmo».
-  PACE completo, abierto por canal (`paceAbiertoHastaV1`, 0.223.0): en Android y el iPhone, hasta v1
+  PACE completo, abierto por canal (`paceAbiertoHastaV1`, 0.224.0): en Android y el iPhone, hasta v1
   (`PREMIUM_ABIERTO_HASTA_V1`); en la web, hasta que su tienda tenga el enlace de pago de Stripe. La web vende solo el de por
   vida, a 9,99 € «precio de lanzamiento» (sin tachar nada). La compra de las apps, escrita y apagada hasta las altas. Los Caminos, ocultos hasta después de v1 (`SHOW_CAMINOS`).
 
 ## Lo siguiente
 
-**Decisión de Ez (9 dic.):** Android e iPhone siguen con PACE completo abierto; la web cobra cuanto antes y es el campo de pruebas. Montado en la 0.223.0: el día que Ez pegue el enlace de Stripe en `PACE_TIENDA_WEB.enlaces.vida` (y `ENLACE_VIDA` de /premium), la web se cierra sola y quien ya la usaba recibe su semana.
+**Decisión de Ez (9 dic.):** Android e iPhone siguen con PACE completo abierto; la web cobra cuanto antes y es el campo de pruebas. Montado en la 0.224.0: el día que Ez pegue el enlace de Stripe en `PACE_TIENDA_WEB.enlaces.vida` (y `ENLACE_VIDA` de /premium), la web se cierra sola y quien ya la usaba recibe su semana.
 
 El orden hasta v1 está en `ROADMAP.md` («Lo que queda hasta v1.0», al día el 23 nov.). El tramo de código está hecho: **la
 fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han empezado, y las altas de Ez para cobrar.**
