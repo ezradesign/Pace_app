@@ -1,6 +1,7 @@
 # Halo del pomodoro: prototipos A, B y C (23 dic. 2026)
 
-**Estado:** Ez tiene que elegir. Se recomienda la A. Nada de esto está en la app: solo se ha probado inyectando CSS sobre la 0.224.0.
+**Estado:** a Ez le gusta la A («me gusta luz detrás del dibujo», 23 dic.), pero quiere decidirlo con calma: no montar
+nada hasta que lo confirme. Nada de esto está en la app: solo se ha probado inyectando CSS sobre la 0.224.0.
 
 Ez: «ahora el halo del pomodoro no funciona nada bien con el nuevo diseño». Con un Foco en marcha parece un neón sobre
 el grabado, tapa el dibujo junto al aro, mancha las tarjetas de Estira y Mueve, y usa rosas y violetas ajenos a la paleta.
@@ -13,7 +14,8 @@ el grabado, tapa el dibujo junto al aro, mancha las tarjetas de Estira y Mueve, 
 
 ## Ver las capturas otra vez
 
-No se guardan aquí por peso (H11A). Los guiones escriben en `/tmp/h`:
+Las tres láminas `.jpg` están aquí solo para decidir (1,3 MB). **No llevarlas a `main`** (H11A): al montar la elegida, el PR sale
+de una rama nueva sin ellas. Para rehacerlas, los guiones escriben en `/tmp/h`:
 
     mkdir -p /tmp/h && cp docs/proposals/halo-23dic/* /tmp/h/
     python3 -m http.server 4599 &        # desde la raíz del repositorio
