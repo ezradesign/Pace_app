@@ -108,7 +108,7 @@ test.describe('1A · la página de gracias', () => {
     let veces = 0;
     await page.route('**/api/codigo?*', (r) => (++veces < 2
       ? r.fulfill({ status: 404, contentType: 'application/json', body: '{"ok":false,"pendiente":true}' })
-      : r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, codigo }) })));
+      : r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, codigo, correo: true }) })));
     await page.goto('/gracias/index.html?sesion=' + SESION);
     await expect(page.locator('[data-gracias-espera]')).toBeVisible();
     await expect(page.locator('[data-gracias-listo]')).toBeVisible({ timeout: 8000 });
@@ -118,6 +118,7 @@ test.describe('1A · la página de gracias', () => {
     const correo = await page.locator('[data-gracias-correo]').getAttribute('href');
     expect(decodeURIComponent(correo)).toContain(codigo);
     expect(correo.startsWith('mailto:?subject=')).toBe(true);
+    await expect(page.locator('[data-gracias-enviado]')).toContainText('al correo con el que pagaste');
     await expect(page.locator('[data-gracias-prueba-texto]')).toContainText('dos días antes');
 
     const bajada = page.waitForEvent('download');
@@ -170,6 +171,7 @@ test.describe('1A · la página de gracias', () => {
     await expect(listo).toBeVisible();
     await expect(aviso).toBeHidden();
     await expect(page.locator('[data-gracias-codigo]')).toHaveText(codigo);
+    await expect(page.locator('[data-gracias-enviado]'), 'sin la llave de Resend no se promete un correo').toBeHidden();
   });
 
   test('«Abrir PACE con tu código» deja PACE completo puesto en este navegador', async ({ page, context }) => {

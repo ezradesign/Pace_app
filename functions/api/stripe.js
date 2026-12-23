@@ -11,6 +11,7 @@
      periodo:<id de la mensual>:<fin>  el código de cada periodo pagado, para renovarlo
      suscripcion:<id de la mensual>    el último que se escribió, como antes (cobro/mensual.js)
      baja:<id de la mensual>           la marca de que terminó (con la fecha del aviso)
+     correo:<id de la compra>          la marca de que su correo ya salió (90 días)
 
    Cuando una mensual termina (customer.subscription.deleted), se borran sus códigos y
    queda su `baja:`, que no se borra: /api/renovar contesta desde entonces que terminó. De una
@@ -33,6 +34,11 @@
    Solo eso: ni el correo ni el nombre. Lo demás de Stripe no se toca (contesta 200 para
    que no lo vuelva a mandar).
 
+   EL CÓDIGO VA TAMBIÉN POR CORREO (cobro/correo.js), al comprador y una vez por compra, si está el
+   secreto `RESEND_CLAVE`; sin él, todo lo demás funciona igual. Sale DESPUÉS de guardar el código:
+   un fallo del correo nunca deja a nadie sin él en /gracias. Si Resend no puede ahora, se contesta
+   502 y Stripe repite el aviso (tres días), que ya solo tiene pendiente el correo.
+
    APAGADA hasta que Ez conecte las cuatro piezas en Cloudflare (503 mientras falte una):
    el secreto `STRIPE_AVISO_SECRETO` (el `whsec_…` del punto de aviso), el secreto
    `PACE_K2_PRIVADA` (lo crea `npm run licencia:k2`), el almacén KV `VENTAS` y
@@ -42,6 +48,7 @@
 import { stripeAvisoValido, stripeLeerPago, stripeLeerFin, stripeEnlaces } from '../../cobro/stripe.js';
 import { firmarVenta, ventaDatos } from '../../cobro/venta.js';
 import { mensualUltimo, mensualGuardar, mensualBorrar } from '../../cobro/mensual.js';
+import { correoComprador, mandarCodigo } from '../../cobro/correo.js';
 
 const CUERPO_MAX = 256 * 1024;
 const SESION_DIAS = 90;
@@ -63,22 +70,34 @@ async function darDeBaja(kv, sub, fecha) {
   await mensualBorrar(kv, sub);
 }
 
-/* Guarda el código de un pago donde falte. -> si la compra tiene su código (escrito ahora o antes). */
+/* Guarda el código de un pago donde falte. -> null si no lleva código; si lo lleva, { sesion }: el de
+   la página de gracias, escrito ahora o antes (null en una factura, que no viene de una compra). */
 async function guardar(env, pago, ahora) {
   const kv = env.VENTAS;
   let suscripcion = false;
   if (pago.plan === 'monthly') {
-    if (await kv.get('baja:' + pago.order)) return false;
+    if (await kv.get('baja:' + pago.order)) return null;
     const guardado = ventaDatos(await mensualUltimo(kv, pago.order));
-    if (pago.factura && !guardado) return false;
+    if (pago.factura && !guardado) return null;
     suscripcion = !(guardado && guardado.expiresAt >= pago.expiresAt);
   }
-  const sesion = !!pago.sesion && !(await kv.get('sesion:' + pago.sesion));
+  let deSesion = pago.sesion ? await kv.get('sesion:' + pago.sesion) : null;
+  const sesion = !!pago.sesion && !deSesion;
   if (sesion || suscripcion) {
     const codigo = await firmarVenta(pago, env.PACE_K2_PRIVADA, ahora);
-    if (sesion) await kv.put('sesion:' + pago.sesion, codigo, { expirationTtl: SESION_DIAS * 24 * 3600 });
+    if (sesion) { await kv.put('sesion:' + pago.sesion, codigo, { expirationTtl: SESION_DIAS * 24 * 3600 }); deSesion = codigo; }
     if (suscripcion) await mensualGuardar(kv, pago.order, codigo);
   }
+  return { sesion: deSesion };
+}
+
+/* El correo con el código de una compra, si no ha salido ya. -> false si hay que volver a intentarlo. */
+async function mandarUnaVez(env, evento, sesion, codigo) {
+  const comprador = env.RESEND_CLAVE && correoComprador(evento);
+  if (!comprador || await env.VENTAS.get('correo:' + sesion)) return true;
+  const como = await mandarCodigo(env.RESEND_CLAVE, sesion, comprador, codigo, evento.livemode !== true);
+  if (como === 'luego') return false;
+  if (como !== 'repetido') await env.VENTAS.put('correo:' + sesion, como, { expirationTtl: SESION_DIAS * 24 * 3600 });
   return true;
 }
 
@@ -100,5 +119,7 @@ export async function onRequestPost({ request, env }) {
   }
   const pago = stripeLeerPago(evento, enlaces);
   if (!pago || !(pago.expiresAt === undefined || pago.expiresAt > ahora)) return respuesta({ ok: true, codigo: false });
-  return respuesta({ ok: true, codigo: await guardar(env, pago, ahora) });
+  const dado = await guardar(env, pago, ahora);
+  if (dado && dado.sesion && !(await mandarUnaVez(env, evento, pago.sesion, dado.sesion))) return respuesta({ ok: false, motivo: 'correo' }, 502);
+  return respuesta({ ok: true, codigo: !!dado });
 }

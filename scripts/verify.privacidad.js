@@ -11,6 +11,8 @@
  *     sin el fragmento, privacy.html no puede decir que la página cuenta visitas.
  *   · «Avísame»: privacy.html promete que cada correo se borra al año, y la función tiene que
  *     guardarlo con esa caducidad (`AVISAME_CADUCA_S`, 365 días).
+ *   · El correo con el código: si /api/stripe lo manda, privacy.html dice por quién sale en los dos
+ *     idiomas.
  *   · El calendario del móvil: privacy.html promete que lo que PACE escribe ahí va privado, y
  *     para eso PaceCalendario tiene que poner `ACCESS_PRIVATE`, MainActivity registrarlo y
  *     PACE llamarlo al crear y al cambiar. Si falta una pieza, privacy.html tiene que decir que
@@ -37,6 +39,7 @@ var ANALITICA = /cloudflareinsights\.com|data-cf-beacon/;
 var DICE_SI = [/con la analítica de Cloudflare/, /with Cloudflare's analytics/];
 var DICE_NO = [/ninguna página de PACE cuenta sus visitas/, /no PACE page counts its visits/];
 var DICE_ANO = [/se borra solo al año de apuntarte/, /a year after you sign up/];
+var DICE_CORREO = [/te manda el código al correo con el que pagaste[^<]*Sale por <strong>Resend/, /sends the code to the email you paid with[^<]*through <strong>Resend/];
 var DICE_CON_NOMBRE = [/En el calendario del móvil, por ahora, cada pausa va con su nombre/, /In your phone's calendar, for now, each break keeps its name/];
 var DICE_PRIVADO_MOVIL = [/no lee qué pausa es\. También en el calendario del móvil\./, /cannot read which break it is\. Also in your phone's calendar\./];
 /* En el iPhone, EventKit no sabe de privado (Ez, 4A del 16 nov.): lo de PACE va libre, no privado. */
@@ -104,6 +107,13 @@ function tandaPrivacidad(ctx) {
     ctx.ok('«Avísame» guarda cada correo un año, como dice privacy.html');
   } else {
     ctx.info('«Avísame» sin caducidad, y privacy.html no promete ninguna');
+  }
+
+  var mandaCodigo = /mandarCodigo\(/.test(sinComentarios(leer(path.join('functions', 'api', 'stripe.js'))));
+  if (mandaCodigo && !DICE_CORREO.every(function (re) { return re.test(privacy); })) {
+    ctx.falla('la web manda el código de la compra por correo con Resend y privacy.html no lo dice en los dos idiomas (#codigo-correo).');
+  } else if (mandaCodigo) {
+    ctx.ok('el código de la compra sale por correo con Resend, y privacy.html lo dice');
   }
 
   /* Las cuatro piezas de lo privado en el calendario del móvil. */

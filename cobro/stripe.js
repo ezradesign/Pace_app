@@ -11,7 +11,8 @@
    · stripeLeerPago: del aviso, lo que hace falta para firmar el código, o null si no es
      un pago hecho de PACE. La compra de por vida es un pago único (`mode: payment`, pagado);
      la mensual, una suscripción (`mode: subscription`), con los siete días de prueba
-     (`no_payment_required`) o ya pagada. El correo no se lee: el código no lo lleva.
+     (`no_payment_required`) o ya pagada. El correo no se lee aquí, porque el código no lo
+     lleva; lo lee cobro/correo.js para mandárselo.
      LOS PAGOS QUE SE CONFIRMAN TARDE (un adeudo SEPA y parecidos; auditoría de seguridad del
      28 oct.): la compra llega acabada pero sin pagar (`unpaid`) y no se firma nada; días
      después Stripe manda `checkout.session.async_payment_succeeded`, con la misma sesión ya

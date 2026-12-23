@@ -49,7 +49,8 @@ Hazlo cuando vayas a encender la venta: en cuanto la llave esté puesta, el enla
    `send.pacegrass.app` y en `resend._domainkey`. En unos minutos el dominio sale **Verified**.
    *Si no sale ese botón:* copia cada registro que te enseña Resend en Cloudflare › tu dominio › **DNS** ›
    **Añadir registro**, con el proxy en **«Solo DNS»** (la nube gris).
-4. **La llave.** En Resend › **API Keys** › **Create API key**: nombre «PACE desistir», permiso **Sending
+4. **La llave**, una para los dos envíos (el desistimiento y el código de la compra, `cobro-web.md` §6). En Resend ›
+   **API Keys** › **Create API key**: nombre «PACE web», permiso **Sending
    access** y solo el dominio `pacegrass.app`. Copia la llave, que empieza por `re_`. Solo se ve una vez.
    **Ni a un chat ni a un correo**: con ella, cualquiera podría mandar correos como PACE.
 5. **La llave, en Cloudflare.** En dash.cloudflare.com › **Workers y Pages** › el proyecto de pacegrass.app ›
