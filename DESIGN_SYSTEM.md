@@ -460,7 +460,7 @@ alturas ≤512px muy por debajo. Ver `docs/product/AUDITORIA_SISTEMA_PACE.md` §
 
 ---
 
-### El paisaje y el relieve (22 dic. 2026, a prueba)
+### El paisaje y el relieve (0.223.0)
 
 Tres planos: la **mesa** (`--paper` con grano), el **dibujo a tinta** y las **hojas** (`--hoja`, un punto más claras, con
 `--sh-hoja` y `--sh-hoja-alta` al pasar). El dibujo son las láminas de los Caminos pasadas a tinta sola

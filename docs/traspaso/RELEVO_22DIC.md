@@ -24,21 +24,20 @@ rama del PR #21. Estados comprobados en GitHub el 22 dic. a las 19:55 (Madrid); 
 
 | PR | Qué | Estado | Qué falta |
 |---|---|---|---|
-| [#21](https://github.com/ezradesign/pace_app/pull/21) · `claude/project-thread-l36wmm` | 0.224.0: recordatorio cada 50 min en la web, y los documentos partidos por temas para gastar menos | CI en verde, sin conflictos con `main` | Que Ez lo pruebe en https://claude-project-thread-l36wmm.paceweb.pages.dev y diga «júntalo» |
-| [#22](https://github.com/ezradesign/pace_app/pull/22) · `claude/project-thread-v3sekz` | La apariencia: paisajes a tinta y tarjetas con relieve. Sin número de versión | Borrador, con los doce dibujos de Ez (23 dic.) | El visto bueno de Ez, el número de versión y su «júntalo» |
+| [#21](https://github.com/ezradesign/pace_app/pull/21) · `claude/project-thread-l36wmm` | 0.224.0: recordatorio cada 50 min en la web, y los documentos partidos por temas para gastar menos | Aparte: a Ez no le convence (23 dic.) | Nada por ahora. No juntar ni cerrar |
+| [#22](https://github.com/ezradesign/pace_app/pull/22) · `claude/project-thread-v3sekz` | La apariencia: paisajes a tinta y tarjetas con relieve. 0.223.0 | Listo sobre `main`, con los doce dibujos de Ez (23 dic.) | Su «júntalo», con el CI en verde |
 | [#18](https://github.com/ezradesign/pace_app/pull/18) · `claude/web-cobra-9dic` | 0.223.0: la web cobra, 9,99 € de por vida, con la venta apagada hasta que haya enlace de Stripe | CI en verde, sin conflictos con `main` | Su «júntalo». Para vender: datos legales, Resend y Stripe, de Ez (`docs/launch/cobro-web.md`) |
 
 Los #16, #19 y #20 son de Dependabot y están sin revisar (el #16 ya lo cubre el #18).
 
-**Orden recomendado: #21, #22 y #18.** El #21 está listo y trae los documentos buenos. El #22 no choca con él en ninguna línea, pero hay que
-volver a generar `index.html`. El #18 choca con el #21 en 10 archivos (versión, `index.html`, `sw.js`, `STATE.md` y otros) y no corre
-prisa mientras no haya Stripe: al ir detrás, se le junta `main` y toma un número nuevo. Es una recomendación, Ez no la ha visto.
+**Orden (23 dic.): #22 y luego #18.** El #18 choca en la versión, `index.html`, `sw.js`, `STATE.md` y otros: al ir detrás, se le junta
+`main` y toma un número nuevo.
 
 ## El PR #22: la apariencia
 
 - **Por qué:** Ez, 22 dic.: «se le ve muy plano, como una app hecha por alguien que no sabe»; mejorarla «sin perder nuestra esencia».
 - **Decidido:** lo vio y dijo «mucho mejor»; se queda **con paisaje** y quiere **más imágenes de este tipo, para darle empaque y
-  variedad**. Aún no ha dicho «júntalo».
+  variedad**. El 23 dic., con los doce dibujos puestos: «Así está bien». Aún no ha dicho «júntalo».
 - **Qué hay:** `app/paisaje/` (`paisaje.js` elige la escena por hora y las turna por días; `relieve.css.jsx` pinta y no cambia tamaños) y
   «El paisaje y el relieve» en `DESIGN_SYSTEM.md`. Las tintas salen de las láminas de los Caminos con `scripts/ingest-paisaje.py`.
 - **Para verlo:** https://claude-project-thread-v3sekz.paceweb.pages.dev. Para cambiar de escena, en la consola:
@@ -51,12 +50,9 @@ prisa mientras no haya Stripe: al ir detrás, se le junta `main` y toma un núme
   encontrada. **Mira el CI de la última subida.** Si se añade un efecto a pantalla completa, medir antes el cambio de paleta:
   tiene que acabar en 640 ms.
 - **Lo que falta:**
-  1. Que Ez vea los doce dibujos puestos. Los hizo con Codex (PR #23, rama `paisajes-prueba`): su commit está dentro de esta rama, así que el #23
-     no se junta aparte. Encima, Claude corrigió el encuadre en teléfono y tableta, los bordes cortados y la × tapada en las bibliotecas.
-     No tocar los dibujos: están aprobados.
-  2. Los paisajes suman 1,8 MB a lo que se descarga para funcionar sin conexión.
-  3. Con el #21 dentro: juntar `main`, `npm run bump`, `CHANGELOG.md`, `STATE.md`, build y suite.
-  4. **La página de entrada (la landing) sigue sin tocar.** Sería lo siguiente.
+  1. El «júntalo» de Ez. Los doce dibujos los hizo con Codex (PR #23, ya dentro de esta rama) y están aprobados: no tocarlos.
+     Suman 1,8 MB a lo que se descarga para funcionar sin conexión.
+  2. **La página de entrada (la landing) sigue sin tocar.** Sería lo siguiente.
 
 ## El escritorio
 
@@ -68,8 +64,6 @@ prisa mientras no haya Stripe: al ir detrás, se le junta `main` y toma un núme
 
 ## Ojo
 
-- En `main`, `docs/product/DECISIONES_TECNICAS_VIGENTES.md` tiene marcas de conflicto (`<<<<<<<`) bajo la cabecera de la tabla. El
-  PR #21 rehace ese archivo y ya no las tiene.
 - El lunes 21 dic. el CI de `main` salió en rojo cuatro veces por las mismas dos pruebas, `tests/sello-espera.spec.js` y
   `tests/sellos-juntos.spec.js`, sin cambiar el código. Está sin mirar; puede que solo fallen en lunes.
 - No está en el repositorio: el prototipo de bandeja y las llaves y contraseñas, que tiene Ez. La página privada de comparación «Antes /
@@ -77,4 +71,4 @@ prisa mientras no haya Stripe: al ir detrás, se le junta `main` y toma un núme
 
 ## Qué toca
 
-**Que Ez pruebe los recordatorios del PR #21 y diga «júntalo».**
+**Que Ez diga «júntalo» al PR #22.**

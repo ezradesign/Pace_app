@@ -2,7 +2,7 @@
 
 Este archivo es para un Claude que empieza de cero, en esta cuenta o en otra, y tiene que retomar PACE sin preguntarle a Ez lo
 que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se actualiza en cada hito (regla en `CLAUDE.md`).
-Última actualización: 22 dic. 2026. Los relevos anteriores, en `docs/archive/LEEME_TRASPASO_HASTA_9DIC.md` y
+Última actualización: 23 dic. 2026. Los relevos anteriores, en `docs/archive/LEEME_TRASPASO_HASTA_9DIC.md` y
 `docs/archive/LEEME_TRASPASO_HASTA_19NOV.md`: son historia y solo se abren si hace falta.
 
 ## El arranque, en una pantalla
@@ -25,7 +25,15 @@ que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se ac
 - **Frase de arranque para la otra cuenta:** «Eres la coordinadora de PACE. Lee CLAUDE.md, STATE.md y el arranque de
   docs/traspaso/LEEME.md, y sigue desde el primer bloque de relevo. Nunca juntes nada en main sin mi sí.»
 
-## AL RELEVO (22 dic.): manda sobre todo lo de abajo
+## AL RELEVO (23 dic.): manda sobre todo lo de abajo
+
+- **PR #22 = 0.223.0**, la apariencia con paisajes: Ez la vio y dijo «Así está bien». Va directa sobre `main` y espera su «júntalo».
+  Los doce dibujos están aprobados: no se cambian.
+- **PR #21 (los avisos cada 50 min), aparte**: Ez, 23 dic., «no me convence». Sigue abierto y no se junta. Su commit de documentos
+  partidos por temas entró con el #22.
+- **PR #18 (la web cobra)**: va detrás del #22; al juntarle `main` toma un número nuevo (el 0.223.0 ya es de la apariencia).
+
+## AL RELEVO (22 dic.)
 
 - **`main` = 0.222.1** (PR #17). El PR #18 (0.223.0: la web cobra, 9,99 € de por vida, con la venta apagada hasta tener el
   enlace de Stripe) está en verde y espera el «júntalo» de Ez. Lo que hace Ez para cobrar sigue como el 9 dic., abajo.

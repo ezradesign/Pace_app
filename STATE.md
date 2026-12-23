@@ -1,14 +1,14 @@
 # PACE · Estado
 
-**Versión:** v0.222.1 · 9 dic. 2026, en `main`. En el PR #18, la 0.223.0 (la web cobra) espera el «júntalo» de Ez. Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
+**Versión:** v0.223.0 · 23 dic. 2026, en el PR #22 hasta el «júntalo» de Ez (la apariencia con paisajes). En `main`, la 0.222.1. El PR #18 (la web cobra) va detrás y toma un número nuevo. Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
 romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 
 ## Dirección (Ez, 22 dic.): escritorio y web
 
 La web, muy atractiva y útil, para venderla. El escritorio, un icono en la bandeja que solo avisa cuando hace falta, con un
 panel pequeño como el de una extensión del navegador y las estadísticas a mano para quien las quiera (`ROADMAP.md`; diseño, en
-`feat/desktop`). **Se empieza por los avisos que saltan solos, probados primero en la web**
-(Ez, 22 dic.); el orden de «Lo siguiente» es el de antes de este giro.
+`feat/desktop`). **Los avisos que saltan solos (PR #21) quedan aparte**: no convencen a Ez
+(23 dic.); el PR sigue abierto. El orden de «Lo siguiente» es el de antes de este giro.
 Lo guardado en etiquetas `archive/*-25nov` está en `docs/archive/LEEME_TRASPASO_HASTA_9DIC.md`.
 
 ## Dónde estamos

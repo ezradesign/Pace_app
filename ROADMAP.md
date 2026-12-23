@@ -15,7 +15,7 @@ Ez ve más sentido en el escritorio que en Android y en iPhone, y quiere la web 
 - **El escritorio**: un icono en la bandeja que solo avisa cuando hace falta. Al pulsarlo sale un panel pequeño, como el de
   una extensión del navegador (el formato, no una extensión), y desde él se abren las estadísticas y lo demás si se quiere.
   El diseño, en la rama `feat/desktop` (`docs/desktop/`).
-- **Primero, los avisos que saltan solos** (Ez, 22 dic.): un motor para la web y el escritorio, probado antes en la web.
+- **Aparte por ahora (Ez, 23 dic.: «no me convence»), los avisos que saltan solos** (PR #21): un motor para la web y el escritorio, probado antes en la web.
 - **Android e iPhone**: qué se hace con ellos está por decidir. Lo de abajo es el plan anterior, con las
   tres tiendas a la vez, y vale en lo que no choque con esto.
 

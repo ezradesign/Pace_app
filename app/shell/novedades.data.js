@@ -15,6 +15,18 @@
 
 const PACE_NOVEDADES = [
   {
+    id: 'paisajes-a-tinta',
+    desde: '2026-12-23',
+    es: [
+      'Detrás del reloj hay ahora un paisaje a tinta: cambia con la hora, el día y la estación.',
+      'Mueve, Estira e Hidrátate también tienen el suyo.',
+    ],
+    en: [
+      'There’s now an ink landscape behind the clock: it changes with the hour, the day and the season.',
+      'Move, Stretch and Hydrate have their own too.',
+    ],
+  },
+  {
     id: 'aro-lleva-la-jornada',
     desde: '2026-11-26',
     es: [
