@@ -1,7 +1,7 @@
 # Halo del pomodoro: prototipos A, B y C (23 dic. 2026)
 
-**Estado:** a Ez le gusta la A («me gusta luz detrás del dibujo», 23 dic.), pero quiere decidirlo con calma: no montar
-nada hasta que lo confirme. Nada de esto está en la app: solo se ha probado inyectando CSS sobre la 0.224.0.
+**Estado:** Ez pidió montar la A y está en la 0.226.0. B y C quedan aquí por si cambia de idea. Las capturas de la
+propuesta: https://github.com/ezradesign/Pace_app/tree/c6e878992fed1a409ece9845044e95955e8bbcba/docs/proposals/halo-23dic
 
 Ez: «ahora el halo del pomodoro no funciona nada bien con el nuevo diseño». Con un Foco en marcha parece un neón sobre
 el grabado, tapa el dibujo junto al aro, mancha las tarjetas de Estira y Mueve, y usa rosas y violetas ajenos a la paleta.
@@ -14,8 +14,7 @@ el grabado, tapa el dibujo junto al aro, mancha las tarjetas de Estira y Mueve, 
 
 ## Ver las capturas otra vez
 
-Las tres láminas `.jpg` están aquí solo para decidir (1,3 MB). **No llevarlas a `main`** (H11A): al montar la elegida, el PR sale
-de una rama nueva sin ellas. Para rehacerlas, los guiones escriben en `/tmp/h`:
+Para rehacerlas sobre la 0.224.0, los guiones escriben en `/tmp/h`:
 
     mkdir -p /tmp/h && cp docs/proposals/halo-23dic/* /tmp/h/
     python3 -m http.server 4599 &        # desde la raíz del repositorio
@@ -24,16 +23,3 @@ de una rama nueva sin ellas. Para rehacerlas, los guiones escriben en `/tmp/h`:
     node lam.js /tmp/h                    # monta las tres láminas comparativas
 
 Hace falta Playwright con Chromium. `ONLY=esc-crema-trigal-m12` limita `shot.js` a una captura.
-
-## Al montar la elegida
-
-- `app/main/_responsive.sol.js`: los dos pseudos de `[data-pace-sun]`, que son el halo de hoy.
-- `app/main/_responsive.atmosfera.js`: los degradados y máscaras que usan.
-- `app/tokens.css` (`--sun-*`) y `app/main/_responsive.luz.js`: los colores, en claro y en oscuro.
-- `app/paisaje/relieve.css.jsx`: el orden de capas (A) y la opacidad del paisaje durante el Foco (C).
-- `app/focus/FocusTimer.luz.jsx` ya publica hora, intensidad, pausa y avance: no debería hacer falta tocarlo.
-- Convertir los `!important` del prototipo en reglas normales y añadir a la A el grano contra las bandas.
-- En la B, `--barrido` está fijo en 296 grados; hay que publicar el que mide `TimerDial.jsx`.
-
-Sin comprobar: Pausa y Larga, el Foco pausado, 360 px, el scroll, el rendimiento y las pruebas `home-luz*.spec.js`,
-que describen el halo actual y pueden necesitar cambios.

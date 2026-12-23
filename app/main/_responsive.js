@@ -43,13 +43,9 @@
   if (document.getElementById('pace-main-responsive-css')) return;
 
   /* Los degradados de la luz llegan compuestos de `_responsive.atmosfera.js`.
-     Se desestructuran aqui para que el template literal de abajo siga escrito
-     exactamente igual que cuando vivia en el mismo archivo: sus 22
-     interpolaciones no se han tocado. */
+     La hoja de abajo solo usa las dos nieblas del anillo. */
   const {
-    LUZ, NUCLEO, BORDE, horizonte, horizontePista, grano,
-    LIMBO_R, limboCon, menosArriba, colaLimbo,
-    BLOOM_W, BLOOM_CENTRO, BLOOM_COLA, bloomCon, direccion, colaBloom,
+    horizonte, horizontePista,
   } = window.paceAtmosfera || {};
 
   const s = document.createElement('style');
