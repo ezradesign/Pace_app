@@ -1,6 +1,6 @@
 # PACE · Estado
 
-**Versión:** v0.224.0 · 23 dic. 2026, en el PR #18 hasta el «júntalo» de Ez (la web cobra sin cerrar las apps). En `main`, la 0.223.0 (la apariencia con paisajes, juntada el 23 dic.). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
+**Versión:** v0.226.0 · 23 dic. 2026, en su PR hasta el «júntalo» de Ez (la luz del pomodoro, detrás del dibujo). En `main`, la 0.224.0 (la web cobra, con la venta apagada); la 0.225.0 (el logo lleva a la portada) está en el PR #26. Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
 romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 
 ## Dirección (Ez, 22 dic.): escritorio y web

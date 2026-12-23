@@ -91,7 +91,7 @@
    aplicaba un `hexToRgb` que hacia `slice()` sobre dos digitos por canal.
 
    NO ES TEORIA, se publico y lo cazo la suite: el parser devolvia NaN,
-   `--pace-arco` quedaba invalido y **el degradado entero del bloom del sol caia
+   la luz de la home, que entonces mezclaba el tono del arco, caia **entera
    a `background-image: none`** — o sea que registrar un color de MODULO apagaba
    la atmosfera del Pomodoro. Aislado bisecando familia a familia y despues
    token a token, contra el mismo artefacto servido, y confirmado que era

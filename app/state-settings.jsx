@@ -110,9 +110,8 @@ function _alCambiarElSistema() {
   if (_hayBloqueVivo()) {
     /* SUSPENDER Y APLICAR AL TERMINAR (decision s161). Dos motivos medidos:
        cambiar en vivo cuesta 32 de 66 frames en la ventana del fundido, y sobre
-       todo NO cambia solo el papel — en la paleta oscura `--sun-shade` y
-       `--sun-cast` valen exactamente CERO por decision de s158, asi que a mitad
-       de bloque el sol perderia su sombra y su proyeccion. El aro ES el sol: no
+       todo NO cambia solo el papel — en la paleta oscura `--sun-cast`
+       vale CERO, asi que a mitad de bloque la luz perderia su proyeccion. El aro ES el sol: no
        se cambia el escenario a mitad de funcion. */
     _paletaPendiente = destino;
     _esperarAlFinDelBloque();
