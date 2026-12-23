@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pace-v0.222.1';
+const CACHE_NAME = 'pace-v0.223.0';
 /* s149: el export offline (PACE_standalone) SALE del precache. Es un export
    BAJO DEMANDA congelado a proposito (decision s134): estaba en v0.71.0 con la
    app en v0.81.0, asi que el SW metia un artefacto DIEZ versiones viejo en la
@@ -161,6 +161,25 @@ const PRECACHE = [
      (el standalone las inlinea como data URI); precache = offline fiel. */
   '/app/paths/illustrations/assets/dawn.webp',
   '/app/paths/illustrations/assets/midday.webp',
+  '/app/paisaje/assets/afternoon.webp',
+  '/app/paisaje/assets/breath.webp',
+  '/app/paisaje/assets/costa.webp',
+  '/app/paisaje/assets/dawn.webp',
+  '/app/paisaje/assets/dusk.webp',
+  '/app/paisaje/assets/fuente.webp',
+  '/app/paisaje/assets/invierno.webp',
+  '/app/paisaje/assets/lago.webp',
+  '/app/paisaje/assets/midday.webp',
+  '/app/paisaje/assets/otono.webp',
+  '/app/paisaje/assets/prado-vaca.webp',
+  '/app/paisaje/assets/primavera.webp',
+  '/app/paisaje/assets/pueblo-noche.webp',
+  '/app/paisaje/assets/puente.webp',
+  '/app/paisaje/assets/sauce.webp',
+  '/app/paisaje/assets/tea.webp',
+  '/app/paisaje/assets/trigal.webp',
+  '/app/paisaje/assets/vinedo.webp',
+  '/app/paisaje/assets/weekend.webp',
   '/app/paths/illustrations/assets/afternoon.webp',
   '/app/paths/illustrations/assets/tea.webp',
   '/app/paths/illustrations/assets/dusk.webp',

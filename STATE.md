@@ -1,14 +1,15 @@
 # PACE · Estado
 
-**Versión:** v0.222.0 · 9 dic. 2026, en la rama `claude/pulido-frontend-26nov` hasta el «júntalo» de Ez (el pulido del 26 nov.: letra de 12 px, la home se calla durante un Foco). En `main`, la 0.221.0 (la primera impresión, juntada el 9 dic.). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
+**Versión:** v0.223.0 · 23 dic. 2026, en el PR #22 hasta el «júntalo» de Ez (la apariencia con paisajes). En `main`, la 0.222.1. El PR #18 (la web cobra) va detrás y toma un número nuevo. Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
 romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 
-## Punto de partida (25 nov.)
+## Dirección (Ez, 22 dic.): escritorio y web
 
-Ez limpió el proyecto para retomar desde lo publicado: **`main` = 0.220.0** más el arreglo de `ritmo.spec` (ef0e2be, CI en
-verde). No hay más ramas ni PRs abiertos. Lo que no entró (las V, M5A/M12A, las tiendas 0.221.0, los diagnósticos) quedó
-guardado en etiquetas `archive/*-25nov` (lista en `docs/traspaso/LEEME.md`); nada de eso cuenta como pendiente salvo que
-Ez lo pida. La dirección siguiente es la **«A»**: avisos durante la jornada sin pulsar nada (en diseño, sin código).
+La web, muy atractiva y útil, para venderla. El escritorio, un icono en la bandeja que solo avisa cuando hace falta, con un
+panel pequeño como el de una extensión del navegador y las estadísticas a mano para quien las quiera (`ROADMAP.md`; diseño, en
+`feat/desktop`). **Los avisos que saltan solos (PR #21) quedan aparte**: no convencen a Ez
+(23 dic.); el PR sigue abierto. El orden de «Lo siguiente» es el de antes de este giro.
+Lo guardado en etiquetas `archive/*-25nov` está en `docs/archive/LEEME_TRASPASO_HASTA_9DIC.md`.
 
 ## Dónde estamos
 
