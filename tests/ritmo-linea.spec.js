@@ -181,11 +181,14 @@ test.describe('las fuentes llegan tarde', () => {
      así que el aserto no mediría nada (lo dice su GUARD). */
   test.use({ viewport: { width: 1366, height: 704 } });
   test('las etiquetas se recolocan cuando llega la fuente de verdad', async ({ page, context }) => {
-    /* Las fuentes, 2,5 s tarde: la primera colocación es con la de reserva. Y tan tarde a
+    /* Las fuentes esperan a que la prueba las suelte: la primera colocación es con la de reserva. Con
+       una espera fija de 2,5 s, un CI lento abría la app cuando ya habían llegado. Y tan tarde a
        propósito: medido, en un contexto frío la home vuelve a renderizar hacia los 1,4 s y
        eso recolocaba por casualidad (la pasada de control contra HEAD salió VERDE con 900 ms).
        Con las fuentes detrás de ese re-render, solo la recolocación por fonts.ready cuenta. */
-    await context.route('**/*.woff2', async (route) => { await new Promise((r) => setTimeout(r, 2500)); await route.continue(); });
+    let soltarFuentes;
+    const sueltas = new Promise((r) => { soltarFuentes = r; });
+    await context.route('**/*.woff2', async (route) => { await sueltas; await route.continue(); });
     /* Un día cuya carta trae una etiqueta larga en la larga, la que decide el tercer nivel. Era
        «Diafragmática + Cadena posterior de pie» el lunes 14 de septiembre y, con las series
        (15 oct. 2026), el miércoles 23; con el cuerpo entero y equilibrado (20 oct.) es
@@ -197,6 +200,7 @@ test.describe('las fuentes llegan tarde', () => {
     await page.waitForTimeout(1800);   /* pasa el re-render de los 1,4 s con la fuente de reserva aún puesta */
     const conReserva = await page.evaluate(() => ({ fuentes: document.fonts.status, zona: document.querySelector('[data-pace-ritmo-estado="menu"].pace-rt-esc .pace-rt-zona').style.height }));
     expect(conReserva.fuentes, 'GUARD: las fuentes ya habían llegado; la prueba no ejercita el cambio').toBe('loading');
+    soltarFuentes();
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
     const m = await page.evaluate(() => {
