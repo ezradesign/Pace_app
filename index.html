@@ -56478,6 +56478,9 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
 
 
 
+
+
+
 (function () {
   var PACE_ESCENAS = {
     manana: ['manana', 'junco'],
@@ -56486,6 +56489,17 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
     noche: ['noche'],
     finde: ['finde']
   };
+
+
+  var PACE_ESTACIONES = {
+    invierno: [],
+    primavera: [],
+    verano: [],
+    otono: []
+  };
+  function paceEstacionDe(fecha) {
+    return ['invierno', 'primavera', 'verano', 'otono'][Math.floor((fecha.getMonth() + 1) % 12 / 3)];
+  }
   function paceMomentoDe(fecha) {
     var h = fecha.getHours(),d = fecha.getDay();
     if (h < 6 || h >= 20) return 'noche';
@@ -56494,7 +56508,8 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
     return h < 16 ? 'mediodia' : 'tarde';
   }
   function paceEscenaDe(fecha) {
-    var lista = PACE_ESCENAS[paceMomentoDe(fecha)];
+    var momento = paceMomentoDe(fecha),lista = PACE_ESCENAS[momento];
+    if (momento !== 'noche') lista = lista.concat(PACE_ESTACIONES[paceEstacionDe(fecha)]);
 
     var dia = Math.round(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()) / 86400000);
     return lista[dia % lista.length];
@@ -56505,7 +56520,7 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
       if (raiz.getAttribute('data-pace-escena') !== e) raiz.setAttribute('data-pace-escena', e);
     } catch (err) {}
   }
-  Object.assign(window, { paceEscenaDe: paceEscenaDe });
+  Object.assign(window, { paceEscenaDe: paceEscenaDe, PACE_ESTACIONES: PACE_ESTACIONES });
   if (typeof document === 'undefined') return;
   poner();
 

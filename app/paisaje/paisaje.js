@@ -7,7 +7,10 @@
 
    Cada momento tiene una o varias escenas y se turnan por días: la de hoy es la misma todo el día y
    mañana toca la siguiente. Para añadir un dibujo basta con su --escena en relieve.css.jsx y su nombre
-   en la lista. */
+   en la lista.
+
+   Los dibujos de estación entran en el turno de las escenas de día en sus tres meses, y nunca de noche.
+   Una estación sin dibujo no cambia nada. */
 (function () {
   var PACE_ESCENAS = {
     manana: ['manana', 'junco'],     /* los cipreses · el junco y el agua */
@@ -16,6 +19,17 @@
     noche: ['noche'],                /* el farol */
     finde: ['finde']                 /* la cabaña */
   };
+  /* El nombre se pone al llegar su dibujo (docs/product/PAISAJES_ENCARGOS.md): sin --escena, la home
+     se quedaría vacía ese día. */
+  var PACE_ESTACIONES = {
+    invierno: [],                    /* dic., ene. y feb.: la nevada */
+    primavera: [],                   /* mar., abr. y may.: los almendros */
+    verano: [],                      /* jun., jul. y ago.: la costa */
+    otono: []                        /* sep., oct. y nov.: el castañar */
+  };
+  function paceEstacionDe(fecha) {
+    return ['invierno', 'primavera', 'verano', 'otono'][Math.floor(((fecha.getMonth() + 1) % 12) / 3)];
+  }
   function paceMomentoDe(fecha) {
     var h = fecha.getHours(), d = fecha.getDay();
     if (h < 6 || h >= 20) return 'noche';
@@ -24,7 +38,8 @@
     return h < 16 ? 'mediodia' : 'tarde';
   }
   function paceEscenaDe(fecha) {
-    var lista = PACE_ESCENAS[paceMomentoDe(fecha)];
+    var momento = paceMomentoDe(fecha), lista = PACE_ESCENAS[momento];
+    if (momento !== 'noche') lista = lista.concat(PACE_ESTACIONES[paceEstacionDe(fecha)]);
     /* Número de día por fecha local: Date.UTC evita que el cambio de hora repita o salte una escena. */
     var dia = Math.round(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()) / 86400000);
     return lista[dia % lista.length];
@@ -35,7 +50,7 @@
       if (raiz.getAttribute('data-pace-escena') !== e) raiz.setAttribute('data-pace-escena', e);
     } catch (err) {}
   }
-  Object.assign(window, { paceEscenaDe: paceEscenaDe });
+  Object.assign(window, { paceEscenaDe: paceEscenaDe, PACE_ESTACIONES: PACE_ESTACIONES });
   if (typeof document === 'undefined') return;
   poner();
   /* La hora cambia con la app abierta: se mira al volver a la pestaña y cada diez minutos. */

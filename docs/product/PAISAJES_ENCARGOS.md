@@ -12,8 +12,8 @@ del papel da igual: se quita.
 
 **Al llegar un dibujo (Claude):** pasarlo a tinta como hace `scripts/ingest-paisaje.py` (sin la parte de borrar bolas y sendero, que
 es de los Caminos) a `app/paisaje/assets/<nombre>.webp`; su `--lam-*` y su `--escena` en `relieve.css.jsx`; su nombre en
-`PACE_ESCENAS` (`paisaje.js`); y su fila en el PRECACHE de `sw.js`, con el censo de `scripts/verify.integridad.js`. El turno por
-estación todavía no está programado. Los PNG originales no entran en el repositorio.
+`PACE_ESCENAS` (`paisaje.js`), o en `PACE_ESTACIONES` si es de estación; y su fila en el PRECACHE de `sw.js`, con el censo de `scripts/verify.integridad.js`. El turno por
+estación ya está programado: el dibujo se turna con los de día en sus tres meses. Los PNG originales no entran en el repositorio.
 
 ## Los tres primeros
 

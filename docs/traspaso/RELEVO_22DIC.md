@@ -52,7 +52,7 @@ prisa mientras no haya Stripe: al ir detrás, se le junta `main` y toma un núme
 - **Lo que falta:**
   1. **Ez genera los tres primeros dibujos** (la vaca, la nevada y el pueblo de noche) con `docs/product/PAISAJES_ENCARGOS.md`, que
      tiene los doce textos y dice qué hacer cuando lleguen.
-  2. Programar el turno por estaciones.
+  2. El turno por estaciones ya está programado (23 dic.): espera los dibujos en `PACE_ESTACIONES` (`paisaje.js`).
   3. Con el #21 dentro: juntar `main`, `npm run bump`, `CHANGELOG.md`, `STATE.md`, build y suite.
   4. **La página de entrada (la landing) sigue sin tocar.** Sería lo siguiente.
 
