@@ -19,8 +19,9 @@ conecta solo en el entorno de vista previa (Preview) y se mira en la dirección 
 
 ## Encender la lista (unos 5 minutos)
 
-1. Cloudflare → **Storage & databases → KV → Create**. Nombre: `pace-avisame`.
-2. **Workers & Pages →** el proyecto de la web **→ Settings → Bindings → Add → KV namespace**.
+1. **Hecho (24 dic. 2026):** el almacén `pace-avisame`, guardado en la UE (Jurisdiction › EU, que no se puede cambiar después),
+   en la cuenta Pace-App. Está conectado solo en vista previa.
+2. **Workers & Pages →** el proyecto de la web **→ Settings**, con **Production** elegido arriba, **→ Bindings → Add → KV namespace**.
    Nombre de la variable: `AVISAME` (en mayúsculas, así). Namespace: `pace-avisame`. Guardar.
 3. Volver a desplegar la última versión (Deployments → la última → Retry deployment), para que la
    función vea el almacén.
