@@ -25,12 +25,14 @@ Las capturas no están por la regla de peso de `CLAUDE.md`; salen en un minuto:
   no salga en la app, y sus glifos.
 - Le gustan: los paisajes de fondo, la app en grande, la tira de las cuatro pausas con glifos y «Así se ve PACE completo».
 - La vuelta F añadió hojas para «Gratis» y «PACE completo», las capturas antes que esos dos, la línea del margen y el inglés.
-- Esta vuelta (G) lleva lo último que pidió: fuera la tarjeta «Media jornada», que repetía la captura; la portada centrada entre
-  el trigo y el molino; un glifo propio para cada sección de la línea (las cuatro pausas, un cuadro, un brote de dos hojas, una
-  llave, tres piedras y una pregunta) y las tarjetas de color a la mitad de alto. La barra que se llena al bajar «me encanta».
+- La vuelta G quitó la tarjeta «Media jornada», que repetía la captura, y centró la portada entre el trigo y el molino.
+- Esta vuelta (H) lleva lo último que pidió: un 25 % menos de aire entre secciones, el titular y su texto un 14 % más pequeños, el
+  botón ES·EN a la altura de lo más alto del titular, las tarjetas cortas con la composición de antes (glifo arriba, dibujo
+  grande) y los glifos de sección redibujados con el trazo de `ActivityBar.jsx`. La barra que se llena al bajar «me encanta».
 
 ## Al montarla
 
+- La página usa cuatro dibujos nuevos, `premium/pausa-*.webp` (unos 200 KB en total). Los crea `pagina.py` y hay que subirlos con ella.
 - `premium/index.html` queda con `ENLACE_VIDA = null`: la venta sigue apagada. Falta repasar cómo se ve así, con su nota, y
   los textos de `data-v1`, que no se han tocado en esta vuelta.
 - El archivo pasa de 500 líneas (556): ver si `verify` lo mide y trocearlo si hace falta.
