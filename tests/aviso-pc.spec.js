@@ -213,7 +213,7 @@ test('aviso-pc · 2B · la tira cuenta el Foco, «Pausar» y «Continuar» manda
   await irAlArtefacto(page);
   await empezarFoco(page);
   await page.evaluate(() => paceMiniAbrir());
-  expect(await page.evaluate(() => window.__pipPedido), 'la tira mide 300 × 84').toEqual({ width: 300, height: 84 });
+  expect(await page.evaluate(() => window.__pipPedido), 'la miniventana mide 300 × 104, sin el botón de Chrome que la cierra al volver').toEqual({ width: 300, height: 104, disallowReturnToOpener: true });
   await expect(tira(page)).toContainText(/0[45]:\d\d/);
   await expect(tira(page)).toContainText('Foco · Bloque 1 de 4');
   await tira(page).getByRole('button', { name: 'Pausar' }).click();
@@ -225,6 +225,70 @@ test('aviso-pc · 2B · la tira cuenta el Foco, «Pausar» y «Continuar» manda
   await expect(cta(page)).toHaveText('Otro bloque');
   await expect(tira(page)).toHaveAttribute('data-fin', '');
   await expect(tira(page)).toContainText('Foco terminado');
+});
+
+/* EL PAISAJE DE LA MINIVENTANA (Ez, 24 dic. 2026: «que vaya cambiando dependiendo del momento del día»). La
+   miniventana se ve con la pestaña escondida, y ahí la home no cambia de dibujo: lo mira ella sola. */
+test('mini-paisaje · con la pestaña detrás, el dibujo y la luz cambian con la hora', async ({ page, context }) => {
+  await sembrar(context, { soundOn: false, notifyFocusEnd: false, focusMinutes: 45 });
+  await miniventanaFalsa(context);
+  await navegadorConAvisos(context);
+  await context.clock.install({ time: new Date('2026-10-07T19:40:00+02:00') });
+  await irAlArtefacto(page);
+  await empezarFoco(page);
+  const ve = () => tira(page).evaluate((el) => ({ escena: el.getAttribute('data-pace-escena'), luz: el.style.getPropertyValue('--mini-luz'),
+    lamina: /url\(/.test(getComputedStyle(el, '::after').maskImage || getComputedStyle(el, '::after').webkitMaskImage) }));
+  const tarde = await ve();
+  expect(await page.evaluate((e) => PACE_ESCENAS.tarde.concat(PACE_ESTACIONES.otono).includes(e), tarde.escena), 'por la tarde, un dibujo de tarde: ' + tarde.escena).toBe(true);
+  expect(tarde.lamina, 'la miniventana no pinta ninguna lámina').toBe(true);
+  await context.clock.fastForward(25 * 60000);
+  await context.clock.runFor(1500);
+  const noche = await ve();
+  expect(await page.evaluate((e) => PACE_ESCENAS.noche.includes(e), noche.escena), 'a las 20:05 seguía el dibujo de la tarde: ' + noche.escena).toBe(true);
+  expect(noche.lamina).toBe(true);
+  expect(noche.luz, 'la luz no cambió con la hora').not.toBe(tarde.luz);
+});
+
+test('mini-paisaje · «Pausar» sale al acercarse o con el teclado, y nada se corta a 300 × 84', async ({ page, context }) => {
+  await sembrar(context, { soundOn: false, notifyFocusEnd: false, focusMinutes: 5 });
+  await miniventanaFalsa(context);
+  await context.clock.install({ time: ARRANQUE });
+  await irAlArtefacto(page);
+  await empezarFoco(page);
+  const pausar = tira(page).getByRole('button', { name: 'Pausar' });
+  const opacidad = () => pausar.evaluate((b) => { b.getAnimations().forEach((a) => a.finish()); return getComputedStyle(b).opacity; });
+  await page.mouse.move(700, 100);
+  expect(await opacidad(), 'el botón está siempre a la vista').toBe('0');
+  await tira(page).hover();
+  expect(await opacidad(), 'al acercar el ratón no sale «Pausar»').toBe('1');
+  await page.mouse.move(700, 100);
+  await tira(page).locator('button.mini-texto').focus();
+  await page.keyboard.press('Tab');
+  expect(await opacidad(), 'con el teclado no se ve dónde está').toBe('1');
+  /* Chrome recuerda el tamaño de antes: quien ya la usaba la tiene a 84 px de alto. */
+  const cabe = () => tira(page).evaluate((el) => [...el.querySelectorAll('button, .mini-texto, .mini-hora, .mini-sub')].every((x) => {
+    const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }));
+  expect(await cabe(), 'algo se sale a 300 × 84').toBe(true);
+  await context.clock.fastForward(CINCO + 2000);
+  await context.clock.runFor(1500);
+  await expect(tira(page)).toHaveAttribute('data-fin', '');
+  expect(await cabe(), '«Foco terminado» se sale a 300 × 84').toBe(true);
+  const pisa = await tira(page).evaluate((el) => el.querySelector('.mini-texto').getBoundingClientRect().right > el.querySelector('.mini-volver').getBoundingClientRect().left);
+  expect(pisa, 'el texto pisa «Volver»').toBe(false);
+});
+
+test('mini-paisaje · en un monitor grande la miniventana no hereda el zoom de la pestaña', async ({ page, context }) => {
+  await page.setViewportSize({ width: 2560, height: 1300 });
+  await sembrar(context, { soundOn: false, notifyFocusEnd: false, focusMinutes: 5 });
+  await miniventanaFalsa(context);
+  await context.clock.install({ time: ARRANQUE });
+  await irAlArtefacto(page);
+  expect(await page.evaluate(() => Number(document.documentElement.style.zoom)), 'GUARD: la pestaña lleva zoom').toBeGreaterThan(1);
+  await empezarFoco(page);
+  await expect(tira(page)).toBeVisible();
+  const m = await tira(page).evaluate((el) => ({ zoom: document.documentElement.style.zoom, alto: el.getBoundingClientRect().height, ventana: innerHeight }));
+  expect(m.zoom, 'la miniventana lleva el zoom de la pestaña').toBe('');
+  expect(m.alto).toBeLessThanOrEqual(m.ventana + 1);
 });
 
 /* 2.2A · El botón «Miniventana», discreto, en la fila de «Pausar»: solo mientras corre un Foco, solo
@@ -362,7 +426,7 @@ test('jornada · al acabar el bloque sin mirar PACE, la tira dice «Foco termina
   await context.clock.runFor(1500);
   await expect(tira(page)).not.toHaveAttribute('data-fin', '');
   await expect(tira(page)).toContainText('Pausa corta');
-  await expect(tira(page).getByRole('button'), 'en la pausa de la jornada la tira no lleva botón').toHaveCount(0);
+  await expect(tira(page).getByRole('button', { name: /Pausar|Continuar|Volver/ }), 'en la pausa de la jornada la tira no lleva botón').toHaveCount(0);
 });
 
 /* Hallazgo 3 de la auditoría de la 0.212.0 (docs/audits/auditoria-0212-20nov/caen-en-main.spec.js), tal cual. */
