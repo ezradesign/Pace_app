@@ -25,7 +25,8 @@ Tras ocho vueltas de maqueta (https://claude.ai/artifact/SqEAQtta5nRTNrFbLz5nWG)
 **conservar el diseño que ya teníamos** (la D, muy recargada, «pierde la esencia»), con las láminas de la app de fondo; **la app en
 grande y nada inventado** que no salga en ella; **la línea del día por el margen**, que se llena al bajar, con un glifo por sección
 del mismo trazo que los de la app; tarjetas de color cortas con el dibujo de su biblioteca; sin logo en la cabecera ni «Media
-jornada»; ES·EN a la altura del titular. Un solo plato, el de por vida: el mensual vuelve con v1.
+jornada»; ES·EN a la altura del titular. Ya montada: en el ordenador, **la app a la izquierda y el texto a la derecha**, con el molino a
+su pie; en el móvil, el texto primero. Un solo plato, el de por vida: el mensual vuelve con v1.
 
 ## El aro como paso actual de la jornada: 1A y 2B (Ez, 5 nov. 2026)
 

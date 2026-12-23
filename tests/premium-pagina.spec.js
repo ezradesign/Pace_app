@@ -9,6 +9,7 @@
  *     conectar el KV), y que encendida apunta el correo;
  *   · que el precio de la página, en el plato y en los botones que bajan a él, es el de la tienda
  *     de la web de la app;
+ *   · que la portada lleva la app a la izquierda en el ordenador, y el texto encima en el móvil;
  *   · que la línea del margen se llena al bajar y deja hechas las paradas por las que se pasa;
  *   · que la app no lleva analítica ni enlaza a /premium (nunca dentro de la app), y que
  *     /premium no entra en el APK;
@@ -149,6 +150,36 @@ test('el precio de /premium es el de la tienda de la web en todos sus sitios, en
     expect(new Set(cifras.map((c) => c.replace(/\s/g, ' ')))).toEqual(new Set([tienda[lang].replace(/\s/g, ' ')]));
   }
   expect(tienda.dias).toBe(7);
+});
+
+/* La portada (Ez, 23 dic. 2026): en el ordenador, la app a la izquierda y el texto a la derecha, en columnas que no
+   se pisan; con menos sitio, el texto encima. Por debajo de unos 600 px la captura del ordenador no se lee. */
+test('la portada lleva la app a la izquierda en el ordenador y debajo del texto en el móvil, en los dos idiomas', async ({ page }) => {
+  const cajas = () => page.evaluate(() => {
+    const c = (q) => { const r = document.querySelector('.portada ' + q).getBoundingClientRect(); return { x: r.left, y: r.top, dcha: r.right, bajo: r.bottom, ancho: r.width }; };
+    return { app: c('.foto'), h1: c('h1'), botones: c('.botones'), nota: c('.nota'), idioma: c('.idioma'), ultimo: c('.botones a:last-child'), sobra: document.documentElement.scrollWidth - innerWidth };
+  });
+  for (const lang of ['es', 'en']) {
+    for (const width of [1100, 1280, 1536, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(PAGINA + '?lang=' + lang);
+      const c = await cajas();
+      const donde = lang + ' a ' + width;
+      expect(c.app.ancho, donde + ': la captura se lee').toBeGreaterThan(600);
+      for (const t of [c.h1, c.botones, c.nota]) expect(t.x, donde + ': el texto, a la derecha de la app').toBeGreaterThan(c.app.dcha + 30);
+      expect(c.nota.bajo, donde + ': el texto cabe a la altura de la app').toBeLessThan(c.app.bajo);
+      expect(c.ultimo.dcha, donde + ': los dos botones caben en su columna').toBeLessThanOrEqual(c.h1.dcha + 1);
+      expect(Math.abs(c.idioma.y - c.h1.y), donde + ': ES·EN, a la altura del titular').toBeLessThan(20);
+      expect(c.sobra, donde).toBeLessThanOrEqual(0);
+    }
+    for (const width of [360, 820]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(PAGINA + '?lang=' + lang);
+      const c = await cajas();
+      expect(c.app.y, lang + ' a ' + width + ': la app, debajo del texto').toBeGreaterThan(c.nota.bajo);
+      expect(c.sobra).toBeLessThanOrEqual(0);
+    }
+  }
 });
 
 test('la línea del margen se llena al bajar y deja hechas las paradas por las que se pasa', async ({ page }) => {

@@ -3,7 +3,8 @@
  * Uso: node scripts/play/capturas-portada.js [puerto]      (después de `node build-standalone.js`)
  *
  * Deja, en castellano y en inglés, en claro y en oscuro:
- *   - premium/app-escritorio-<idioma>-<claro|oscuro>.webp, la home del ordenador a 1440 × 900;
+ *   - premium/app-escritorio-<idioma>-<claro|oscuro>.webp, la home del ordenador a 1800 × 1125
+ *     (1200 × 750 a 1,5×: en la portada va a unos 750 px de ancho, y con la ventana más grande no se leía);
  *   - premium/app-movil-<idioma>-<claro|oscuro>.webp, la del móvil a 720 × 1200 (360 × 600 a 2×);
  * y `og-pace.jpg`, 1200 × 630, la que enseñan WhatsApp o LinkedIn al pegar un enlace (F7A de Ez).
  *
@@ -23,7 +24,7 @@ const MIERCOLES = new Date('2026-10-28T09:05:00+01:00');
 const ESCENA = 'prado-vaca';
 const JORNADA = { fecha: '2026-10-28', opcion: 'jornada', desde: 540, cicloBase: 0, cambios: {} };
 const TAMANOS = [
-  { id: 'escritorio', width: 1440, height: 900, escala: 1 },
+  { id: 'escritorio', width: 1200, height: 750, escala: 1.5 },
   { id: 'movil', width: 360, height: 600, escala: 2 },
 ];
 

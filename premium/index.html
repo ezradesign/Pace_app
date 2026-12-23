@@ -109,12 +109,13 @@
     -webkit-mask: var(--l) center / 100% auto no-repeat; mask: var(--l) center / 100% auto no-repeat; }
   .hoja { background: var(--hoja); border: 1px solid var(--filo); border-radius: 18px; box-shadow: var(--sh); }
 
-  /* La portada: el texto y, debajo, la app en grande; el molino asoma por detrás de su esquina. */
+  /* La portada: el texto y, debajo, la app en grande, con el molino asomando por detrás de su esquina. En el
+     ordenador, la app a la izquierda y el texto a la derecha, con el molino a su pie (Ez, 23 dic. 2026). */
   .portada { position: relative; isolation: isolate; padding: 24px 0 0; }
   .portada > div:first-child { position: relative; }
   .portada .nota { max-width: 12em; }
   .portada .lam { background: linear-gradient(90deg, transparent 50%, var(--tinta) 74%); }
-  .molino { --l: url('/app/paisaje/assets/trigal.webp'); width: 560px; left: auto; right: -62px; transform: none; bottom: auto; top: 148px; }
+  .molino { --l: url('/app/paisaje/assets/trigal.webp'); width: 560px; left: auto; right: -62px; transform: none; top: 124px; }
   .foto { position: relative; isolation: isolate; margin: 34px auto 0; max-width: 300px; }
   .foto picture { display: block; border: 1px solid var(--filo); border-radius: 14px; overflow: hidden; background: var(--paper-2); box-shadow: var(--sh); }
   .foto img { display: block; width: 100%; height: auto; }
@@ -235,7 +236,8 @@
     .portada .nota { max-width: none; }
     .idioma { float: none; position: absolute; right: 0; top: 12px; margin: 0; }
     .portada .lam { background: var(--tinta); }
-    .molino { --a: min(100vw, 1680px); width: calc(var(--a) * 1.04); right: auto; left: 50%; transform: translateX(-50%); top: calc(376px - var(--a) * .29); }
+    .portada { --a: min(100vw, 1680px); }
+    .molino { width: calc(var(--a) * 1.04); right: auto; left: 50%; transform: translateX(-50%); top: calc(352px - var(--a) * .29); }
     .foto { max-width: none; margin-top: 44px; }
     .pausas { grid-template-columns: repeat(4, 1fr); gap: 16px; }
     .pausas > div { min-height: 196px; }
@@ -268,6 +270,21 @@
     .costa { margin-left: -88px; padding: 90px 0 110px; }
     .cierre { padding-top: 52px; }
   }
+  @media (min-width: 1100px) {
+    /* Más ancha que el resto de la página: la captura necesita unos 650 px para que se lea. */
+    .portada { --texto: clamp(350px, 32vw, 440px); --a: clamp(800px, 70vw, 1080px); margin: 0 calc(50% - min(50vw - 32px, 700px)); padding: 44px 0 0;
+      display: grid; grid-template-columns: minmax(0, 1fr) var(--texto); gap: clamp(36px, 4.2vw, 64px); align-items: start; }
+    .portada > div:first-child { grid-column: 2; grid-row: 1; text-align: left; margin-bottom: calc(var(--a) * .27); }
+    .portada .foto { grid-column: 1; grid-row: 1; margin: 0; }
+    h1 { font-size: clamp(50px, 4.6vw, 62px); margin: 0 0 18px; }
+    .lede { margin-left: 0; }
+    .portada .botones { justify-content: flex-start; flex-wrap: nowrap; }
+    .portada .boton { padding: 8px clamp(12px, 4.4vw - 36px, 23px); font-size: clamp(16px, 1.33vw, 17px); white-space: nowrap; }
+    /* El molino (`--a`, el ancho de su lámina) cuelga del final del texto, midan lo que midan sus líneas: el .124 es el
+       cielo de la lámina, y el .27 de arriba, lo que baja su suelo. El trigo se funde: la app lo dejaría cortado. */
+    .molino { width: var(--a); left: auto; right: -32px; transform: none; top: calc(100% + 10px - var(--a) * .124); }
+    .portada .lam { background: radial-gradient(58% 38% at 82% 41%, var(--tinta) 60%, transparent); }
+  }
   @media (min-width: 1140px) {
     .pausas > div { --w: 112%; }
     .pausas .r { --w: 108%; }
@@ -291,14 +308,14 @@
       <p class="lede" data-en="Focus, breathing, mobility and water. At your pace. No account, ads or tracking. Your data stays on your device.">Foco, respiración, movilidad y agua, a tu ritmo. Sin cuenta, sin anuncios, sin rastreo: lo tuyo se queda en tu equipo.</p>
       <div class="botones"><a class="boton lleno" href="#precio" data-en="PACE Complete, €9.99">PACE completo, 9,99 €</a><a class="boton hueco" href="/" data-en="Open PACE, it is free">Abrir PACE, es gratis</a></div>
       <p class="nota" data-en="One payment, yours for good. 14 days to return it.">Un solo pago, para siempre. 14 días para devolverlo.</p>
+      <div class="lam molino" aria-hidden="true"></div>
     </div>
-    <div class="lam molino" aria-hidden="true"></div>
     <div class="foto">
       <picture>
         <source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="/premium/app-movil-es-oscuro.webp" data-en-srcset="/premium/app-movil-en-oscuro.webp" width="720" height="1200">
         <source media="(max-width: 520px)" srcset="/premium/app-movil-es-claro.webp" data-en-srcset="/premium/app-movil-en-claro.webp" width="720" height="1200">
-        <source media="(prefers-color-scheme: dark)" srcset="/premium/app-escritorio-es-oscuro.webp" data-en-srcset="/premium/app-escritorio-en-oscuro.webp" width="1440" height="900">
-        <img src="/premium/app-escritorio-es-claro.webp" data-en-src="/premium/app-escritorio-en-claro.webp" alt="La pantalla de PACE: el aro del Foco y el día de «A tu ritmo»" data-en-alt="The PACE screen: the Focus ring and the «At your pace» day" width="1440" height="900">
+        <source media="(prefers-color-scheme: dark)" srcset="/premium/app-escritorio-es-oscuro.webp" data-en-srcset="/premium/app-escritorio-en-oscuro.webp" width="1800" height="1125">
+        <img src="/premium/app-escritorio-es-claro.webp" data-en-src="/premium/app-escritorio-en-claro.webp" alt="La pantalla de PACE: el aro del Foco y el día de «A tu ritmo»" data-en-alt="The PACE screen: the Focus ring and the «At your pace» day" width="1800" height="1125">
       </picture>
     </div>
   </div>
