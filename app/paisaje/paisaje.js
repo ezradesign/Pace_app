@@ -13,19 +13,19 @@
    Una estación sin dibujo no cambia nada. */
 (function () {
   var PACE_ESCENAS = {
-    manana: ['manana', 'junco'],     /* los cipreses · el junco y el agua */
-    mediodia: ['mediodia'],          /* las chumberas */
-    tarde: ['tarde', 'te'],          /* el banco · el bambú y la tetera */
-    noche: ['noche'],                /* el farol */
-    finde: ['finde']                 /* la cabaña */
+    manana: ['manana', 'junco', 'prado-vaca'], /* los cipreses · el junco · la vaca */
+    mediodia: ['mediodia', 'trigal'], /* las chumberas · el trigal */
+    tarde: ['tarde', 'te', 'vinedo'], /* el banco · la tetera · el viñedo */
+    noche: ['noche', 'pueblo-noche'], /* el farol · el pueblo dormido */
+    finde: ['finde', 'lago'] /* la cabaña · el lago */
   };
   /* El nombre se pone al llegar su dibujo (docs/product/PAISAJES_ENCARGOS.md): sin --escena, la home
      se quedaría vacía ese día. */
   var PACE_ESTACIONES = {
-    invierno: [],                    /* dic., ene. y feb.: la nevada */
-    primavera: [],                   /* mar., abr. y may.: los almendros */
-    verano: [],                      /* jun., jul. y ago.: la costa */
-    otono: []                        /* sep., oct. y nov.: el castañar */
+    invierno: ['invierno'],          /* dic., ene. y feb.: la nevada */
+    primavera: ['primavera'],                   /* mar., abr. y may.: los almendros */
+    verano: ['costa'],                      /* jun., jul. y ago.: la costa */
+    otono: ['otono']                        /* sep., oct. y nov.: el castañar */
   };
   function paceEstacionDe(fecha) {
     return ['invierno', 'primavera', 'verano', 'otono'][Math.floor(((fecha.getMonth() + 1) % 12) / 3)];

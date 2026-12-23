@@ -27,6 +27,18 @@
   --lam-dusk: url("app/paisaje/assets/dusk.webp");
   --lam-weekend: url("app/paisaje/assets/weekend.webp");
   --lam-breath: url("app/paisaje/assets/breath.webp");
+  --lam-prado-vaca: url("app/paisaje/assets/prado-vaca.webp");
+  --lam-invierno: url("app/paisaje/assets/invierno.webp");
+  --lam-pueblo-noche: url("app/paisaje/assets/pueblo-noche.webp");
+  --lam-trigal: url("app/paisaje/assets/trigal.webp");
+  --lam-vinedo: url("app/paisaje/assets/vinedo.webp");
+  --lam-lago: url("app/paisaje/assets/lago.webp");
+  --lam-costa: url("app/paisaje/assets/costa.webp");
+  --lam-primavera: url("app/paisaje/assets/primavera.webp");
+  --lam-otono: url("app/paisaje/assets/otono.webp");
+  --lam-puente: url("app/paisaje/assets/puente.webp");
+  --lam-sauce: url("app/paisaje/assets/sauce.webp");
+  --lam-fuente: url("app/paisaje/assets/fuente.webp");
   --lam-tea: url("app/paisaje/assets/tea.webp");
 }
 :root {
@@ -51,6 +63,15 @@
 [data-pace-escena="noche"]    { --escena: var(--lam-dusk); }
 [data-pace-escena="finde"]    { --escena: var(--lam-weekend); }
 [data-pace-escena="junco"]    { --escena: var(--lam-breath); }
+[data-pace-escena="prado-vaca"] { --escena: var(--lam-prado-vaca); }
+[data-pace-escena="invierno"] { --escena: var(--lam-invierno); }
+[data-pace-escena="pueblo-noche"] { --escena: var(--lam-pueblo-noche); }
+[data-pace-escena="trigal"] { --escena: var(--lam-trigal); }
+[data-pace-escena="vinedo"] { --escena: var(--lam-vinedo); }
+[data-pace-escena="lago"] { --escena: var(--lam-lago); }
+[data-pace-escena="costa"] { --escena: var(--lam-costa); }
+[data-pace-escena="primavera"] { --escena: var(--lam-primavera); }
+[data-pace-escena="otono"] { --escena: var(--lam-otono); }
 [data-pace-escena="te"]       { --escena: var(--lam-tea); }
 
 /* LA MESA */
@@ -77,6 +98,15 @@
 [data-pace-escena] [data-pace-home-body] [data-pace-main-content]:has([data-pace-dial-running])::before { opacity: .5; }
 @media ${PACE_CORTE_MOVIL} {
   [data-pace-escena] [data-pace-home-body] [data-pace-main-content]::before { --lam: 165%; --lam-pos: left 0 bottom 40px; }
+  /* Los motivos de los extremos asoman junto a la parte alta del aro. */
+  :is([data-pace-escena="prado-vaca"], [data-pace-escena="invierno"], [data-pace-escena="pueblo-noche"],
+      [data-pace-escena="trigal"], [data-pace-escena="vinedo"], [data-pace-escena="lago"], [data-pace-escena="costa"], [data-pace-escena="primavera"], [data-pace-escena="otono"]) [data-pace-home-body] [data-pace-main-content]::before {
+    --lam: 100%;
+    --lam-pos: center bottom calc(var(--pace-dial-d) * .74);
+  }
+  :is([data-pace-escena="prado-vaca"], [data-pace-escena="lago"]) [data-pace-home-body] [data-pace-main-content]::before {
+    --lam-pos: center bottom calc(var(--pace-dial-d) * .81);
+  }
   [data-pace-escena="te"] [data-pace-home-body] [data-pace-main-content]::before { --lam-pos: right 0 bottom 40px; }
   [data-pace-activitybar-chip] > span:has(> svg) { box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 15%, var(--hoja)), 0 0 0 6px color-mix(in srgb, currentColor 34%, var(--hoja)) !important; }
 }
@@ -160,11 +190,31 @@
 [data-pace-ach][style*="solid"] { background: var(--hoja) !important; box-shadow: var(--sh-hoja); }
 [data-pace-ach-sello][style*="0.55"] { color: var(--ink) !important; }
 
+/* Hidrátate: la fuente y la higuera flanquean el contador de vasos. */
+[data-pace-hidr-progreso] { position: relative; isolation: isolate; }
+[data-pace-hidr-progreso]::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--tinta-paisaje); opacity: calc(var(--tinta-fuerza) * .78);
+  -webkit-mask: var(--lam-fuente) center 64% / 100% auto no-repeat, linear-gradient(90deg, black 18%, transparent 34% 66%, black 82%);
+  mask: var(--lam-fuente) center 64% / 100% auto no-repeat, linear-gradient(90deg, black 18%, transparent 34% 66%, black 82%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+
 /* LAS BIBLIOTECAS: cada una con su lámina en la cabecera y los dibujos del cuerpo por fin a tinta */
 .pace-lib-main { position: relative; }
 .pace-lib[data-tone*="breathe"] { --lamina: var(--lam-breath); --lam-y: 46%; }
-.pace-lib[data-tone*="extra"]   { --lamina: var(--lam-tea); --lam-y: 46%; }
-.pace-lib[data-tone*="move"]    { --lamina: var(--lam-weekend); --lam-y: 30%; }
+.pace-lib[data-tone*="extra"]   { --lamina: var(--lam-sauce); --lam-y: 53%; }
+.pace-lib[data-tone*="move"]    { --lamina: var(--lam-puente); --lam-y: 72%; }
+@media ${PACE_CORTE_MOVIL} {
+  /* Solo ocupa el hueco disponible entre el título y el enlace a las rutinas. */
+  .pace-lib:is([data-tone*="move"], [data-tone*="extra"]) .pace-lib-hd-fila::after {
+    content: ''; order: 1; align-self: center; flex: 0 1 98px; height: 32px;
+    background: var(--tinta-paisaje); opacity: var(--tinta-fuerza);
+    -webkit-mask: var(--lamina) center var(--lam-y) / 100% auto no-repeat;
+    mask: var(--lamina) center var(--lam-y) / 100% auto no-repeat;
+  }
+  .pace-lib-link { order: 2; }
+}
 /* El contorno va en la sombra: el borde izquierdo es del color de módulo (library.css.jsx). */
 .pace-lib-card { background: var(--hoja); box-shadow: 0 0 0 1px var(--hoja-filo), var(--sh-hoja); }
 /* Los dibujos del cuerpo son trazo muy fino: el drop-shadow de medio píxel les da el grosor de la pluma. */

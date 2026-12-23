@@ -9,7 +9,7 @@ function HydrateTracker({ open, onClose }) {
   return (
     <Modal open={open} onClose={onClose} tagLabel={t('hydrate.tag')} title={t('hydrate.title')} subtitle={t('hydrate.subtitle')} maxWidth={580}>
       {/* Progreso gigante */}
-      <div style={{ textAlign: 'center', padding: '16px 0 24px' }}>
+      <div data-pace-hidr-progreso style={{ textAlign: 'center', padding: '16px 0 24px' }}>
         <div style={{
           fontFamily: 'var(--font-display)',
           fontStyle: 'italic',
