@@ -74,6 +74,11 @@ const imagenesRotas = (page) => page.evaluate(async () => {
   return { vistas: imgs.length, rotas: imgs.filter((i) => !i.naturalWidth).map((i) => i.getAttribute('src')) };
 });
 
+/* Hasta el final: las imágenes de abajo llevan loading=lazy y no se piden hasta acercarse. */
+async function bajar(page) {
+  for (let y = 0; y < 12000; y += 600) await page.evaluate((v) => window.scrollTo(0, v), y);
+}
+
 async function abrir(browser) {
   const context = await browser.newContext({ baseURL: base });
   const page = await context.newPage();
@@ -86,7 +91,7 @@ test('1 y 2 · la landing de dist/ carga entera y «Abrir PACE» abre la app, si
   await page.goto('/');
   await expect(page.locator('#pace-landing h1')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.getAttribute('data-pace-cara'))).toBe('landing');
-  for (let y = 0; y < 12000; y += 600) await page.evaluate((v) => window.scrollTo(0, v), y);   // las de abajo, con loading=lazy
+  await bajar(page);
   await page.waitForLoadState('networkidle');
   const imgs = await imagenesRotas(page);
   expect(imgs.vistas, 'la landing enseña sus capturas').toBeGreaterThan(2);
@@ -120,6 +125,7 @@ test('4 · las páginas sueltas de dist/ cargan enteras', async ({ browser }) =>
   for (const ruta of ['/premium/', '/beta/', '/gracias/', '/recuperar/', '/desistir/', '/privacy', '/safety', '/calendario']) {
     const r = await page.goto(ruta);
     expect(r.status(), ruta).toBe(200);
+    await bajar(page);
     await page.waitForLoadState('networkidle');
     const imgs = await imagenesRotas(page);
     expect(imgs.rotas, ruta + ': imágenes sin dibujar').toEqual([]);

@@ -7,7 +7,9 @@
  *     de unos 700 px y cambian de idioma con la página;
  *   · que la lista está APAGADA mientras la función no tenga almacén (Ez la enciende al
  *     conectar el KV), y que encendida apunta el correo;
- *   · que los precios de la página son los de la tienda de la web de la app;
+ *   · que el precio de la página, en el plato y en los botones que bajan a él, es el de la tienda
+ *     de la web de la app;
+ *   · que la línea del margen se llena al bajar y deja hechas las paradas por las que se pasa;
  *   · que la app no lleva analítica ni enlaza a /premium (nunca dentro de la app), y que
  *     /premium no entra en el APK;
  *   · la función de Cloudflare (`functions/api/avisame.js`) con un almacén de mentira.
@@ -122,25 +124,45 @@ test('con la lista encendida, el correo se apunta con el idioma de la página', 
 
   /* El botón de idioma vuelve al castellano y lo recuerda. */
   await page.locator('[data-idioma]').click();
-  await expect(page.getByRole('heading', { name: 'Avísame cuando salga' })).toBeVisible();
+  await expect(page.getByText('Avísame cuando se abra')).toBeVisible();
   await page.goto(PAGINA);
-  await expect(page.getByRole('heading', { name: 'Avísame cuando salga' })).toBeVisible();
+  await expect(page.getByText('Avísame cuando se abra')).toBeVisible();
 });
 
-test('los precios de /premium son los de la tienda de la web, en los dos idiomas', async ({ page }) => {
+test('el precio de /premium es el de la tienda de la web en todos sus sitios, en los dos idiomas', async ({ page }) => {
   await page.goto(RUTA_ARTEFACTO);
   await page.waitForFunction(() => typeof window.paceTiendaPrecioTexto === 'function');
   const tienda = await page.evaluate(() => {
     const pr = window.PACE_TIENDA_WEB.precios;
     const f = (p, l) => window.paceTiendaPrecioTexto(p, l);
-    return { es: { vida: f(pr.vida, 'es'), mes: f(pr.mes, 'es') }, en: { vida: f(pr.vida, 'en'), mes: f(pr.mes, 'en') }, dias: pr.mes.pruebaDias };
+    return { es: f(pr.vida, 'es'), en: f(pr.vida, 'en'), dias: pr.mes.pruebaDias };
   });
   for (const lang of ['es', 'en']) {
     await page.goto(PAGINA + '?lang=' + lang);
-    await expect(page.locator('[data-precio=vida]')).toHaveText(tienda[lang].vida);
-    await expect(page.locator('[data-precio=mes]')).toHaveText(tienda[lang].mes);
+    await expect(page.locator('[data-precio=vida]')).toHaveText(tienda[lang]);
+    /* Los de la portada y el cierre lo llevan escrito: con otro precio, dirían uno y cobrarían otro. */
+    const botones = page.locator('a[href="#precio"]');
+    await expect(botones).toHaveCount(2);
+    for (const b of await botones.all()) await expect(b).toContainText(tienda[lang]);
+    /* Y no hay otro precio en la página: el mensual vuelve con v1. */
+    const cifras = (await page.locator('body').innerText()).match(/€\s?\d+[.,]\d\d|\d+[.,]\d\d\s?€/g);
+    expect(new Set(cifras.map((c) => c.replace(/\s/g, ' ')))).toEqual(new Set([tienda[lang].replace(/\s/g, ' ')]));
   }
   expect(tienda.dias).toBe(7);
+});
+
+test('la línea del margen se llena al bajar y deja hechas las paradas por las que se pasa', async ({ page }) => {
+  await page.goto(PAGINA);
+  const paradas = page.locator('.jornada .parada');
+  await expect(paradas).toHaveCount(await page.locator('.jornada section').count());
+  await expect(page.locator('.parada.hecha')).toHaveCount(0);
+  await page.locator('#precio h2').evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - innerHeight * 0.3));
+  await expect(page.locator('#precio .parada')).toHaveClass(/hecha/);
+  await expect(paradas.last()).not.toHaveClass(/hecha/);
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(page.locator('.parada.hecha')).toHaveCount(await paradas.count());
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.locator('.parada.hecha')).toHaveCount(0);
 });
 
 test('la app no lleva analítica ni enlaza a /premium, y /premium no entra en el APK', async () => {

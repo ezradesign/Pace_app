@@ -25,7 +25,7 @@ que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se ac
 - **Frase de arranque para la otra cuenta:** «Eres la coordinadora de PACE. Lee CLAUDE.md, STATE.md y el arranque de
   docs/traspaso/LEEME.md, y sigue desde el primer bloque de relevo. Nunca juntes nada en main sin mi sí.»
 
-## AL RELEVO (23 dic., 22:50): manda sobre todo lo de abajo
+## AL RELEVO (24 dic., 0:00): manda sobre todo lo de abajo
 
 - **El rumbo (Ez, un mes):** vender ya en la web a 9,99 € de por vida y abrir la lista de correo, sin funciones nuevas.
   Windows, solo si hay señales; Android e iPhone, detrás.
@@ -33,22 +33,17 @@ que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se ac
   salvo el simulador de iPhone, que GitHub canceló por no tener un Mac libre. pacegrass.app ya la sirve, **con la venta apagada**:
   `PACE_TIENDA_WEB.enlaces.vida` y `ENLACE_VIDA` de `/premium` están en `null`.
 
-**Lo que espera a Ez, en este orden.** Su «Perfecto» de las 22:42 pedía este relevo: no elige opción ni aprueba ningún PR.
+**Lo que espera a Ez: su «júntalo», uno por PR.** Ninguno se junta sin él.
 
-1. **La página de venta nueva** (`/premium`): móntala o quiero cambios. La última maqueta (H, 23:20) lleva todo lo que pidió y está entera en
-   `docs/proposals/venta-web-23dic/` (empieza por su `LEEME.md`): la página hecha, lo que la genera y lo que falta al montarla.
-   Sustituye a las opciones A, B y C de antes.
-2. **PR #24, fotos nuevas con paisajes** (`claude/project-thread-n1l394`, sin versión nueva): en verde y sin conflictos. Ez las vio y
-   dijo «mucho mejor», pero no «júntalo». La página de venta las usa: va antes, o dentro del mismo PR.
-3. **PR #26 = 0.225.0, el logo lleva a la portada** (`claude/project-thread-9dylle`): sin juntar. Al cerrar, sus seis trozos de
-   `e2e` aún corrían; míralos en el PR.
-4. **El halo del Pomodoro**, que tapa los paisajes: Ez prefiere la **A**, luz detrás del dibujo, pero quiere decidirlo con calma, así
-   que no se monta ninguna todavía. Las tres (A; B, rayos a tinta; C, sin halo) están en la rama
-   `claude/project-thread-od838l`, carpeta `docs/proposals/halo-23dic/` (su `LEEME.md`).
+1. **PR #27, la página de venta nueva** (`claude/project-thread-xj10vi`, sin versión nueva). Ez eligió la maqueta H («Móntala así, ya
+   haremos correcciones para afinarla más tarde») y está montada en `premium/index.html`, con la venta apagada, en los dos idiomas.
+   Lleva dentro las fotos del #24 y este relevo: al juntarlo, sobran el #24 y el #25. Un solo plato, el de por vida; el mensual
+   vuelve con v1. La maqueta: https://claude.ai/artifact/SqEAQtta5nRTNrFbLz5nWG.
+2. **PR #26 = 0.225.0, el logo lleva a la portada** (`claude/project-thread-9dylle`), en verde.
+3. **PR #28 = 0.226.0, el halo del Pomodoro** (`claude/project-thread-od838l`): la A, luz detrás del dibujo, montada.
 
 - **PR #21 (avisos cada 50 min):** aparte, a Ez no le convence. Ni juntar ni cerrar. **#19 y #20:** dependencias, sin revisar;
   en rojo solo porque el autor del commit no es Ez.
-- **PR #25:** el relevo de antes. Este lo lleva dentro, al día con `main`: al juntar este, el #25 sobra.
 - **Cobro web** (guía: `docs/launch/cobro-web.md`). **La compra de prueba funciona entera** (23 dic., 22:20): el secreto del aviso
   es el bueno, Stripe avisa, la web crea el código y PACE completo se activa. Lo que falta, en orden:
   1. Resend (`RESEND_CLAVE`; `docs/launch/desistir.md`).

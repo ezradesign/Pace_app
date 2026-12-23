@@ -385,38 +385,47 @@ test.describe('/premium y la tienda cuentan lo mismo', () => {
     const enlaces = await page.evaluate(() => window.PACE_TIENDA_WEB.enlaces);
     await page.goto('/premium/');
     const platos = page.locator('.plato[data-plan]');
-    expect(await platos.evaluateAll((l) => l.map((p) => p.dataset.plan))).toEqual(['vida', 'mes']);
-    for (const plan of ['vida', 'mes']) {
+    expect(await platos.evaluateAll((l) => l.map((p) => p.dataset.plan))).toEqual(['vida']);
+    for (const plan of ['vida']) {
       const boton = page.locator('.plato[data-plan=' + plan + '] a.boton');
       await expect(boton, 'el botón del plan ' + plan + ' de /premium: el pago si la tienda tiene su enlace, la lista si no')
         .toHaveAttribute('href', enlaces[plan] || '#avisame');
     }
   });
 
-  test('apagada, /premium dice «Avísame» y que el de por vida se abre pronto; el mensual llega con la versión 1, y «dónde funciona tu compra» va antes de pagar', async ({ page }) => {
+  test('apagada, /premium dice «Avísame» y que se abre muy pronto, y «dónde funciona tu compra» va junto al precio', async ({ page }) => {
     await page.goto('/premium/');
     const vida = page.locator('.plato[data-plan=vida]');
-    const mes = page.locator('.plato[data-plan=mes]');
+    const nota = vida.locator('[data-venta=apagada]');
+    const lista = page.locator('#avisame');
     await expect(vida.locator('a.boton')).toHaveText('Avísame');
-    await expect(mes.locator('.pronto')).toHaveText('Llega con la versión 1');
-    await expect(mes.locator('a.boton')).toHaveText('Avísame');
-    await expect(page.locator('[data-venta=apagada]')).toHaveText('IVA incluido. El de por vida se abre pronto; el mensual y las apps, con la versión 1.');
-    await expect(page.locator('[data-venta=encendida]')).toBeHidden();
+    await expect(vida.locator('.sub')).toHaveText('precio de lanzamiento, IVA incluido');
+    await expect(nota).toHaveText('Se abre muy pronto.');
+    /* La lista dice lo mismo que privacy.html#avisame: dos correos, y el primero es el de la web. */
+    await expect(lista).toContainText('Te escribimos dos veces: el día que se pueda comprar en la web y el día que llegue a Google Play y a la App Store. Después borramos tu correo.');
+    for (const e of await page.locator('[data-venta=encendida]').all()) await expect(e).toBeHidden();
     const donde = page.locator('.donde');
     await expect(donde).toContainText('En las apps de Android y de iPhone no vale');
     await expect(donde).toContainText('no se sincronizan');
     await expect(donde).toContainText('vuelve el acceso, no el historial');
-    /* Antes de pagar: «Dónde funciona tu compra» va después de los platos y antes de la lista de avisos. */
-    const [a, b, c] = await Promise.all(['.platos', '.donde', '#avisame'].map((q) => page.locator(q).evaluate((e) => e.getBoundingClientRect().top + scrollY)));
-    expect(a).toBeLessThan(b);
-    expect(b).toBeLessThan(c);
-    await expect(page.getByRole('heading', { name: 'La prueba, sin sorpresas' })).toBeVisible();
-    await expect(page.getByText('Cuando llegue el plan al mes:')).toBeVisible();
+    /* Antes de pagar: «Dónde funciona tu compra» va en la misma sección, justo después del plato, y antes de
+       la lista: encima en el móvil y a su izquierda en el ordenador. */
+    const sitio = () => Promise.all(['.plato', '.donde', '#avisame'].map((q) => page.locator('#precio ' + q)
+      .evaluate((e) => { const c = e.getBoundingClientRect(); return { x: c.x, y: c.y + scrollY, alto: c.height }; })));
+    await page.setViewportSize({ width: 1280, height: 900 });
+    let [plato, compra, avisos] = await sitio();
+    expect(compra.y).toBeGreaterThan(plato.y + plato.alto);
+    expect(compra.x).toBeLessThan(avisos.x);
+    await page.setViewportSize({ width: 360, height: 740 });
+    [plato, compra, avisos] = await sitio();
+    expect(compra.y).toBeGreaterThan(plato.y + plato.alto);
+    expect(avisos.y).toBeGreaterThan(compra.y + compra.alto);
 
     await page.goto('/premium/?lang=en');
     await expect(page.locator('.donde .kicker')).toHaveText('Where your purchase works');
-    await expect(mes.locator('.pronto')).toHaveText('Coming with version 1');
-    await expect(page.locator('[data-venta=apagada]')).toHaveText('VAT included. Lifetime opens soon; monthly and the apps arrive with version 1.');
+    await expect(vida.locator('.sub')).toHaveText('launch price, VAT included');
+    await expect(nota).toHaveText('It opens very soon.');
+    await expect(lista).toContainText('We write to you twice: the day it can be bought on the web and the day it reaches Google Play and the App Store. Then we delete your email.');
   });
 
   test('el enlace de /premium (ENLACE_VIDA) es el de la tienda de la web', async ({ page }) => {
@@ -428,7 +437,7 @@ test.describe('/premium y la tienda cuentan lo mismo', () => {
     expect(m[1] === 'null' ? null : m[1].slice(1, -1)).toBe(tienda);
   });
 
-  test('encendida (con un pago de mentira), el plato de por vida compra y la nota dice que la web ya vende y las apps siguen abiertas; el mensual sigue en la lista', async ({ page }) => {
+  test('encendida (con un pago de mentira), el plato compra, la nota dice que las apps siguen abiertas y la lista ya solo habla de las apps', async ({ page }) => {
     await page.route(/\/premium\/(\?.*)?$/, async (route) => {
       const r = await route.fetch();
       const cuerpo = (await r.text()).replace('var ENLACE_VIDA = null;', "var ENLACE_VIDA = 'https://buy.stripe.example/test_vida';");
@@ -438,24 +447,25 @@ test.describe('/premium y la tienda cuentan lo mismo', () => {
     const compra = page.locator('.plato[data-plan=vida] a.boton');
     await expect(compra).toHaveText('Comprar');
     await expect(compra).toHaveAttribute('href', 'https://buy.stripe.example/test_vida');
-    await expect(page.locator('[data-venta=apagada]')).toBeHidden();
-    await expect(page.locator('[data-venta=encendida]')).toContainText('En la web, PACE completo ya se vende; en las apps de Android y de iPhone sigue abierto hasta la versión 1.');
-    await expect(page.locator('.plato[data-plan=mes] a.boton')).toHaveAttribute('href', '#avisame');
+    for (const e of await page.locator('[data-venta=apagada]').all()) await expect(e).toBeHidden();
+    const nota = page.locator('.plato [data-venta=encendida]');
+    await expect(nota).toHaveText('En las apps de Android y de iPhone sigue abierto hasta la versión 1.');
+    await expect(page.getByText('Te escribimos el día que llegue a Google Play y a la App Store. Después borramos tu correo.')).toBeVisible();
 
     await page.goto('/premium/?lang=en');
     await expect(compra).toHaveText('Buy');
-    await expect(page.locator('[data-venta=encendida]')).toContainText('On the web, PACE Complete is now for sale; in the Android and iPhone apps it stays open until version 1.');
+    await expect(nota).toHaveText('In the Android and iPhone apps it stays open until version 1.');
     await page.locator('[data-idioma]').click();
     await expect(compra).toHaveText('Comprar');
   });
 
   test.describe('a 360 px', () => {
     test.use({ viewport: { width: 360, height: 740 } });
-    test('los dos platos y «dónde funciona tu compra» caben a lo ancho', async ({ page }) => {
+    test('el plato y «dónde funciona tu compra» caben a lo ancho', async ({ page }) => {
       await page.goto('/premium/');
       await page.locator('#precio').scrollIntoViewIfNeeded();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-      for (const q of ['.plato[data-plan=vida]', '.plato[data-plan=mes]', '.donde']) {
+      for (const q of ['.plato[data-plan=vida]', '.donde', '#avisame']) {
         const c = await page.locator(q).boundingBox();
         expect(c.x).toBeGreaterThanOrEqual(0);
         expect(c.x + c.width).toBeLessThanOrEqual(360);

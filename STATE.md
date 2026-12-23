@@ -12,8 +12,8 @@ panel pequeño como el de una extensión del navegador y las estadísticas a man
 Lo guardado en etiquetas `archive/*-25nov` está en `docs/archive/LEEME_TRASPASO_HASTA_9DIC.md`.
 
 **Este mes (Ez, 23 dic.):** vender en la web a 9,99 € de por vida y abrir la lista de correo, sin funciones nuevas. Windows, solo
-si hay señales; Android e iPhone, detrás. **Lo primero:** que Ez diga si se monta la página de venta nueva
-(`docs/proposals/venta-web-23dic/`). El cobro de prueba ya funciona de principio a fin.
+si hay señales; Android e iPhone, detrás. **Lo primero:** el «júntalo» de Ez para la página de venta nueva (`/premium`, PR #27), ya
+montada con la venta apagada. El cobro de prueba ya funciona de principio a fin.
 
 ## Dónde estamos
 
@@ -44,8 +44,8 @@ fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han e
 
 ## Espera a Ez
 
-- **Lo de hoy (23 dic.)**: la página de venta (montarla o cambios), el «júntalo» del PR #24 (fotos) y del #26 (el logo), y el halo del
-  Pomodoro (prefiere la A, sin decidir). El detalle, en `docs/traspaso/LEEME.md`.
+- **Lo de hoy (23 dic.)**: el «júntalo» del PR #27 (la página de venta, con las fotos del #24 dentro), del #26 (el logo, 0.225.0) y
+  del #28 (el halo del Pomodoro, la A, 0.226.0). El detalle, en `docs/traspaso/LEEME.md`.
 - **La «A»**: elegir las reglas de los avisos (R1-R6) antes de montar nada.
 - **Subir la 0.220.0** a la prueba interna de Play (y de ahí a la cerrada) y a TestFlight, con las notas de `SUBIDAS.md`.
   «Escríbenos» ya escribe a `hola.ezradesign@gmail.com` (Ez, 24 nov.).
