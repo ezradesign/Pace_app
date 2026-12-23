@@ -1,6 +1,6 @@
 # PACE · Estado
 
-**Versión:** v0.223.0 · 23 dic. 2026, en el PR #22 hasta el «júntalo» de Ez (la apariencia con paisajes). En `main`, la 0.222.1. El PR #18 (la web cobra) va detrás y toma un número nuevo. Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
+**Versión:** v0.223.0 en `main` (23 dic. 2026, la apariencia con paisajes). La 0.224.0 (la web cobra, PR #18) está en verde y espera el «júntalo» de Ez. El relevo, en `docs/traspaso/LEEME.md`. Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
 romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 
 ## Dirección (Ez, 22 dic.): escritorio y web
@@ -10,6 +10,9 @@ panel pequeño como el de una extensión del navegador y las estadísticas a man
 `feat/desktop`). **Los avisos que saltan solos (PR #21) quedan aparte**: no convencen a Ez
 (23 dic.); el PR sigue abierto. El orden de «Lo siguiente» es el de antes de este giro.
 Lo guardado en etiquetas `archive/*-25nov` está en `docs/archive/LEEME_TRASPASO_HASTA_9DIC.md`.
+
+**Este mes (Ez, 23 dic.):** vender en la web a 9,99 € de por vida y abrir la lista de correo, sin funciones nuevas. Windows, solo
+si hay señales; Android e iPhone, detrás. **Lo primero:** el «júntalo» del #18 y volver a copiar `STRIPE_AVISO_SECRETO`.
 
 ## Dónde estamos
 

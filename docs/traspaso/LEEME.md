@@ -25,13 +25,35 @@ que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se ac
 - **Frase de arranque para la otra cuenta:** «Eres la coordinadora de PACE. Lee CLAUDE.md, STATE.md y el arranque de
   docs/traspaso/LEEME.md, y sigue desde el primer bloque de relevo. Nunca juntes nada en main sin mi sí.»
 
-## AL RELEVO (23 dic.): manda sobre todo lo de abajo
+## AL RELEVO (23 dic., 21:00): manda sobre todo lo de abajo
 
-- **PR #22 = 0.223.0**, la apariencia con paisajes: Ez la vio y dijo «Así está bien». Va directa sobre `main` y espera su «júntalo».
-  Los doce dibujos están aprobados: no se cambian.
-- **PR #21 (los avisos cada 50 min), aparte**: Ez, 23 dic., «no me convence». Sigue abierto y no se junta. Su commit de documentos
-  partidos por temas entró con el #22.
-- **PR #18 (la web cobra)**: va detrás del #22; al juntarle `main` toma un número nuevo (el 0.223.0 ya es de la apariencia).
+- **El rumbo (Ez, un mes):** vender ya en la web a 9,99 € de por vida y abrir la lista de correo, sin funciones nuevas.
+  Windows, solo si hay señales; Android e iPhone, detrás.
+- **`main` = 0.223.0** (`8ca0b72`): la apariencia con paisajes, PR #22 juntado el 23 dic. con el «júntalo» de Ez; el #23 iba
+  dentro. CI en verde. Los doce dibujos están aprobados: no se cambian.
+  Android, compilado (falló una vez por el servidor de descargas y a la segunda salió bien).
+- **PR #18 = 0.224.0, la web cobra** (`claude/web-cobra-9dic`, `581fb8e`): con `main` dentro, CI en verde. **Espera su propio
+  «júntalo».** Al juntarlo se cierra el #16. La venta sigue apagada: `PACE_TIENDA_WEB.enlaces.vida` y `ENLACE_VIDA` de
+  `/premium` están en `null`. Si choca con este archivo o con `STATE.md`, vale este relevo, con la versión puesta al día.
+- **PR #24, fotos nuevas con paisajes** en `/premium`, la landing, `/beta` y `og-pace.jpg` (`claude/project-thread-n1l394`, sin
+  versión nueva): al cerrar, sus seis trozos de `e2e` aún corrían. Espera el «júntalo» de Ez. Se junta limpio con el #18.
+- **El diseño de la página de venta espera la letra de Ez** (https://claude.ai/artifact/6sjPgNeF77PSziG8vuETTr):
+  **A** (recomendada), vende desde la portada, con una sola caja de precio y los paisajes; **B**, solo lo de vender; **C**, como está.
+  La maqueta es `docs/traspaso/maqueta-venta-23dic.py`: con el #24 y el #18 juntos, lee `premium/index.html` y escribe `a.html` y
+  `b.html` (cambia antes sus rutas `/tmp/t/wt/`; su enlace de Stripe es falso). Es una maqueta, no se publica. Al montarla falta: el
+  inglés, `data-v1`, el estado con la venta cerrada, «Avísame» y las pruebas (`premium-pagina`, `compra-solo-vida` y
+  `verify.promesas`, por las «18 rutinas»).
+- **PR #21 (avisos cada 50 min):** aparte, a Ez no le convence. Ni juntar ni cerrar. **#19 y #20:** dependencias, sin revisar.
+- **Cobro web** (guía: `docs/launch/cobro-web.md`). Hecho en Cloudflare: los secretos, el almacén `VENTAS`, el `plink_` de prueba
+  de 9,99 € en `PACE_ENLACES_STRIPE` y producción desplegada. Ez pagó una compra de prueba, pero la web rechazó el aviso de
+  Stripe por «firma»: el `STRIPE_AVISO_SECRETO` de Cloudflare no es el de ese aviso. Lo que falta, en orden:
+  1. Ez vuelve a copiar en Cloudflare el secreto de ese aviso (sin confirmar si lo ha hecho). Nunca por el chat.
+  2. Desplegar producción, reenviar desde Stripe el aviso de esa compra y ver si sale el código.
+  3. Resend (`RESEND_CLAVE`).
+  4. El modo real: su aviso tiene otro secreto, y en `PACE_ENLACES_STRIPE` va solo el `plink_` del enlace nuevo.
+- **Antes de abrir la venta real o la lista de correo:** Ez aclara con su gestor si lo de aplazar los datos legales era por el
+  alta o también por lo que se publica en la web.
+- **Al cambiar de cuenta,** se archivan los hilos viejos.
 
 ## AL RELEVO (22 dic.)
 
