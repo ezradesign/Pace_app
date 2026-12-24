@@ -42,13 +42,23 @@
     var dia = Math.round(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()) / 86400000);
     return lista[dia % lista.length];
   }
+  /* La lámina de cada escena, cuando no se llaman igual: el mismo reparto que --escena en relieve.css.jsx. */
+  var LAMINAS = { manana: 'dawn', mediodia: 'midday', tarde: 'afternoon', noche: 'dusk', finde: 'weekend', junco: 'breath', te: 'tea' };
+  /* Las láminas que la home enseña ese día, de la madrugada a la noche: la barra lateral las evita
+     (Sidebar.lamina.jsx) para que el mismo dibujo no salga dos veces a la vez. */
+  function paceLaminasDelDia(fecha) {
+    return [0, 6, 12, 16, 20].map(function (h) {
+      var e = paceEscenaDe(new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate(), h));
+      return LAMINAS[e] || e;
+    });
+  }
   function poner() {
     try {
       var e = paceEscenaDe(new Date()), raiz = document.documentElement;
       if (raiz.getAttribute('data-pace-escena') !== e) raiz.setAttribute('data-pace-escena', e);
     } catch (err) {}
   }
-  Object.assign(window, { paceEscenaDe: paceEscenaDe, PACE_ESCENAS: PACE_ESCENAS, PACE_ESTACIONES: PACE_ESTACIONES });
+  Object.assign(window, { paceEscenaDe: paceEscenaDe, paceEstacionDe: paceEstacionDe, paceLaminasDelDia: paceLaminasDelDia, PACE_ESCENAS: PACE_ESCENAS, PACE_ESTACIONES: PACE_ESTACIONES });
   if (typeof document === 'undefined') return;
   poner();
   /* La hora cambia con la app abierta: se mira al volver a la pestaña y cada diez minutos. */

@@ -68,7 +68,7 @@ test('oscuro-3 · la barra del navegador toma el papel de la paleta', async ({ p
 test('oscuro-5 · el sello «Premium» y el bronce se leen en oscuro', async ({ page, context }) => {
   await sembrar(context, OSCURO);
   await irAlArtefacto(page);
-  const sello = page.locator('span', { hasText: /^Premium$/ }).filter({ visible: true }).first();
+  const sello = page.locator('[data-pace-sidebar-pie] em').first();
   await expect(sello).toBeVisible();
   expect(await sello.evaluate(contrasteDe), 'sello de la barra lateral').toBeGreaterThanOrEqual(4.5);
   /* Y el «· Premium» de las tarjetas de Respira, sobre su papel. */

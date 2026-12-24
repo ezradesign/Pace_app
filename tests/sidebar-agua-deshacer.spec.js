@@ -50,7 +50,7 @@ for (const [piel, ancho, alto, lang, otro, deshacer, antes, despues] of [
       return { fila: f.height, dentro: d.top >= f.top - 1 && d.bottom <= f.bottom + 1, antesDelVaso: d.right <= v.left };
     });
     expect(geo.dentro, 'Deshacer va dentro de la fila').toBe(true);
-    expect(geo.antesDelVaso, 'y no pisa «+ vaso»').toBe(true);
+    expect(geo.antesDelVaso, 'y no pisa el «+»').toBe(true);
     expect(geo.fila, 'una sola línea').toBeLessThan(30);
 
     await boton.click();

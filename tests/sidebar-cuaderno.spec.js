@@ -9,7 +9,7 @@
      del día», «Once vasos de diez». La línea entera suma un vaso.
    · La semana en cápsulas: cada día lleno con sus minutos, contra el mejor día.
    · La racha con palabras, y «mejor» solo si lo hay.
-   · La siguiente pausa con su rótulo: «Siguiente pausa» · «A las 12:25, …».
+   · La siguiente pausa con su rótulo y su hora: «Siguiente pausa 12:25».
    · Las tres puertas, también la de Estira, que no tenía ninguna.
    · La home dice los vasos del plan frente a la meta, «6 de 8 vasos», sin partir
      el título del día (con «6 de tus 8» se partía: medido en nueve pantallas).
@@ -122,7 +122,6 @@ test('la línea del agua suma un vaso y habla con la meta de Ajustes', async ({ 
   await irAlArtefacto(page);
   const agua = linea(page, 'water');
   await expect(agua).toContainText('Tres vasos de ocho');
-  await expect(agua).toContainText('+ vaso');
   /* La fila entera es el botón, y su nombre dice lo que hace. */
   await expect(sb(page).getByRole('button', { name: /Añadir un vaso/ })).toHaveCount(1);
   await agua.click();
@@ -150,10 +149,10 @@ test('cada cápsula se llena con los minutos de su día, contra el mejor de la s
     });
     return { escala: s.escala, minutos: s.days.map((d) => d.minutes), dias };
   });
-  /* El miércoles (210 min) es el mejor: su cápsula va llena (40 de 40). */
+  /* El miércoles (210 min) es el mejor: su cápsula va llena (30 de 30). */
   expect(r.escala).toBe(210);
   expect(r.minutos).toEqual([164, 112, 210, 162, 0, 0, 0]);
-  expect(r.dias.map((d) => d.alto)).toEqual([31, 21, 40, 31, 0, 0, 0]);
+  expect(r.dias.map((d) => d.alto)).toEqual([23, 16, 30, 23, 0, 0, 0]);
   expect(r.dias.map((d) => d.hoy)).toEqual(['0', '0', '0', '1', '0', '0', '0']);
   expect(r.dias.map((d) => d.futuro)).toEqual(['0', '0', '0', '0', '1', '1', '1']);
 });
@@ -191,12 +190,11 @@ test('la siguiente pausa lleva su rótulo, la hora, la rutina y cuánto dura', a
   const esperado = await page.evaluate(() => {
     const s = ritmoSiguiente(getState());
     const t = (k) => window.PACE_STRINGS.es[k];
-    return { antes: 'A las ' + ritmoHora(s.hora) + ', ', modulo: t({ estira: 'activity.stretch.label', mueve: 'activity.move.label' }[s.modulo] || 'activity.breathe.label'), larga: s.larga };
+    return { hora: ritmoHora(s.hora), modulo: t({ estira: 'activity.stretch.label', mueve: 'activity.move.label' }[s.modulo] || 'activity.breathe.label'), larga: s.larga };
   });
   const accion = sb(page).locator('[data-pace-sidebar-accion]');
   await expect(accion).toHaveAttribute('data-kind', 'suggest');
-  await expect(accion).toContainText('Siguiente pausa');
-  await expect(accion.locator('[data-pace-sidebar-accion-boton]')).toContainText(esperado.antes);
+  await expect(accion.locator('[data-pace-sidebar-accion-boton]')).toContainText('Siguiente pausa ' + esperado.hora);
   if (!esperado.larga) await expect(accion).toContainText(' de ' + esperado.modulo);
   /* La línea «Llevas tres bloques y dos pausas» se fue con la tarjeta. */
   await expect(sb(page).locator('[data-pace-sidebar-llevas]')).toHaveCount(0);

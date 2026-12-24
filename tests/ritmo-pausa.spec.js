@@ -179,7 +179,7 @@ test('si acortas el pomodoro, el día va con esa duración; y si el bloque acaba
   expect(d.primera, 'tras lo hecho, primero la pausa').toEqual(['foco', 'pausa', 'foco']);
   expect(d.siguiente, 'y el bloque 2 detrás de ella').toBe(573);
   await expect(page.locator('[data-pace-modal-backdrop]')).toContainText('9:28 · Lo que toca ahora.');
-  await expect(page.locator('[data-pace-sidebar]')).toContainText(/Tu pausa\s*Ahora, /);
+  await expect(page.locator('[data-pace-sidebar]')).toContainText(/Tu pausa ahora/);
   /* y al empezar el bloque 2 a las 9:34, se recoloca otra vez (la pieza de s194). Hasta las 9:34
      justas y no «6 min más»: lo que tarde en salir la ventana no puede mover la hora del bloque 2
      (en la CI de v0.169.0, cuando se avanzaba de minuto en minuto, empezó a las 9:35). */

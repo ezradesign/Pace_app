@@ -158,17 +158,6 @@
   background: linear-gradient(#93B085, #7F9E72) var(--focus-cta) !important; color: #1d1a14 !important; border-color: #6d8a61 !important;
 }
 
-/* EL HUECO DE LA BARRA: la espiga, creciendo desde abajo, solo si cabe entera */
-[data-pace-sidebar-spacer] { container-type: size; position: relative; }
-[data-pace-sidebar-spacer]::after {
-  content: ''; position: absolute; right: 0; bottom: 0; width: 96px; height: 252px; pointer-events: none;
-  background: var(--tinta-paisaje); opacity: calc(var(--tinta-fuerza) * .7);
-  -webkit-mask: var(--lam-breath) no-repeat -18px -36px / 560px auto; mask: var(--lam-breath) no-repeat -18px -36px / 560px auto;
-}
-@container (max-height: 251px) { [data-pace-sidebar-spacer]::after { display: none; } }
-/* Con el junco en grande al lado, la espiga pequeña sería el mismo dibujo dos veces. */
-[data-pace-escena="junco"] [data-pace-sidebar-spacer]::after { display: none; }
-
 /* LOS DIÁLOGOS: velo cálido y sin desenfoque. Con blur, cada fotograma repinta toda la home de detrás:
    sin tarjeta gráfica, un filtro de la biblioteca tardaba más de 300 ms en cambiar de color. */
 [data-pace-modal-backdrop] { background: rgba(56, 42, 24, .5) !important; backdrop-filter: none !important; }

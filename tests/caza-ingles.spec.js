@@ -295,21 +295,21 @@ test('ingles-17 · horas en 24 h y «Sep» en septiembre', async ({ page, contex
   const doceHoras = await page.evaluate(() => Object.entries(window.PACE_STRINGS.en)
     .filter(([, v]) => /\d\s*(am|pm)\b/i.test(String(v))).map(([k, v]) => k + ' = ' + v));
   expect(doceHoras, 'quedan horas en am/pm').toEqual([]);
-  await expect(page.getByText(/Fri 18 Sep/i).first(), 'la barra lateral dice «Sept»').toBeVisible();
+  const fecha = page.locator('[data-pace-sidebar-fecha]').first();
+  await expect(fecha, 'la fecha de la barra lateral no está en inglés').toHaveText(/^Friday\s*18 September$/);
   await expect(page.getByText(/\bSept\b/)).toHaveCount(0);
   await page.evaluate(() => completeBreathSession('breathe.box', 2, 0));
   await page.keyboard.press('s');
   await page.getByRole('button', { name: 'Month', exact: true }).click();
   await page.locator('.pace-heatmap-cell.has-data').first().hover();
-  const globo = page.getByText(/18 Sep/).first();
+  /* «September» entero es la fecha de la barra lateral, no el globo. */
+  const globo = page.getByText(/18 Sep(?!tember)/).first();
   await expect(globo, 'el día del mes dice «Sept»').toBeVisible();
   await expect(globo).not.toContainText('Sept');
-  /* En castellano la barra lateral sigue igual: sin puntos ni comas («vie 18 sept»). */
+  /* La barra lateral escribe la fecha entera, sin puntos ni comas, en los dos idiomas. */
   await page.keyboard.press('Escape');
   await page.evaluate(() => setState({ lang: 'es' }));
-  const fecha = page.getByText(/^vie 18 sept$/i).first();
-  await expect(fecha, 'la fecha castellana de la barra lateral cambió').toBeVisible();
-  expect(await fecha.textContent()).not.toMatch(/[.,]/);
+  await expect(fecha, 'la fecha castellana de la barra lateral cambió').toHaveText(/^Viernes\s*18 de septiembre$/);
 });
 
 /* ingles-16 */
