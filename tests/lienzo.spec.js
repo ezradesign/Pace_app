@@ -107,9 +107,10 @@ test('el runner abre con el lienzo y su mando cabe en la pantalla', async ({ bro
 
 /* EL CIERRE SE MIDIÓ CON EL ZOOM DE LA VENTANA ANTERIOR (CI de c9b50e50). Al bajar de 1920×1080 a
    1536×708 el lienzo quita su zoom 1,25 en el `resize`, y con el reloj falso de `page.clock` dos rAF
-   no esperan a ese `resize`: cierre-sin-pisar medía con zoom y daba todo al 0 %. Aquí el lienzo tarda
-   1,5 s a propósito (el index.html servido lleva su `resize` y su observador con retraso, como un PC
-   cargado); sin esperar, la ventana sigue con 1,25, y `fijarViewport` solo vuelve cuando ya no. */
+   no esperan a ese `resize`: cierre-sin-pisar medía con zoom y daba todo al 0 %. Aquí el lienzo no
+   recoge el tamaño hasta que la prueba lo suelta (el index.html servido guarda su `resize` y su observador en
+   una lista, como un PC cargado); sin esperar, la ventana sigue con 1,25, y `fijarViewport` solo vuelve
+   cuando ya no. Con un retraso fijo de 1,5 s, un CI lento lo agotaba antes de mirar y la prueba caía sola. */
 test('fijarViewport espera a que el lienzo recoja el tamaño nuevo, aunque tarde', async ({ browser }) => {
   const u = test.info().project.use;
   const context = await browser.newContext({
@@ -118,7 +119,7 @@ test('fijarViewport espera a que el lienzo recoja el tamaño nuevo, aunque tarde
   });
   await sembrar(context);
   const page = await context.newPage();
-  const tarde = (llamada) => 'function () { setTimeout(' + llamada + ', 1500); }';
+  const tarde = (llamada) => 'function () { if (window.__suelto) ' + llamada + '(); else (window.__guardados = window.__guardados || []).push(' + llamada + '); }';
   let retrasos = 0;
   await page.route('**/index.html', async (route) => {
     const respuesta = await route.fetch();
@@ -134,7 +135,12 @@ test('fijarViewport espera a que el lienzo recoja el tamaño nuevo, aunque tarde
 
   await page.setViewportSize({ width: 1536, height: 708 });
   expect((await lienzo()).escala, 'GUARD: sin esperar, la ventana nueva aún lleva el zoom de la anterior').toBe(1.25);
-  await fijarViewport(page, 1536, 708);
+  let volvio = false;
+  const espera = fijarViewport(page, 1536, 708).then(() => { volvio = true; });
+  await page.waitForTimeout(1000);
+  expect(volvio, 'fijarViewport volvió sin esperar al lienzo').toBe(false);
+  await page.evaluate(() => { window.__suelto = true; window.__guardados.splice(0).forEach((f) => f()); });
+  await espera;
   expect(await lienzo(), 'fijarViewport volvió con el zoom de la ventana anterior').toEqual({ escala: 1, zoom: '', attr: false });
   await context.close();
 });
