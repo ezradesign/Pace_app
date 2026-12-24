@@ -1,22 +1,21 @@
 /* PACE · tests/sidebar-redesign.spec.js
    ==================================================
    LA BARRA LATERAL: su estructura y sus decisiones. Desde el 9 oct. 2026 es un
-   cuaderno (elegido por Ez en cuatro vueltas de fotos): la semana en cápsulas,
-   Hoy con palabras, la siguiente pausa con su rótulo, las tres bibliotecas y el
-   último logro. Lo que dice cada pieza lo vigila `sidebar-cuaderno.spec.js`;
-   aquí, lo que no se ve leyendo el JSX:
+   cuaderno, y desde el 24 dic. con un paisaje arriba (la «D arriba» de Ez): Hoy con
+   palabras, la siguiente pausa, la semana en cápsulas, las tres bibliotecas y el pie.
+   Lo que dice cada pieza lo vigila `sidebar-cuaderno.spec.js`, y el dibujo,
+   `sidebar-lamina.spec.js`; aquí, lo que no se ve leyendo el JSX:
 
    · QUE «HOY» SALGA DEL ESTADO, con el índice LUNES-PRIMERO de s69, y que el
      agua sola NO encienda el día (criterio compartido con `YearView` y la racha).
    · QUE LO QUE LA BARRA PROPONE SE PUEDA HACER: la sugerencia sale de la regla de
      la biblioteca con el pozo filtrado por `safety` y `canAccessRoutine`.
-   · QUE EL ORDEN SEA EL MISMO EN LAS DOS PIELES, lo traiga el DOM (s160) y no
-     haya dos reglas seguidas.
+   · QUE EL ORDEN SEA EL MISMO EN LAS DOS PIELES, lo traiga el DOM (s160) y cada
+     filete sea de su sección: sin pausa no queda uno huérfano.
    · QUE EL CAJÓN SE CIERRE AL ELEGIR: en móvil quedarse abierto tapa justo lo
      que acabas de pedir.
 
-   NO CUBRE: ni un píxel. Cómo se ve lo decidió Ez con las fotos de
-   `docs/traspaso/archivos/sidebar-8oct/` (montada.js las repite).
+   NO CUBRE: ni un píxel. Cómo se ve lo decidió Ez mirando láminas.
 */
 const { test, expect } = require('@playwright/test');
 const { sembrar, sembrarPisando, irAlArtefacto, capturarErrores, esperarEnPagina, abrirCajon } = require('./helpers');
@@ -44,19 +43,20 @@ function estructura(page) {
     const el = document.querySelector('[data-pace-sidebar-escala]');
     if (!el) return null;
     return [...el.children].map(e => (
-      e.matches('[data-pace-sidebar-accion]') ? 'ACCION'
+      e.matches('[data-pace-sidebar-lamina]') ? 'dibujo'
+      : e.matches('[data-pace-sidebar-accion]') ? 'ACCION'
       : e.getAttribute('data-pace-sidebar-logobar') !== null ? 'logo'
       : e.getAttribute('data-pace-sidebar-spacer') !== null ? 'spacer'
       : e.getAttribute('data-pace-sidebar-pie') !== null ? 'pie'
-      : e.getBoundingClientRect().height <= 2 ? 'regla'
       : e.querySelector('[data-pace-hoy]') ? 'HOY'
       : e.querySelector('[data-pace-semana]') ? 'SEMANA'
       : e.querySelector('[data-pace-bibliotecas]') ? 'BIBLIOTECAS'
-      : e.querySelector('[data-pace-sidebar-ultimo]') ? 'LOGRO'
       : '?'
     ));
   });
 }
+/* Los filetes que se pintan: uno por sección que lo lleva, y ninguno suelto. */
+const filetes = (page) => page.locator('[data-pace-sidebar-escala] > .pace-sb-tramo').count();
 
 /* Un `session.completed` REAL, con la fábrica de la app: el almacén valida y un
    evento hecho a mano se descarta en silencio. La escritura no es síncrona. */
@@ -167,8 +167,7 @@ test('sin nada que continuar, la barra SUGIERE -- y la sugerencia es SEGURA', as
   expect(seguro.safety, 'la sugerencia lleva modal de seguridad').toBe(false);
   expect(seguro.accesible, 'la sugerencia esta bloqueada por premium').toBe(true);
 
-  const orden = await estructura(page);
-  expect(orden.filter((x, i) => x === 'regla' && orden[i + 1] === 'regla')).toEqual([]);
+  expect(await filetes(page), 'pausa, semana y bibliotecas').toBe(3);
 });
 
 test('el selector es PURO: la sugerencia y la home entran por parámetro', async ({ page, context }) => {
@@ -214,12 +213,11 @@ test('«Repetir» salta el Foco: no es una rutina y dejaba la barra sin nada', a
    ORDEN, PIEL Y CAJÓN
    ========================================================================== */
 
-test('el orden es Semana · Hoy · Pausa · Bibliotecas · Último logro, en escritorio', async ({ page, context }) => {
+test('el orden es Hoy · Pausa · Semana · Bibliotecas · pie, en escritorio', async ({ page, context }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await conUnaSesion(page, context);
   const orden = await estructura(page);
-  expect(orden.filter((x, i) => x === 'regla' && orden[i + 1] === 'regla')).toEqual([]);
-  expect(orden.filter(x => x !== 'regla' && x !== 'spacer')).toEqual(['logo', 'SEMANA', 'HOY', 'ACCION', 'BIBLIOTECAS', 'LOGRO', 'pie']);
+  expect(orden.filter(x => x !== 'spacer')).toEqual(['dibujo', 'logo', 'HOY', 'ACCION', 'SEMANA', 'BIBLIOTECAS', 'pie']);
   await expect(sb(page).locator('[data-pace-sidebar-accion]')).toHaveAttribute('data-kind', 'repeat');
 });
 
@@ -228,8 +226,7 @@ test('móvil: el mismo orden, y el cajón se cierra al elegir', async ({ page, c
   await conUnaSesion(page, context);
   await abrirCajon(page);
   const orden = await estructura(page);
-  expect(orden.filter((x, i) => x === 'regla' && orden[i + 1] === 'regla')).toEqual([]);
-  expect(orden.filter(x => x !== 'regla' && x !== 'spacer')).toEqual(['logo', 'SEMANA', 'HOY', 'ACCION', 'BIBLIOTECAS', 'LOGRO', 'pie']);
+  expect(orden.filter(x => x !== 'spacer')).toEqual(['dibujo', 'logo', 'HOY', 'ACCION', 'SEMANA', 'BIBLIOTECAS', 'pie']);
 
   /* Al elegir una biblioteca, el cajón se quita de en medio y la biblioteca se abre. */
   await sb(page).locator('[data-pace-biblioteca="stretch"]').click();
@@ -265,8 +262,6 @@ test('el último logro va en una línea con su rótulo, nombra el más reciente 
   await expect(sb(page).locator('[data-pace-sidebar-ultimo]'), 'sin logro, sin fila').toHaveCount(0);
   await expect(sb(page).getByText('Último logro', { exact: true }), 'ni su rótulo').toHaveCount(0);
   await expect(sb(page)).not.toContainText('Aún no hay ninguno');
-  const orden = await estructura(page);
-  expect(orden.filter((x, i) => x === 'regla' && orden[i + 1] === 'regla'), 'ni una regla huérfana').toEqual([]);
 
   await sembrarPisando(context, Object.assign({}, ABIERTA, {
     achievements: {
@@ -283,14 +278,14 @@ test('el último logro va en una línea con su rótulo, nombra el más reciente 
   await expect(fila).toHaveText(new RegExp(cat.title));
   await expect(fila, 'sin la descripción').not.toContainText(cat.desc);
   await expect(fila, 'sin el enlace escrito').not.toContainText('Ver la colección');
-  await expect(fila).toHaveAccessibleName(cat.title + '. Ver la colección');
+  await expect(fila).toHaveAccessibleName(cat.title + '. Último logro. Ver la colección');
   const alto = await fila.evaluate((e) => e.getBoundingClientRect().height);
-  expect(alto, 'una línea: el sello de 30').toBeLessThanOrEqual(32);
+  expect(alto, 'una sola línea').toBeLessThanOrEqual(34);
   await fila.click();
   await expect(page.locator('[data-pace-modal-backdrop]')).toHaveCount(1);
 });
 
-test('el pie son dos filas de texto: «Tus rutinas» y «Da de pastar a la vaca»', async ({ page, context }) => {
+test('el pie lleva «Tus rutinas» y «Da de pastar a la vaca»', async ({ page, context }) => {
   await sembrar(context, ABIERTA);
   await irAlArtefacto(page);
   const pie = sb(page).locator('[data-pace-sidebar-pie]');
@@ -309,8 +304,8 @@ test('en inglés la barra dice lo suyo y no se queda con claves crudas', async (
   await sembrarPisando(context, Object.assign({}, ABIERTA, { lang: 'en', langAuto: false }));
   await irAlArtefacto(page);
   const texto = await sb(page).innerText();
-  expect(texto).toContain('TODAY');
-  expect(texto).toContain('LIBRARIES');
+  expect(texto).toMatch(/(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day/);
+  await expect(sb(page).getByRole('navigation', { name: 'Libraries' })).toHaveCount(1);
   expect(texto).toContain('None of eight glasses');
   await expect(sb(page).getByRole('button', { name: /week|Stats/i })).toHaveCount(1);
   await expect(sb(page).getByRole('button', { name: 'Open Stretch' })).toHaveCount(1);

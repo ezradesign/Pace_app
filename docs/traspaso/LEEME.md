@@ -36,6 +36,9 @@ que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se ac
 - **La web cobra desde la 0.224.0, con la venta apagada**: `PACE_TIENDA_WEB.enlaces.vida` y `ENLACE_VIDA` de `/premium` están en
   `null`. Se encienden a la vez, con el mismo enlace.
 - **El logo lleva a la portada en la web, y antes pregunta** (0.229.0, PR #26, que nació como 0.225.0): juntado el 24 dic. con su «júntalo».
+- **La barra lateral con un paisaje arriba** (0.230.0, rama `claude/project-thread-yag707`): la «D arriba», elegida por Ez el 24 dic.
+  entre ocho dibujos, con 26 imágenes que se turnan por días. Espera su «júntalo». Que cambie cada día según la estación y no repita
+  la lámina de la portada se le propuso y aún no lo ha confirmado: `app/shell/Sidebar.lamina.jsx`.
 
 - **PR #21 (avisos cada 50 min):** aparte, a Ez no le convence. Ni juntar ni cerrar. **#19 y #20:** dependencias, sin revisar;
   en rojo solo porque el autor del commit no es Ez.

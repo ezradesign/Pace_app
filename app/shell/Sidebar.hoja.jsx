@@ -7,8 +7,9 @@
    estilos en línea-- y son de naturaleza distinta.
 
      · Sidebar.hoja.jsx     (este) → la hoja inyectada: el cajón, el recorte del
-                                     logo, las cápsulas de la semana, los estados
-                                     de las piezas, la lente y la envoltura que escala
+                                     logo, la lente y la envoltura que escala
+     · Sidebar.cuaderno.css.jsx    → la hoja de lo de dentro: el dibujo, Hoy, la
+                                     pausa, la semana, las bibliotecas y el pie
      · Sidebar.support.jsx         → `sidebarStyles`, los estilos en línea
      · Sidebar.selectors.js        → los selectores puros
      · Sidebar.parts.jsx           → las piezas de UI
@@ -64,7 +65,7 @@ if (typeof document !== 'undefined' && !document.getElementById('pace-sidebar-re
         height: auto !important;
         max-height: none !important;
         z-index: 60 !important;
-        padding: 22px 22px !important;
+        padding: 22px 0 !important; /* el margen de los lados lo pone cada sección: el dibujo va de borde a borde */
         border-right: none !important;
         overflow-y: auto !important;
       }
@@ -76,32 +77,9 @@ if (typeof document !== 'undefined' && !document.getElementById('pace-sidebar-re
         height: 44px !important;
         opacity: 1 !important;
       }
-      /* Logo bar con un poco menos de altura mínima para que quepa
-         ritmo + sendero + logros + footer sin scroll en móviles medios.
-         Los márgenes negativos se mantienen — el logo respira igual. */
-      [data-pace-sidebar] [data-pace-sidebar-logobar] {
-        min-height: 84px !important;
-      }
     }
-    /* s63 (v0.28.4): Compactación sidebar en móviles ≤640px.
-       s64 (v0.28.5): márgenes negativos neutralizados para evitar clip lateral.
-       s66 (v0.28.6): eliminado max-height + overflow:hidden que recortaban logo
-       y tagline; logo limitado a max-width 200px con data-pace-sidebar-logo. */
+    /* En el teléfono el sobrante queda al final, debajo del pie, y no encima de las bibliotecas. */
     @media (max-width: 640px) {
-      [data-pace-sidebar] [data-pace-sidebar-logobar] {
-        /* Márgenes neutralizados + overflow visible para mostrar logo+tagline íntegros */
-        overflow: visible !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        padding: 6px 4px !important;
-      }
-      [data-pace-sidebar] [data-pace-sidebar-logo] {
-        max-width: 200px !important;
-        width: 100% !important;
-        margin: 0 auto !important;
-      }
-      /* Spacer flex:1 oculto: el contenido se apila desde arriba y
-         el espacio sobrante queda al final, antes del footer. */
       [data-pace-sidebar] [data-pace-sidebar-spacer] {
         display: none !important;
       }
@@ -153,70 +131,6 @@ if (typeof document !== 'undefined' && !document.getElementById('pace-sidebar-re
       left: -17.42% !important;
       top: -63.41% !important;
     }
-
-    /* EL CUADERNO (8 oct. 2026). Lo que no puede ir en línea: los glifos llenan su
-       caja, los estados al pasar el ratón y con el teclado, y las cápsulas.
-       Los glifos de «ActivityBar» traen su propio tamaño; aquí ocupan la caja que
-       les da cada pieza (16 en Hoy y en la pausa, 18 en las bibliotecas). */
-    [data-pace-sidebar] [data-pace-hoy-ic] svg,
-    [data-pace-sidebar] [data-pace-sb-ic] svg { width: 100%; height: 100%; display: block; }
-
-    [data-pace-sidebar] [data-pace-hoy-celda][data-modulo="water"]:hover [data-pace-hoy-vaso] { background: var(--paper); }
-    [data-pace-sidebar] [data-pace-sidebar-accion-boton]:hover [data-pace-sidebar-accion-titulo],
-    [data-pace-sidebar] [data-pace-sidebar-pie] button:hover > span:first-child {
-      text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
-    }
-    [data-pace-sidebar] [data-pace-biblioteca]:hover { background: var(--paper-3); }
-    [data-pace-sidebar] [data-pace-sidebar-ultimo]:hover [data-pace-sidebar-ultimo-titulo] { text-decoration: underline; text-underline-offset: 3px; }
-    [data-pace-sidebar] button[data-pace-sidebar-logo]:focus-visible,
-    [data-pace-sidebar] [data-pace-hoy] button:focus-visible,
-    [data-pace-sidebar] [data-pace-sidebar-accion] button:focus-visible,
-    [data-pace-sidebar] [data-pace-biblioteca]:focus-visible,
-    [data-pace-sidebar] [data-pace-sidebar-ultimo]:focus-visible,
-    [data-pace-sidebar] [data-pace-sidebar-pie] button:focus-visible {
-      outline: 2px solid var(--focus); outline-offset: 3px; border-radius: var(--r-sm);
-    }
-
-    /* EL SELLO DEL ÚLTIMO LOGRO, LEGIBLE: los dibujos finos (0,6 de 44) se pintan a
-       1,2 px reales. A este tamaño, con el trazo escalado, «Ciclo completo» era un
-       círculo vacío. */
-    [data-pace-sidebar] [data-pace-sidebar-ultimo] svg * { vector-effect: non-scaling-stroke; stroke-width: 1.2px; }
-
-    /* LAS CÁPSULAS AFINADAS (Ez, 9 oct. 2026). El tubo es un TRAZO de 1 px y no una
-       mancha: vacío pesaba casi tanto como lleno. Los días que vienen, con el trazo
-       a media tinta. El relleno de los días pasados es un oliva claro SÓLIDO: el de
-       antes era el oliva transparente, y sobre el beige del tubo se volvía gris y
-       parecía apagado (más en la paleta oscura). Hoy, en tinta entera.
-       EL COLOR DICE LO LLENA QUE ESTÁ (Ez, 4B del 25 oct.): un solo tono por cápsula, del
-       degradado del logo, del terracota de un día corto al oliva de uno lleno.
-       --pace-capsula-p lo pone SidebarWeek (alto ÷ 40). Los días pasados, más suaves.
-       Sin «color-mix» (navegadores viejos) queda el oliva a media opacidad, que es
-       como era. */
-    /* Los rótulos de la barra lateral («Hoy», «Para ahora», «Bibliotecas»…) se quedan a 11 px, como antes del
-       pulido del 26 nov.: Ez, 9 dic. 2026, C («volver a como estaban»). El resto de la app sigue a 12. */
-    [data-pace-sidebar] .pace-meta { font-size: 11px; line-height: inherit; }
-    [data-pace-sidebar] [data-pace-capsula] { box-shadow: inset 0 0 0 1px var(--line); }
-    [data-pace-sidebar] [data-futuro="1"] [data-pace-capsula] { opacity: .55; }
-    /* Un día sin nada es un punto al pie, no una cápsula vacía, que parecía un campo de formulario
-       (Ez, pulido del 26 nov. 2026, 5). La caja no cambia: solo se pinta distinto. */
-    [data-pace-sidebar] [data-pace-capsula]:empty { box-shadow: none; background: radial-gradient(circle at 50% calc(100% - 3px), var(--line-2) 2.5px, transparent 3px); }
-    [data-pace-sidebar] [data-hoy="1"] [data-pace-capsula]:empty { background: radial-gradient(circle at 50% calc(100% - 3px), var(--ink-3) 2.5px, transparent 3px); }
-    [data-pace-sidebar] [data-pace-capsula-relleno] { display: block; flex: none; border-radius: 3.5px; background: var(--focus); opacity: .55; }
-    [data-pace-sidebar] [data-hoy="1"] [data-pace-capsula-relleno] { background: var(--focus); opacity: 1; }
-    @supports (background: color-mix(in oklab, red, blue)) {
-      [data-pace-sidebar] [data-pace-capsula-relleno] { opacity: 1; background: color-mix(in oklab, color-mix(in oklab, var(--focus) var(--pace-capsula-p, 100%), var(--breathe)) 62%, var(--paper-2)); }
-      [data-pace-sidebar] [data-hoy="1"] [data-pace-capsula-relleno] { background: color-mix(in oklab, var(--focus) var(--pace-capsula-p, 100%), var(--breathe)); }
-    }
-
-    /* La semana entera es UN objetivo. Siete de 44 px no caben: 7x44 = 308 y el
-       ancho util son 243. El padding y el margen negativo dan aire al fondo que
-       sale al pasar el raton sin mover las capsulas de su sitio. */
-    [data-pace-sidebar] [data-pace-semana] {
-      display: block; width: calc(100% + 12px); text-align: left; background: none; border: 0; cursor: pointer;
-      border-radius: var(--r-sm); padding: 6px 6px; margin: -6px -6px;
-    }
-    [data-pace-sidebar] [data-pace-semana]:hover { background: var(--focus-soft); }
-    [data-pace-sidebar] [data-pace-semana]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
     /* LA ENVOLTURA QUE SE ESCALA (s181). La sidebar se ve IGUAL en cualquier
        resolucion: cuando no cabe, encoge entera en vez de recolocarse. El

@@ -175,14 +175,13 @@ test.describe('en crema, la letra y los botones de color van en el hondo', () =>
     expect((await censo(page, '[data-pace-modal-backdrop]')).malos).toEqual([]);
   });
 
-  test('la barra lateral: «+ vaso» en el hondo y la fecha sin transparencia', async ({ page }) => {
+  test('la barra lateral: el «+» del agua en el hondo y la fecha sin transparencia', async ({ page }) => {
     await irAlArtefacto(page);
     const barra = page.locator('[data-pace-sidebar]').filter({ visible: true });
     const vaso = barra.locator('[data-pace-hoy-vaso]');
     await expect(vaso).toBeVisible();
     expect(await colorDe(vaso, 'color')).toBe(await tokenRgb(page, '--hydrate-deep'));
-    expect(await colorDe(vaso, 'borderTopColor')).toBe(await tokenRgb(page, '--hydrate-deep'));
-    const fecha = barra.getByText(/^(lun|mar|mié|jue|vie|sáb|dom) \d+ \w+/i).first();
+    const fecha = barra.locator('[data-pace-sidebar-fecha]');
     await expect(fecha).toBeVisible();
     expect(await fecha.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
     expect((await censo(page, '[data-pace-sidebar]')).malos).toEqual([]);

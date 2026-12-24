@@ -1,6 +1,6 @@
 # PACE · Estado
 
-**Versión:** v0.229.0 · 24 dic. 2026 (el logo lleva a la portada en la web, y antes pregunta; PR #26, «júntalo» de Ez). El mismo día entraron la 0.228.0 (el pomodoro mide siempre lo mismo) y la 0.227.0 (la miniventana, con el paisaje de la hora). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
+**Versión:** v0.230.0 · 24 dic. 2026 (la barra lateral con un paisaje arriba, uno distinto cada día; la «D arriba» de Ez). El mismo día entraron la 0.229.0 (el logo lleva a la portada en la web), la 0.228.0 (el pomodoro mide siempre lo mismo) y la 0.227.0 (la miniventana, con el paisaje de la hora). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
 romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 
 ## Dirección (Ez, 22 dic.): escritorio y web
@@ -44,6 +44,7 @@ fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han e
 
 ## Espera a Ez
 
+- **Quitar algún dibujo de la barra lateral**, si alguno no le gusta: por su nombre, en `SIDEBAR_TURNO` (`app/shell/Sidebar.lamina.jsx`).
 - **Afinar la página de venta** cuando la vea con calma (24 dic.), y pegar la clave de Resend en Cloudflare. El detalle, en
   `docs/traspaso/LEEME.md`.
 - **La «A»**: elegir las reglas de los avisos (R1-R6) antes de montar nada.
