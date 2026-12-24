@@ -399,7 +399,7 @@ function FocusTimer({ onFinish }) {
   );
 
   /* LA LUZ DE LA HOME (s158 · s159) -> FocusTimer.luz.jsx (s193). Publica --pace-k,
-     --pace-i, --pace-on, --pace-pausado, --pace-arco y --pace-bloque (el avance del
+     --pace-i, --pace-on, --pace-pausado y --pace-bloque (el avance del
      bloque, para la línea de A tu ritmo) en [data-pace-home-body] a partir de
      `progress` y `status`. Va AQUÍ, donde estaban sus dos efectos, para
      que el orden de hooks no cambie. Sus porqués medidos viajan con ella. */
@@ -429,20 +429,10 @@ function FocusTimer({ onFinish }) {
         <div aria-hidden="true" style={{ height: 26 }} />
       )}
 
-      {/* Visualización. Las dos magnitudes de la luz se publican AQUÍ, en el
-          ancestro común de las dos capas: así hay UNA sola fuente de color y de
-          intensidad para todas ellas. En s157 la luz de suelo llevaba su tono
-          escrito a fuego mientras la corona sí viajaba, y como el suelo era la
-          capa de mayor superficie el resultado era que «el color siempre parece
-          el mismo» — con el Pomodoro parado incluido. */}
       <div style={focusStyles.timerWrap} data-pace-timer-wrap data-pace-modo={state.focusMode}>
-        {/* EL SOL (s157, rehecho en s158). Nodo puramente decorativo anclado al
-            centro del aro que NO lleva el clip-path del marco: por eso la luz
-            puede irradiar hacia fuera sin que nadie la corte en recto. Sus dos
-            pseudos son las dos capas —limbo y bloom—; el nodo solo aporta el
-            ancla y el fundido de 1,6 s. Va ANTES del aro para pintar detrás, y
-            solo en el estilo aro de la home: Caminos usa PathFocusStep, que ni
-            pasa por aquí. */}
+        {/* EL ANCLA DE LA LUZ, decorativa: comparte centro con el aro y no lleva su recorte. Su ::after es
+            la luz, que pinta detrás del paisaje (_responsive.sol.js). Solo en la home: Caminos no pasa
+            por aquí. */}
         {isAro && <div data-pace-sun aria-hidden="true" />}
         <TimerVisualization
           style={state.timerStyle}

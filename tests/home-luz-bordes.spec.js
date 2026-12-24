@@ -10,7 +10,7 @@
  * problema —un borde que se lee como un CORTE— en tres sitios:
  *   · ARRIBA  la luz no debe llegar a la fila de minutos (medido: llegaba).
  *   · CABOS   los dos extremos del anillo se disuelven en niebla, no en filo.
- *   · ABAJO   la cola pasa del horizonte y se apaga antes de la tarjeta.
+ *   · ABAJO   la luz se apaga antes de las tarjetas (Ez, opcion A del 23 dic. 2026).
  *
  * En `home-luz.spec.js` se queda el CONTRATO de la atmosfera: cuando existe, de
  * donde saca el color, que no toca la geometria y que se apaga sola.
@@ -31,7 +31,7 @@ const { asentar } = require('./home.helpers');
    --pace-on:0: ese mando ademas cierra el horizonte del aro, asi que la toma de
    control tendria el arco cortado y la diferencia incluiria el arco (medido: el
    pico saltaba de 41 a 121 por eso). Se apagan solo las capas de luz. */
-const SIN_LUZ = '[data-pace-sun]::before,[data-pace-sun]::after{opacity:0 !important}'
+const SIN_LUZ = '[data-pace-sun]::after{opacity:0 !important}'
   + '[data-pace-home-body] [data-pace-activitybar-chip]{filter:none !important}'
   + '[data-pace-home-body] [data-pace-activitybar-chip]::after,'
   + '[data-pace-home-body] [data-pace-spc-card]::after{opacity:0 !important}';
@@ -260,73 +260,40 @@ test.describe('la home · los bordes de la luz', () => {
       + enLaFila + ' contra ' + juntoAlAro + ')').toBeLessThan(juntoAlAro * 0.5);
   });
 
-  /* REESCRITO EN s184, Y EL CONTRATO CAMBIA A PROPOSITO.
-   *
-   * Hasta aqui esto exigia que la cola LLEGASE a la tarjeta de Camino: era la
-   * decision de s159, «recuperar INTEGRACION», tomada mirando tres variantes al
-   * lado. El usuario la revoco en s184 al pedir que el halo dejara de dar la
-   * vuelta entera y se ajustara al tramo visible del anillo — con el mismo
-   * cuidado de siempre: «puede continuar el halo un poco mas para que el corte
-   * no sea brusco». O sea, ni filo en el horizonte ni cola hasta la tarjeta.
-   *
-   * Eso son tres bandas y no una, y las tres hacen falta: la de justo debajo del
-   * horizonte prueba que la luz PASA de el (si muriera ahi seria la arista recta
-   * que s157 persiguio media sesion), la de mas abajo prueba que se APAGA, y la
-   * de la tarjeta prueba que no llega. Cualquiera de las tres sola se puede
-   * satisfacer con la version equivocada.
-   *
-   * SU VERSION ANTERIOR DECLARABA «ESTE ASERTO NO SE HA CONSEGUIDO PONER ROJO».
-   * Esta si: quitando las dos colas del sol, la banda de la tarjeta pasa de 0 a
-   * 2,896 y el aserto falla. La diferencia no es el ingenio, es que el contrato
-   * cambio: «la cola LLEGA a Actividades» pedia distinguir dos intensidades en
-   * una zona donde los chips opacos y el limbo se mezclan, y «la cola NO llega a
-   * la tarjeta» pide distinguir algo de nada, que si se ve.
-   *
-   * Y UNA TRAMPA DEL CALIBRADO, porque costo dos pasadas en falso: la hoja
-   * declara la mascara DOS veces, `-webkit-mask-image` y `mask-image`. Mutar
-   * solo la primera no cambia un pixel en Chrome, que usa la segunda — y el
-   * mutante salia «verde» pareciendo que el aserto no servia.
-   *
-   * SOLO ESCRITORIO, que es el viewport de la suite; el perfil de movil se mide
-   * en el banco (alli la tarjeta de Camino se solapa con el aro). */
-  test('la cola pasa del horizonte, se apaga, y no llega a la tarjeta', async ({ page, context }) => {
+  /* LA LUZ NO MANCHA LAS TARJETAS (Ez, opcion A del 23 dic. 2026). Hasta entonces la cola pasaba del
+   * horizonte y tenia Estira y Mueve. Ahora llega viva a los hombros del aro, se apaga POCO A POCO hacia
+   * el horizonte y por debajo no queda nada. La banda de en medio es la que distingue una caida de un filo. */
+  test('la luz se apaga antes del horizonte y no toca las tarjetas', async ({ page, context }) => {
     await sembrar(context);
     await irAlArtefacto(page);
     await asentar(page);
     await page.getByRole('button', { name: 'Empezar foco', exact: true }).click();
-    await expect(page.locator('[data-pace-dial-fit]')).toHaveAttribute('data-pace-dial-running', '');
-    /* SIN RELOJ VIRTUAL, y no es un descuido. `page.clock` congela el fundido de
-       1,6 s de --pace-on: con el reloj instalado y avanzado a la meseta, la luz
-       se media con el interruptor a medio camino y el halo daba 0,067 —lo cazo
-       el guard de abajo—. Aqui no hace falta llegar a la meseta: los tres
-       asertos son RATIOS entre bandas, y la envolvente escala las tres por
-       igual. Se espera al fundido REAL, que es lo unico que se necesita. */
     await expect.poll(async () => Number(await page.evaluate(() => getComputedStyle(
       document.querySelector('[data-pace-home-body]')).getPropertyValue('--pace-on'))), { timeout: 6000 })
       .toBe(1);
     await asentar(page);
 
+    /* El FILO de 1 px de las tarjetas es suyo, no luz derramada: fuera de las dos tomas. Y la BOLA del aro, que
+       nace pegada al horizonte y avanza sin parar: si daba un paso entre las dos fotos, su movimiento se leía
+       como luz en las tarjetas (32,9 sobre 255, 5 de 24 veces). */
+    await page.addStyleTag({ content: '[data-pace-activitybar-chip]::after,[data-pace-spc-card]::after{opacity:0 !important}'
+      + '[data-pace-dial-punto]{visibility:hidden !important}' });
     const { geo, banda } = await perfilDeLuz(page);
-    const yHorizonte = await page.evaluate(() => {
+    const corte = await page.evaluate(() => {
       const d = document.querySelector('[data-pace-dial-fit]');
-      const r = d.getBoundingClientRect();
-      return r.bottom - parseFloat(getComputedStyle(d).getPropertyValue('--pace-horizon'));
+      return d.getBoundingClientRect().bottom - parseFloat(getComputedStyle(d).getPropertyValue('--pace-corte'));
     });
+    const D = geo.dial.height;
+    const viva = banda(corte - D * 0.45, corte - D * 0.38);
+    const cayendo = banda(corte - D * 0.17, corte - D * 0.12);
+    const enElCorte = banda(corte - D * 0.03, corte - 1);
+    const enLasTarjetas = banda(corte + 2, geo.spc.bottom, 'pico');
 
-    const haloPico = banda(geo.dial.top, geo.dial.top + geo.dial.height * 0.75, 'pico');
-    /* Justo por debajo de la linea: aqui la luz tiene que SEGUIR. */
-    const pasaElHorizonte = banda(yHorizonte + 6, yHorizonte + 26);
-    /* Un tramo mas abajo: aqui tiene que estar apagandose. */
-    const seApaga = banda(yHorizonte + 66, yHorizonte + 86);
-    /* Y en el canto de la tarjeta ya no debe quedar nada. */
-    const enLaTarjeta = banda(geo.spc.top - 20, geo.spc.top - 1);
-
-    expect(haloPico, 'GUARD: no se mide luz ni en el aro; la comparacion seria vacia').toBeGreaterThan(5);
-    expect(pasaElHorizonte, 'la luz muere EN el horizonte: eso es la arista recta que se queria evitar')
-      .toBeGreaterThan(0.3);
-    expect(seApaga, 'la cola no se apaga: sigue igual de viva 80 px por debajo del horizonte')
-      .toBeLessThan(pasaElHorizonte * 0.7);
-    expect(enLaTarjeta, 'la cola llega a la tarjeta de Camino: el halo vuelve a dar la vuelta')
-      .toBeLessThan(pasaElHorizonte * 0.2);
+    expect(viva, 'GUARD: no se mide luz junto al aro').toBeGreaterThan(1);
+    expect(cayendo, 'la luz se corta de golpe antes del horizonte').toBeGreaterThan(viva * 0.15);
+    expect(cayendo, 'la luz no va cayendo hacia el horizonte').toBeLessThan(viva * 0.85);
+    expect(enElCorte, 'la luz llega viva al horizonte: seria una arista recta').toBeLessThan(viva * 0.2);
+    /* El mismo liston que la fila de minutos: menos de la mitad de los 7 que ya son invisibles. */
+    expect(enLasTarjetas, 'la luz mancha las tarjetas').toBeLessThanOrEqual(3);
   });
 });

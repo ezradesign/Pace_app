@@ -25,22 +25,17 @@ que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se ac
 - **Frase de arranque para la otra cuenta:** «Eres la coordinadora de PACE. Lee CLAUDE.md, STATE.md y el arranque de
   docs/traspaso/LEEME.md, y sigue desde el primer bloque de relevo. Nunca juntes nada en main sin mi sí.»
 
-## AL RELEVO (24 dic., 0:00): manda sobre todo lo de abajo
+## AL RELEVO (24 dic.): manda sobre todo lo de abajo
 
 - **El rumbo (Ez, un mes):** vender ya en la web a 9,99 € de por vida y abrir la lista de correo, sin funciones nuevas.
   Windows, solo si hay señales; Android e iPhone, detrás.
-- **`main` = 0.224.0** (`a841c80`): la web cobra, PR #18 juntado el 23 dic. con el «júntalo» de Ez; el #16 se cerró. CI en verde,
-  salvo el simulador de iPhone, que GitHub canceló por no tener un Mac libre. pacegrass.app ya la sirve, **con la venta apagada**:
-  `PACE_TIENDA_WEB.enlaces.vida` y `ENLACE_VIDA` de `/premium` están en `null`.
-
-**Lo que espera a Ez: su «júntalo», uno por PR.** Ninguno se junta sin él.
-
-1. **PR #27, la página de venta nueva** (`claude/project-thread-xj10vi`, sin versión nueva). Ez eligió la maqueta H («Móntala así, ya
-   haremos correcciones para afinarla más tarde») y está montada en `premium/index.html`, con la venta apagada, en los dos idiomas.
-   Lleva dentro las fotos del #24 y este relevo: al juntarlo, sobran el #24 y el #25. Un solo plato, el de por vida; el mensual
-   vuelve con v1. La maqueta: https://claude.ai/artifact/SqEAQtta5nRTNrFbLz5nWG.
-2. **PR #26 = 0.225.0, el logo lleva a la portada** (`claude/project-thread-9dylle`), en verde.
-3. **PR #28 = 0.226.0, el halo del Pomodoro** (`claude/project-thread-od838l`): la A, luz detrás del dibujo, montada.
+- **En `main`, el 24 dic.:** la 0.226.0 (PR #28, la luz del pomodoro detrás del dibujo) y la 0.227.0 (PR #30, la miniventana con
+  paisaje), con el «Adelante con las dos» de Ez; la 0.228.0 (PR #31, el pomodoro mide siempre lo mismo), y **la página de venta
+  nueva** (PR #27, sin versión nueva), con su «júntalo». Ez eligió la maqueta H y pidió la app a la izquierda y el texto a la derecha: `docs/product/DECISIONES_PRODUCTO.md`. Llevaba dentro
+  el #24 (las fotos) y el #25 (el relevo de antes). Hará «correcciones para afinarla más tarde»: van en `premium/index.html`.
+- **La web cobra desde la 0.224.0, con la venta apagada**: `PACE_TIENDA_WEB.enlaces.vida` y `ENLACE_VIDA` de `/premium` están en
+  `null`. Se encienden a la vez, con el mismo enlace.
+- **PR #26 (el logo lleva a la portada):** nació como 0.225.0; al entrar después, lleva otro número.
 
 - **PR #21 (avisos cada 50 min):** aparte, a Ez no le convence. Ni juntar ni cerrar. **#19 y #20:** dependencias, sin revisar;
   en rojo solo porque el autor del commit no es Ez.

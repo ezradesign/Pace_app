@@ -1,0 +1,2 @@
+[data-pace-sun]::before,[data-pace-sun]::after{content:none!important}
+[data-pace-escena] [data-pace-home-body] [data-pace-main-content]:has([data-pace-dial-running])::before{opacity:.72!important}
