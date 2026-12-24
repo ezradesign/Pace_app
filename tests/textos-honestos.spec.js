@@ -272,11 +272,11 @@ test.describe('el calendario, en la web con Google y Microsoft dados de alta', (
 /* ------------------------------------------------------------------ 13 · /premium */
 test('13 · /premium cuenta la variedad y, en una pregunta, el calendario con sus límites', async ({ page }) => {
   await page.goto('/premium/');
-  const completo = page.locator('section.dos').first().locator('div').nth(1);
+  const completo = page.locator('.hoja.completo');
   const variedad = completo.locator('li', { hasText: 'Pausas que cambian de un día a otro' });
   await expect(variedad).toHaveCount(1);
-  await expect(variedad.locator('.serif')).toHaveAttribute('data-en', 'Breaks that change from day to day');
-  await expect(variedad.locator('.d')).toHaveText('sin tener que elegirlas');
+  await expect(variedad.locator('b')).toHaveAttribute('data-en', 'Breaks that change from day to day');
+  await expect(variedad.locator('small')).toHaveText('sin tener que elegirlas');
   /* El calendario no va en la lista: /premium vende la compra de la web, donde está en pruebas. */
   await expect(completo.locator('li', { hasText: /calendario/i })).toHaveCount(0);
 

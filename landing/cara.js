@@ -6,6 +6,7 @@
    `pace-landing`; `android-www.js` lo quita al copiar a www/, así que en Android y en iPhone
    no existe y la app monta como siempre.
 
+   VE LA LANDING, AUNQUE YA USE PACE: quien la pide con el logo de la app (`#portada`).
    VE LA APP: Android e iPhone; quien llega con `#codigo=` o `?go=`; quien abre desde el icono
    instalado; quien ya la vio alguna vez (la marca `pace-cara`); quien tiene algo guardado de la
    app (cualquier clave `pace.*` que no sea de las páginas sueltas). ANTE CUALQUIER ERROR, LA APP:
@@ -20,15 +21,22 @@
   var raiz = document.documentElement;
   var MARCA = 'pace-cara';
   /* Las páginas sueltas guardan su idioma con `pace.`: no son de la app. */
+  /* LA VUELTA A LA PORTADA (Ez, 23 dic. 2026): el logo de la app, en una pestaña del navegador. Va con
+     `#portada` y no con una clave guardada, así recargar no cambia de cara y la pestaña de al lado no
+     se entera; y con `#` y no con `?`, para que el service worker no guarde otra copia de la app. */
+  var PORTADA = '#portada';
+  var pedida = false;
   var AJENAS = { 'pace.premium.lang': 1, 'pace.beta.lang': 1, 'pace.landing.lang': 1 };
 
   function decidir() {
     if (window.Capacitor || location.protocol === 'capacitor:') return 'app';
     if (/(^#|[#&])codigo=/.test(location.hash)) return 'app';
-    if (/[?&]go=/.test(location.search)) return 'app';
     /* Sin soporte de display-mode, `browser` no casa y sale la app: se yerra hacia la app. */
     if (!window.matchMedia || !window.matchMedia('(display-mode: browser)').matches) return 'app';
     if (navigator.standalone === true) return 'app';
+    window.pacePortada = irAPortada;
+    if (location.hash === PORTADA) { pedida = true; return 'landing'; }
+    if (/[?&]go=/.test(location.search)) return 'app';
     var ls = window.localStorage;
     if (ls.getItem(MARCA)) return 'app';
     for (var i = 0; i < ls.length; i++) {
@@ -41,12 +49,28 @@
   var cara = 'app';
   try { cara = decidir(); } catch (e) { cara = 'app'; }
 
+  /* Recarga: la app se apaga entera (reloj, sonido, vigilantes) y lo suyo ya está guardado. */
+  function irAPortada() {
+    history.pushState(null, '', location.pathname + PORTADA);
+    location.reload();
+  }
+
+  /* Atrás y Adelante del navegador, entre la app y la portada pedida. */
+  window.addEventListener('popstate', function () {
+    var quiere = location.hash === PORTADA;
+    if (quiere && window.PACE_CARA === 'app' && window.pacePortada) location.reload();
+    else if (!quiere && pedida && window.PACE_CARA === 'landing') paceAbrirApp();
+  });
+
   function idiomaLanding() {
     try {
       var m = location.search.match(/[?&]lang=(es|en)\b/);
       if (m) return m[1];
       var g = localStorage.getItem('pace.landing.lang');
       if (g === 'es' || g === 'en') return g;
+      /* Quien viene de la app sigue en su idioma. */
+      var s = pedida ? JSON.parse(localStorage.getItem('pace.state.v2') || 'null') : null;
+      if (s && (s.lang === 'es' || s.lang === 'en')) return s.lang;
     } catch (e) {}
     return /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
   }
@@ -83,6 +107,7 @@
   function paceAbrirApp() {
     if (window.PACE_CARA !== 'landing') return;
     try { localStorage.setItem(MARCA, 'app'); } catch (e) {}
+    if (location.hash === PORTADA) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
     window.PACE_CARA = 'app';
     raiz.setAttribute('data-pace-cara', 'app');
     raiz.removeAttribute('data-pace-landing-idioma');
@@ -108,6 +133,9 @@
     try { localStorage.setItem('pace.landing.lang', otro); } catch (e) {}
     ponerIdioma(otro);
   });
+
+  /* Quien pidió la portada desde la app tiene eventos: la red de abajo lo devolvería a ella. */
+  if (pedida) return;
 
   /* LA RED DE LOS EVENTOS: quien tiene eventos y no `localStorage` (caso raro) ve la app.
      Es asíncrono, así que va después de pintar; no crea la base si no existe. */

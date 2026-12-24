@@ -116,21 +116,23 @@ test('a 100 % no cambia nada: 1536×734, el aro de 400 y su interior sin escalar
   await context.close();
 });
 
-/* EL DÍA EN UNA FILA (Ez, A del 22 nov. 2026). Con el día servido, la tarjeta de la jornada es lo más
- * alto de la home: al 175 % en 1911×868 (1092×496) pedía 35 px de scroll en castellano y 79 en inglés,
- * y al 150 % en 1536×864 (1024×489), 87 y 42. Ahora, si con el aro en su suelo no cabe, la línea del
+/* EL DÍA EN UNA FILA (Ez, A del 22 nov. 2026). Si con el aro en su suelo la home no cabe, la línea del
  * día enseña solo la hora de cada parada (home-geometry.medidas.js); el nombre sigue en el
- * `aria-label` y el `title` de su botón. CONTROL: a 100 % (1536×734) la línea va entera.
- * Por debajo de ~470 px de alto ni así cabe: la línea se queda entera y se admite el scroll, con su
+ * `aria-label` y el `title` de su botón. Desde que las etiquetas tienen un alto fijo (24 dic. 2026,
+ * ritmo.etiquetas.jsx) pasa con menos alto: al 175 % en 1911×868 (1092×496) y al 150 % en 1536×864
+ * (1024×489), donde antes se recogía, ahora caben todos los nombres. CONTROL: a 100 % (1536×734).
+ * Por debajo de ~445 px de alto ni así cabe: la línea se queda entera y se admite el scroll, con su
  * tope en px, como `pendiente115` en home-sin-scroll.spec.js: se apunta, y si crece, rojo.
  * Mutante: con `paceHomeDiaLinea` devolviendo null, las cuatro primeras vuelven a pedir scroll. */
 const DIA = [
-  { w: 1092, h: 496, nombre: 'el 175 % en 1911×868', fila: true },
-  { w: 1024, h: 489, nombre: 'el 150 % en 1536×864', fila: true },
+  { w: 1092, h: 465, nombre: 'el 175 % con la barra de marcadores', fila: true },
+  { w: 1024, h: 465, nombre: 'el 150 % con la barra de marcadores', fila: true },
+  { w: 1092, h: 496, nombre: 'el 175 % en 1911×868', fila: false },
+  { w: 1024, h: 489, nombre: 'el 150 % en 1536×864', fila: false },
   { w: 1536, h: 734, nombre: 'CONTROL, 1536×864 al 100 %', fila: false },
   /* Ancha y muy baja: con menos de ~1000 px de ancho la tarjeta del día ya va en su versión estrecha
      («Ahora» y «Luego»), sin línea; el 150 % en 1366×768 (910×425) es así. */
-  { w: 1280, h: 440, nombre: 'una ventana ancha y muy baja', fila: false, tope: 105 },   // 92 px aquí
+  { w: 1280, h: 440, nombre: 'una ventana ancha y muy baja', fila: false, tope: 60 },   // 48 px aquí
 ];
 
 for (const lang of ['es', 'en']) {

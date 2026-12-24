@@ -25,19 +25,33 @@ que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se ac
 - **Frase de arranque para la otra cuenta:** «Eres la coordinadora de PACE. Lee CLAUDE.md, STATE.md y el arranque de
   docs/traspaso/LEEME.md, y sigue desde el primer bloque de relevo. Nunca juntes nada en main sin mi sí.»
 
-## AL RELEVO (23 dic.): manda sobre todo lo de abajo
+## AL RELEVO (24 dic.): manda sobre todo lo de abajo
 
-- **La miniventana con paisaje (0.227.0, PR #30) y la luz del pomodoro detrás del dibujo (0.226.0, PR #28)**: juntadas el 24 dic.
-  con el «Adelante con las dos» de Ez. Lo que dicen de `main` los puntos de abajo es anterior. El PR #26 (el logo, 0.225.0) sigue
-  esperando su «júntalo» y, al entrar después, necesita otro número de versión.
-- **`main` = 0.223.0**, la apariencia con paisajes (PR #22, juntado el 23 dic. con el «júntalo» de Ez). Los doce dibujos están
-  aprobados: no se cambian.
-- **PR #21 (los avisos cada 50 min), aparte**: Ez, 23 dic., «no me convence». Sigue abierto y no se junta. Su commit de documentos
-  partidos por temas entró con el #22.
-- **PR #18 = 0.224.0 (la web cobra)**, ya con `main` dentro: espera su propio «júntalo». Al juntarlo se cierra el #16. La venta
-  sigue apagada hasta poner el enlace real de Stripe; los pasos, en `docs/launch/cobro-web.md`.
-- **El rumbo (Ez, 23 dic., un mes):** vender ya en la web a 9,99 € de por vida y abrir la lista de correo, sin funciones nuevas.
+- **El rumbo (Ez, un mes):** vender ya en la web a 9,99 € de por vida y abrir la lista de correo, sin funciones nuevas.
   Windows, solo si hay señales; Android e iPhone, detrás.
+- **En `main`, el 24 dic.:** la 0.226.0 (PR #28, la luz del pomodoro detrás del dibujo) y la 0.227.0 (PR #30, la miniventana con
+  paisaje), con el «Adelante con las dos» de Ez; la 0.228.0 (PR #31, el pomodoro mide siempre lo mismo), y **la página de venta
+  nueva** (PR #27, sin versión nueva), con su «júntalo». Ez eligió la maqueta H y pidió la app a la izquierda y el texto a la derecha: `docs/product/DECISIONES_PRODUCTO.md`. Llevaba dentro
+  el #24 (las fotos) y el #25 (el relevo de antes). Hará «correcciones para afinarla más tarde»: van en `premium/index.html`.
+- **La web cobra desde la 0.224.0, con la venta apagada**: `PACE_TIENDA_WEB.enlaces.vida` y `ENLACE_VIDA` de `/premium` están en
+  `null`. Se encienden a la vez, con el mismo enlace.
+- **El logo lleva a la portada en la web, y antes pregunta** (0.229.0, PR #26, que nació como 0.225.0): juntado el 24 dic. con su «júntalo».
+
+- **PR #21 (avisos cada 50 min):** aparte, a Ez no le convence. Ni juntar ni cerrar. **#19 y #20:** dependencias, sin revisar;
+  en rojo solo porque el autor del commit no es Ez.
+- **Cobro web** (guía: `docs/launch/cobro-web.md`). **La compra de prueba funciona entera** (23 dic., 22:20): el secreto del aviso
+  es el bueno, Stripe avisa, la web crea el código y PACE completo se activa. Lo que falta, en orden:
+  1. Resend (`RESEND_CLAVE`; `docs/launch/desistir.md`).
+  2. La lista de correo: el almacén `pace-avisame`, enlazado como `AVISAME` (`docs/launch/avisame.md`).
+  3. El modo real: su aviso tiene otro secreto, y en `PACE_ENLACES_STRIPE` va solo el `plink_` del enlace nuevo.
+- **Los secretos los pega siempre Ez** en la web de Cloudflare o de Stripe. Claude le deja las páginas abiertas en su navegador
+  interno, nunca en el Brave de Ez, y luego despliega y comprueba. Nunca se piden por el chat.
+- **Datos del cobro que no hay que volver a buscar:** cuenta de Stripe `ezradesign`; enlace de prueba
+  https://buy.stripe.com/test_3cI00kf83awSa9Q4kh6wE02 (`plink_1UpuV8JweaohZyG6sdwxxA6f`). Los de 19,99 € y 2,99 € son antiguos: ni
+  usarlos ni tocarlos. Cloudflare, cuenta Pace-App, proyecto `paceweb`. No crear otra llave k2.
+- **Recordárselo a Ez antes de abrir la venta real o la lista de correo:** aclarar con su gestor si lo de aplazar los datos legales
+  era solo por el alta o también por lo que se publica en la web.
+- **Al cambiar de cuenta,** se archivan los hilos viejos.
 
 ## AL RELEVO (22 dic.)
 

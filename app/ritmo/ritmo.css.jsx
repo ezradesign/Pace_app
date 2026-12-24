@@ -191,23 +191,6 @@
   border-radius: 50%; border: 1px solid color-mix(in srgb, var(--ink-2) 35%, transparent); background: var(--paper);
   display: grid; place-items: center; }
 .pace-rt-comida-nodo .pace-rt-g { width: 17px; height: 17px; }
-/* Las etiquetas las coloca el JS (hasta tres niveles, de forma voraz) */
-.pace-rt-etiq { position: absolute; top: 30px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 132px;
-  text-align: center; line-height: 1.22; pointer-events: none; }
-.pace-rt-seg .pace-rt-etiq { top: 18px; }
-.pace-rt-etiq.pace-rt-alta::before { content: ''; position: absolute; left: calc(50% + var(--rt-hilo, 0px)); bottom: 100%; height: var(--rt-sube, 40px); border-left: 1px solid var(--line); }
-.pace-rt-etiq.pace-rt-alta.pace-rt-final::before { left: auto; right: calc(6px - var(--rt-hilo, 0px)); }
-.pace-rt-etiq.pace-rt-final { left: auto; right: -6px; transform: none; text-align: right; }
-.pace-rt-etiq > span { display: block; }
-.pace-rt-etiq .pace-rt-h { font-size: 10px; letter-spacing: 0.06em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.pace-rt-etiq .pace-rt-n { font-family: var(--font-display); font-style: italic; font-size: 13px; line-height: 1.12; color: var(--ink); }
-.pace-rt-etiq .pace-rt-m { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-top: 1px; white-space: nowrap; }
-.pace-rt-etiq .pace-rt-gota { width: 10px; height: 10px; margin-left: 3px; }
-.pace-rt-zona { height: 52px; }
-/* Con el navegador ampliado, si el día no cabe, solo la hora de cada parada (Ez, A del 22 nov. 2026): lo
-   marca el motor de la home midiendo (home-geometry.medidas.js). El nombre sigue en el title, en el
-   aria-label del botón y en su ficha. */
-[data-pace-home-dia-fila] .pace-rt-etiq .pace-rt-n, [data-pace-home-dia-fila] .pace-rt-etiq .pace-rt-m { display: none; }
 /* La ficha de una parada que aún no toca (Ez, 5 nov. 2026: 1A): el papel del panel, encima
    de las etiquetas; la coloca el JS (abajo, o encima si abajo no cabe). */
 .pace-rt-ficha { position: absolute; top: 34px; z-index: 6; width: 300px; max-width: calc(100% + 16px); text-align: left;

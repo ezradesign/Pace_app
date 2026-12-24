@@ -1,7 +1,6 @@
 # Relevo del 22 de diciembre de 2026
 
-> **Superado el 23 dic.:** el PR #22 ya está en `main` (0.223.0) y el #18 es la 0.224.0. Manda el primer relevo de
-> `docs/traspaso/LEEME.md`. Esto queda como contexto.
+> **Superado el 23 dic.:** manda el primer relevo de `docs/traspaso/LEEME.md`. Esto queda como contexto.
 
 Para el Claude que sigue desde la otra cuenta. Va en la rama del PR #22 porque nada de esto está aún en `main`. Lo de aquí
 manda sobre `STATE.md` y `docs/traspaso/LEEME.md` de `main`, que son del 9 de diciembre. La versión buena de esos dos está en la
