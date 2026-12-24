@@ -75,8 +75,8 @@ test('en la pausa larga de «Dos horas: sal de la silla», Respira no empieza co
   const pausa = await page.evaluate(() => { const a = ritmoPausaAbierta(); return a && { k: a.it.frase && a.it.frase.k, platos: a.platos.map((p) => p.modulo) }; });
   expect(pausa, 'GUARD: la pausa abierta es la larga de las dos horas, con Respira').toEqual(expect.objectContaining({ k: 'larga' }));
   expect(pausa.platos, 'GUARD: lleva Respira').toContain('respira');
-  /* la pausa de la barra, «Ahora, Exhalación 4·6…», abre su primer plato */
-  await page.getByRole('button', { name: /^Ahora, / }).click();
+  /* la pausa de la barra, «Tu pausa ahora · Exhalación 4·6…», abre su primer plato */
+  await page.locator('[data-pace-sidebar-accion-boton]').click();
   await expect(page.locator('[data-pace-session-root]'), 'GUARD: empieza Respira').toHaveCount(1);
   const texto = await page.locator('[data-pace-session-root]').innerText();
   expect(texto).not.toContain('Siéntate cómodo');
