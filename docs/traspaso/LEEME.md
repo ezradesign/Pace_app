@@ -56,6 +56,8 @@ La siguiente versión libre es la **0.231.0**.
   haya clave de Resend, así que juntarlo no manda nada. **Espera el «júntalo» de Ez.**
 - **PR #33** (`claude/project-thread-xj10vi`, sin versión): este relevo y el arreglo de `tests/lunes.spec.js`, que a veces caía sin motivo
   («scroll: 140»). **Espera el «júntalo» de Ez.**
+- **PR #34** (`claude/project-thread-yag707`, sin versión): arregla `tests/sw-voz-actualiza.spec.js`, que falla alguna vez con carga; si cae
+  en otro PR, es eso. **Espera el «júntalo» de Ez.**
 - **PR #21** (avisos cada 50 min): aparte, a Ez no le convence. Ni juntar ni cerrar. Choca con `main`.
 - **#19 y #20**: dependencias, sin revisar; en rojo solo porque el autor del commit no es Ez.
 

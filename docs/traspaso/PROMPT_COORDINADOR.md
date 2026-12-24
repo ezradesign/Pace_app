@@ -12,7 +12,7 @@ Rumbo de un mes: vender en la web a 9,99 € de por vida y abrir la lista de cor
 
 Dónde estamos:
 - main = 0.230.0, publicada, con la venta apagada.
-- PR 33 (relevo y arreglo de una prueba) y PR 29 (el código de compra, por correo): esperan mi «júntalo». Comprueba sus pruebas.
+- Esperan mi «júntalo»: PR 33 (relevo y arreglo de una prueba), PR 34 (arreglo de otra prueba) y PR 29 (el código de compra, por correo). Comprueba sus pruebas.
 - PR 21, aparte. PR 19 y 20, sin revisar.
 
 Siguiente paso, mío: crear la cuenta de Resend. Guíame paso a paso y pregúntame si ya la tengo.
