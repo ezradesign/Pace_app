@@ -19,6 +19,19 @@
 
 ---
 
+## La app con los paisajes: la luz, la miniventana, el aro y la barra (Ez, 24 dic. 2026)
+
+Cada cosa salió de láminas con opciones; lo descartado no se vuelve a proponer.
+- **La luz del pomodoro**, la A de tres: una luz detrás del dibujo. El halo de antes parecía un neón pegado encima.
+- **La miniventana**, el paisaje de tres (Paisaje, Aro, Línea), «pero que vaya cambiando dependiendo del momento del día»; de la miel a la
+  terracota, sin azules ni rosas.
+- **El pomodoro**, «siempre del mismo tamaño», y cada pausa del día con su descripción.
+- **La barra lateral**, la «D arriba» de ocho: su barra de siempre, con un dibujo detrás del logo. 26 dibujos que cambian cada día, según la
+  estación y sin repetir el de la portada.
+- **El logo**, en la web, lleva a la portada y antes pregunta: «se perdería el proceso».
+- **Después del lanzamiento:** conectar el calendario de Gmail y Outlook para ajustar la jornada. Primer paso propuesto: cargarlo desde un
+  archivo, sin conectar cuentas.
+
 ## La página de venta: los paisajes, la app en grande y un solo precio (Ez, 23 dic. 2026)
 
 Tras ocho vueltas de maqueta (https://claude.ai/artifact/SqEAQtta5nRTNrFbLz5nWG), Ez eligió la H. Lo que pidió, para no deshacerlo:
