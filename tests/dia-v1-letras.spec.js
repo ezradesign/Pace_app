@@ -192,15 +192,13 @@ test.describe('4A · la lista del día de v1', () => {
       });
       await page.goto(ruta + '?lang=es');
       expect(await page.locator('body').innerText()).not.toMatch(HABLA_V1);
-      if (ruta === '/premium/') {
-        await expect(page.locator('.plato[data-plan="mes"] .pronto')).toHaveText('Pronto podrás tenerlo aquí');
-        await expect(page.locator('[data-venta="apagada"]')).toHaveText('IVA incluido.');
-      }
+      const donde = page.locator('.donde p:not(.kicker)').first();
+      if (ruta === '/premium/') await expect(donde).toHaveText(/En las apps de Android y de iPhone no vale: allí se compra en Google Play y en la App Store\.$/);
       await expect(page.locator(mira).first()).toBeVisible();
       await page.locator('[data-idioma]').click();
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
       expect(await page.locator('body').innerText()).not.toMatch(HABLA_V1);
-      if (ruta === '/premium/') await expect(page.locator('.plato[data-plan="mes"] .pronto')).toHaveText('You’ll be able to get it here soon');
+      if (ruta === '/premium/') await expect(donde).toHaveText(/there it is bought on Google Play and the App Store\.$/);
       expect(errores.filter((x) => !/Failed to load resource/.test(x))).toEqual([]);
     });
   }

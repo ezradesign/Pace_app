@@ -11,6 +11,10 @@ panel pequeño como el de una extensión del navegador y las estadísticas a man
 (23 dic.); el PR sigue abierto. El orden de «Lo siguiente» es el de antes de este giro.
 Lo guardado en etiquetas `archive/*-25nov` está en `docs/archive/LEEME_TRASPASO_HASTA_9DIC.md`.
 
+**Este mes (Ez, 23 dic.):** vender en la web a 9,99 € de por vida y abrir la lista de correo, sin funciones nuevas. Windows, solo
+si hay señales; Android e iPhone, detrás. **Lo primero:** Resend y la lista de correo (`docs/launch/desistir.md`
+y `avisame.md`), y después el modo real de Stripe. La página de venta nueva (`/premium`) ya está, con la venta apagada, y el cobro de prueba funciona entero.
+
 ## Dónde estamos
 
 - **Web** en https://pacegrass.app, publicada desde `dist/` (`node scripts/web-dist.js`). La raíz tiene dos caras
@@ -40,6 +44,8 @@ fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han e
 
 ## Espera a Ez
 
+- **Afinar la página de venta** cuando la vea con calma (24 dic.), y pegar la clave de Resend en Cloudflare. El detalle, en
+  `docs/traspaso/LEEME.md`.
 - **La «A»**: elegir las reglas de los avisos (R1-R6) antes de montar nada.
 - **Subir la 0.220.0** a la prueba interna de Play (y de ahí a la cerrada) y a TestFlight, con las notas de `SUBIDAS.md`.
   «Escríbenos» ya escribe a `hola.ezradesign@gmail.com` (Ez, 24 nov.).
@@ -47,8 +53,8 @@ fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han e
   móvil, 22 nov.), los pasos de cinco minutos de la página de las apps, lo privado del calendario en Android, la voz de Respira.
 - **Play Console**, al subir la siguiente beta: volver a pegar el párrafo «A tu ritmo» de `docs/launch/google-play/ficha.md`
   (es y en). **TestFlight**: dar la versión al grupo «Testers iPhone».
-- **Stripe** (`docs/launch/cobro-web.md`): el modo real está activado y con su aviso y su llave; para vender el de por vida
-  en la web faltan lo legal, Resend y la dirección del enlace real. El mensual llega con v1.
+- **Stripe** (`docs/launch/cobro-web.md`): la compra de prueba funciona entera (23 dic.); para vender el de por vida en la web
+  faltan Resend, lo legal y el modo real, que lleva otro secreto de aviso y el `plink_` del enlace nuevo. El mensual llega con v1.
 - **Sin decidir**: S3, el código portable. **Sin empezar**: la revisión de un fisioterapeuta que pide `CONTENT.md`; los
   dibujos de dos logros (Año nuevo, que se repite, y Vaca feliz).
 - **Cuentas**: la verificación en dos pasos en GitHub, Cloudflare, Stripe, Google y Apple; mandar a cada tester su enlace
