@@ -273,8 +273,11 @@ test.describe('la home · los bordes de la luz', () => {
       .toBe(1);
     await asentar(page);
 
-    /* El FILO de 1 px de las tarjetas es suyo, no luz derramada: fuera de las dos tomas. */
-    await page.addStyleTag({ content: '[data-pace-activitybar-chip]::after,[data-pace-spc-card]::after{opacity:0 !important}' });
+    /* El FILO de 1 px de las tarjetas es suyo, no luz derramada: fuera de las dos tomas. Y la BOLA del aro, que
+       nace pegada al horizonte y avanza sin parar: si daba un paso entre las dos fotos, su movimiento se leía
+       como luz en las tarjetas (32,9 sobre 255, 5 de 24 veces). */
+    await page.addStyleTag({ content: '[data-pace-activitybar-chip]::after,[data-pace-spc-card]::after{opacity:0 !important}'
+      + '[data-pace-dial-punto]{visibility:hidden !important}' });
     const { geo, banda } = await perfilDeLuz(page);
     const corte = await page.evaluate(() => {
       const d = document.querySelector('[data-pace-dial-fit]');

@@ -2548,6 +2548,7 @@ Object.assign(window.PACE_STRINGS.es, {
   'mini.fin': 'Foco terminado',
   'mini.fin.sub': 'Vuelve a PACE para tu pausa',
   'mini.volver': 'Volver',
+  'mini.ir': 'Ir a PACE',
   'mini.espera.sub': 'Vuelve a PACE para el bloque {n}',
   'mini.abrir': 'Miniventana',
   'mini.abrir.aria': 'Abrir la miniventana, encima de todas las ventanas',
@@ -2770,6 +2771,7 @@ Object.assign(window.PACE_STRINGS.en, {
   'mini.fin': 'Focus done',
   'mini.fin.sub': 'Back to PACE for your break',
   'mini.volver': 'Back',
+  'mini.ir': 'Go to PACE',
   'mini.espera.sub': 'Back to PACE for block {n}',
   'mini.abrir': 'Mini window',
   'mini.abrir.aria': 'Open the mini window, on top of every window',
@@ -31395,6 +31397,18 @@ Object.assign(window, { paceSobreApuntar, paceSobreLista, paceSobreHoy, PaceSobr
 
 const PACE_NOVEDADES = [
 {
+  id: 'miniventana-paisaje',
+  desde: '2026-12-24',
+  es: [
+  'En el ordenador, la miniventana del Foco lleva ahora el paisaje de la hora, y su luz avanza con el bloque.',
+  'Acerca el ratón para pausar y toca la hora para volver a PACE.'],
+
+  en: [
+  'On your computer, the Focus mini window now shows the landscape of the hour, and its light moves along with the block.',
+  'Hover to pause, and click the time to go back to PACE.']
+
+},
+{
   id: 'paisajes-a-tinta',
   desde: '2026-12-23',
   es: [
@@ -34837,6 +34851,107 @@ Object.assign(window, { useTituloCuenta, paceTituloCuenta, paceTabTerminado, pac
 
 
 
+const PACE_MINI_LUCES = [
+[0, '#BC8A5A'], [5.5, '#BC8A5A'], [7.5, '#EBC59C'], [10, '#EFC47C'], [13, '#EDBB52'], [15.5, '#EDB458'],
+[18.5, '#D9774A'], [20, '#CB7450'], [21.5, '#BC8A5A'], [24, '#BC8A5A']];
+
+function paceMiniLuz(fecha) {
+  const h = fecha.getHours() + fecha.getMinutes() / 60;
+  let i = 1;
+  while (i < PACE_MINI_LUCES.length - 1 && h >= PACE_MINI_LUCES[i][0]) i++;
+  const [h0, c0] = PACE_MINI_LUCES[i - 1],[h1, c1] = PACE_MINI_LUCES[i];
+  const k = Math.round(100 * (h - h0) / (h1 - h0));
+  return 'color-mix(in oklab, ' + c0 + ', ' + c1 + ' ' + k + '%)';
+}
+
+const PACE_MINI_CSS = `
+.mini {
+  --alto-lam: min(136vh, 47vw);
+  --baja: .11;
+  --fuerza: 58%;
+  position: relative; height: 100%; overflow: hidden; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 14px 2px 18px; background: var(--paper); color: var(--ink); font-family: var(--font-ui);
+}
+[data-palette="oscuro"] .mini { --fuerza: 44%; }
+.mini[data-parada] { --fuerza: 24%; }
+.mini[data-fin] { --fuerza: 40%; }
+
+/* La luz, detrás del dibujo */
+.mini::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle max(112vh, 40vw) at calc(14% + var(--mini-hecho) * 74%) 78%,
+    color-mix(in srgb, var(--mini-luz) var(--fuerza), transparent), transparent);
+}
+/* El dibujo, a la derecha y fundido antes de llegar a la hora. Sin --escena no hay nada que pintar:
+   sin el respaldo, la tinta taparía la ventana entera. */
+.mini::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .78;
+  background: linear-gradient(90deg, transparent 44%, var(--tinta-paisaje) 74%);
+  -webkit-mask: var(--escena, linear-gradient(transparent, transparent)) right 2px bottom calc(var(--alto-lam) * var(--baja) * -1) / auto var(--alto-lam) no-repeat;
+  mask: var(--escena, linear-gradient(transparent, transparent)) right 2px bottom calc(var(--alto-lam) * var(--baja) * -1) / auto var(--alto-lam) no-repeat;
+  transition: opacity 400ms var(--ease);
+}
+[data-palette="oscuro"] .mini::after { opacity: .5; }
+.mini[data-parada]::after, .mini[data-frase]::after { opacity: .26; }
+
+.mini-texto {
+  position: relative; z-index: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; font-family: inherit;
+}
+button.mini-texto { cursor: pointer; }
+.mini-hora {
+  font-family: var(--font-display); font-style: italic; font-weight: 500; line-height: 1; white-space: nowrap;
+  font-size: clamp(32px, min(43vh, 15vw), 120px); font-variant-numeric: lining-nums tabular-nums;
+}
+.mini[data-frase] .mini-hora { font-size: clamp(21px, min(25vh, 8.4vw), 60px); }
+.mini[data-fin] .mini-hora { color: var(--breathe-deep); }
+.mini-sub { font-size: 12px; line-height: 1.25; color: var(--ink-3); white-space: nowrap; }
+
+.mini-boton {
+  position: relative; z-index: 1; flex-shrink: 0; border: 0; border-radius: 999px; padding: 6px 15px 7px; cursor: pointer;
+  font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 16px; line-height: 1.2;
+}
+.mini-seguir { background: var(--focus-cta); color: var(--paper); }
+.mini-volver { background: var(--breathe-deep); color: var(--paper); }
+/* «Pausar» aparece al acercar el ratón o al llegar con el teclado; donde no hay ratón, está siempre. */
+.mini-pausar {
+  position: relative; z-index: 1; flex-shrink: 0; width: 38px; height: 38px; padding: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; border: 1px solid var(--line); background: var(--hoja, var(--paper)); color: var(--ink-2);
+  opacity: 0; transition: opacity 180ms var(--ease);
+}
+.mini:hover .mini-pausar, .mini-pausar:focus-visible { opacity: 1; }
+@media (hover: none) { .mini-pausar { opacity: 1; } }
+.mini button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Lo que lleva hecho el bloque */
+.mini > i {
+  position: absolute; left: 0; bottom: 0; z-index: 1; width: 100%; height: 2px; background: var(--mini-arco);
+  transform: scaleX(var(--mini-hecho)); transform-origin: left;
+}
+@media (prefers-reduced-motion: reduce) { .mini::after, .mini-pausar { transition: none; } }
+`;
+
+Object.assign(window, { PACE_MINI_CSS, paceMiniLuz });
+;Object.assign(window, { paceMiniLuz });
+})();
+</script>
+  <script>
+;(function () {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -34857,7 +34972,9 @@ Object.assign(window, { useTituloCuenta, paceTituloCuenta, paceTabTerminado, pac
 
 const { useEffect: useEffectMini, useState: useStateMini } = React;
 
-const PACE_MINI_TAM = { width: 300, height: 84 };
+
+
+const PACE_MINI_TAM = { width: 300, height: 104, disallowReturnToOpener: true };
 let _paceMini = { win: null, root: null, props: null, cerrandoYo: false };
 
 function paceMiniPuede() {
@@ -34867,6 +34984,8 @@ function paceMiniAbierta() {return !!_paceMini.win;}
 function paceMiniAvisar() {try {window.dispatchEvent(new CustomEvent('pace:mini'));} catch (e) {}}
 function paceMiniPintar() {
   if (!_paceMini.root || !_paceMini.props) return;
+
+  try {_paceMini.win.document.documentElement.setAttribute('data-palette', document.documentElement.getAttribute('data-palette') || '');} catch (e) {}
   try {_paceMini.root.render(React.createElement(MiniTira, _paceMini.props));} catch (e) {}
 }
 function paceMiniCerrar() {
@@ -34901,6 +35020,12 @@ function paceMiniVestir(w) {
   Array.prototype.forEach.call(document.documentElement.attributes, (atr) => {
     try {d.documentElement.setAttribute(atr.name, atr.value);} catch (e) {}
   });
+
+  ['zoom', '--pace-vh', '--pace-dvh'].forEach((p) => d.documentElement.style.removeProperty(p));
+  d.documentElement.removeAttribute('data-pace-lienzo');
+  const css = d.createElement('style');
+  css.textContent = PACE_MINI_CSS;
+  d.head.appendChild(css);
   d.title = 'PACE';
   d.documentElement.style.height = '100%';
   d.body.style.cssText = 'margin:0;height:100%;overflow:hidden;background:var(--paper);';
@@ -34942,20 +35067,7 @@ function paceMiniQueda(p) {
   return p.total;
 }
 
-const miniTiraStyles = {
-  caja: { position: 'relative', height: '100%', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12,
-    padding: '0 14px', fontFamily: 'var(--font-ui)', color: 'var(--ink)', background: 'var(--paper)', overflow: 'hidden' },
-  cajaFin: { background: 'var(--breathe-soft)' },
-  txt: { display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minWidth: 0 },
-  hora: { fontFamily: 'var(--font-display)', fontStyle: 'italic', fontWeight: 400, fontSize: 30, lineHeight: 1,
-    fontVariantNumeric: 'tabular-nums', color: 'var(--ink)' },
-  horaFin: { fontSize: 22, color: 'var(--breathe-deep)' },
-  sub: { fontSize: 12, color: 'var(--ink-3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  boton: { flexShrink: 0, border: '1px solid var(--line)', background: 'var(--paper-2)', color: 'var(--ink-2)',
-    borderRadius: 999, padding: '5px 12px', fontFamily: 'var(--font-ui)', fontSize: 12, cursor: 'pointer' },
-  botonFin: { background: 'var(--breathe-deep)', borderColor: 'var(--breathe-deep)', color: 'var(--paper)' },
-  linea: { position: 'absolute', left: 0, bottom: 0, height: 3, background: 'var(--focus)' }
-};
+function paceMiniVolver() {try {window.focus();} catch (e) {}}
 
 function MiniTira(p) {
   const { t } = p;
@@ -34963,34 +35075,36 @@ function MiniTira(p) {
   const queda = paceMiniQueda(p);
   const hecho = fin ? 1 : p.total > 0 ? Math.min(1, Math.max(0, 1 - queda / p.total)) : 0;
   const dos = (n) => (n < 10 ? '0' : '') + n;
-  const color = fin ? 'var(--breathe)' : 'var(--focus)';
-  const r = 18.5,vuelta = 2 * Math.PI * r;
   const etiqueta = p.modo === 'foco' ? t('focus.mode.focus') : p.modo === 'pausa' ? t('focus.mode.pause') : t('focus.mode.long');
 
 
 
 
   const espera = !fin && p.espera ? p.espera : null;
+  const parada = p.status === 'paused';
   let boton = null;
-  if (fin || espera) boton = React.createElement("button", { type: "button", style: { ...miniTiraStyles.boton, ...miniTiraStyles.botonFin }, onClick: () => {try {window.focus();} catch (e) {}} }, t('mini.volver'));else
+  if (fin || espera) boton = React.createElement("button", { type: "button", className: "mini-boton mini-volver", onClick: paceMiniVolver }, t('mini.volver'));else
   if (p.ritmo) boton = null;else
-  if (p.status === 'running') boton = React.createElement("button", { type: "button", style: miniTiraStyles.boton, onClick: p.onPausar }, t('focus.pause'));else
-  if (p.status === 'paused') boton = React.createElement("button", { type: "button", style: miniTiraStyles.boton, onClick: p.onSeguir }, t('focus.continue'));
+  if (p.status === 'running') boton = React.createElement("button", { type: "button", className: "mini-pausar", "aria-label": t('focus.pause'), title: t('focus.pause'), onClick: p.onPausar },
+  React.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", "aria-hidden": "true" }, React.createElement("path", { d: "M4 2v8M8 2v8", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round" }))
+  );else
+  if (parada) boton = React.createElement("button", { type: "button", className: "mini-boton mini-seguir", onClick: p.onSeguir }, t('focus.continue'));
+  const texto = React.createElement(React.Fragment, null,
+  React.createElement("span", { className: "mini-hora" }, fin ? t('mini.fin') : espera ? espera.titulo : dos(Math.floor(queda / 60)) + ':' + dos(queda % 60)),
+  React.createElement("span", { className: "mini-sub" }, fin ? t('mini.fin.sub') : espera ? t('mini.espera.sub').replace('{n}', espera.n) : etiqueta + (p.modo === 'foco' && p.ciclo ? ' · ' + p.ciclo : ''))
+  );
+
+
+  const ahora = new Date();
   return (
-    React.createElement("div", { "data-pace-mini": true, "data-fin": fin ? '' : undefined, style: fin ? { ...miniTiraStyles.caja, ...miniTiraStyles.cajaFin } : miniTiraStyles.caja },
-    React.createElement("svg", { width: "40", height: "40", viewBox: "0 0 40 40", "aria-hidden": "true", style: { flexShrink: 0 } },
-    React.createElement("circle", { cx: "20", cy: "20", r: r, fill: "none", stroke: "var(--line)", strokeWidth: "1.5" }),
-    React.createElement("circle", { cx: "20", cy: "20", r: r, fill: "none", stroke: color, strokeWidth: "3", strokeLinecap: "round",
-      strokeDasharray: (vuelta * hecho).toFixed(1) + ' ' + vuelta.toFixed(1), transform: "rotate(-90 20 20)" })
-    ),
-    React.createElement("div", { style: miniTiraStyles.txt },
-    React.createElement("span", { style: fin || espera ? { ...miniTiraStyles.hora, ...miniTiraStyles.horaFin } : miniTiraStyles.hora },
-    fin ? t('mini.fin') : espera ? espera.titulo : dos(Math.floor(queda / 60)) + ':' + dos(queda % 60)
-    ),
-    React.createElement("span", { style: miniTiraStyles.sub }, fin ? t('mini.fin.sub') : espera ? t('mini.espera.sub').replace('{n}', espera.n) : etiqueta + (p.modo === 'foco' && p.ciclo ? ' · ' + p.ciclo : ''))
-    ),
+    React.createElement("div", { className: "mini", "data-pace-mini": true, "data-fin": fin ? '' : undefined, "data-frase": fin || espera ? '' : undefined, "data-parada": parada ? '' : undefined,
+      "data-pace-escena": typeof paceEscenaDe === 'function' ? paceEscenaDe(ahora) : undefined,
+      style: { '--mini-luz': fin ? 'var(--breathe)' : paceMiniLuz(ahora), '--mini-hecho': hecho.toFixed(4), '--mini-arco': fin ? 'var(--breathe)' : interpolateRingColor(hecho, p.modo) } },
+    fin || espera ?
+    React.createElement("div", { className: "mini-texto" }, texto) :
+    React.createElement("button", { type: "button", className: "mini-texto", title: t('mini.ir'), onClick: paceMiniVolver }, texto),
     boton,
-    React.createElement("span", { style: { ...miniTiraStyles.linea, width: (hecho * 100).toFixed(1) + '%', background: color } })
+    React.createElement("i", { "aria-hidden": "true" })
     ));
 
 }
@@ -35010,7 +35124,7 @@ function useMiniventana(props) {
 }
 
 Object.assign(window, { useMiniventana, paceMiniAbrir, paceMiniAlEmpezar, paceMiniPuede, MiniTira });
-;Object.assign(window, { paceMiniPuede, paceMiniAbierta, paceMiniAvisar, paceMiniPintar, paceMiniCerrar, paceMiniApuntar, paceMiniAlEmpezar, paceMiniVestir, paceMiniAbrir, paceMiniQueda, MiniTira, useMiniventana });
+;Object.assign(window, { paceMiniPuede, paceMiniAbierta, paceMiniAvisar, paceMiniPintar, paceMiniCerrar, paceMiniApuntar, paceMiniAlEmpezar, paceMiniVestir, paceMiniAbrir, paceMiniQueda, paceMiniVolver, MiniTira, useMiniventana });
 })();
 </script>
   <script>
