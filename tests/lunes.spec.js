@@ -91,14 +91,16 @@ test.describe('la línea de los lunes', () => {
       await page.clock.runFor(500);
       const linea = page.locator('[data-pace-lunes-linea]');
       await expect(linea, ancho + ' px').toBeVisible();
-      const m = await page.evaluate(() => {
+      /* El aviso del cambio de ventana llega un fotograma después: hasta entonces la home
+         sigue con el alto de antes (860 en 720 son 140 de más). Se espera a que se asiente. */
+      const medir = () => page.evaluate(() => {
         const l = document.querySelector('[data-pace-lunes-linea]').getBoundingClientRect();
         const p = document.querySelector('.pace-rt-esc').getBoundingClientRect();
         const resumen = document.querySelector('[data-pace-ritmo-resumen]').getBoundingClientRect();
         return { dentro: l.left >= p.left && l.right <= p.right, enLaFila: l.top >= resumen.top - 1 && l.bottom <= resumen.bottom + 1,
           scroll: document.scrollingElement.scrollHeight - innerHeight };
       });
-      expect(m, ancho + ' px').toEqual({ dentro: true, enLaFila: true, scroll: 0 });
+      await expect.poll(medir, { message: ancho + ' px', timeout: 5000 }).toEqual({ dentro: true, enLaFila: true, scroll: 0 });
       await expect(page.locator('[data-pace-lunes-fila]')).toHaveCount(0);
       await expect(sobreBoton(page)).toHaveCount(0);
     }
