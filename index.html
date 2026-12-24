@@ -7942,7 +7942,7 @@ const LS_KEY = 'pace.state.v2';
 
 
 
-const PACE_VERSION = 'v0.227.0';
+const PACE_VERSION = 'v0.228.0';
 
 
 
@@ -52102,23 +52102,6 @@ Object.assign(window, { OnbVisita, paceVisitaSitio, PACE_VISITA_PARADAS_ANTES })
   border-radius: 50%; border: 1px solid color-mix(in srgb, var(--ink-2) 35%, transparent); background: var(--paper);
   display: grid; place-items: center; }
 .pace-rt-comida-nodo .pace-rt-g { width: 17px; height: 17px; }
-/* Las etiquetas las coloca el JS (hasta tres niveles, de forma voraz) */
-.pace-rt-etiq { position: absolute; top: 30px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 132px;
-  text-align: center; line-height: 1.22; pointer-events: none; }
-.pace-rt-seg .pace-rt-etiq { top: 18px; }
-.pace-rt-etiq.pace-rt-alta::before { content: ''; position: absolute; left: calc(50% + var(--rt-hilo, 0px)); bottom: 100%; height: var(--rt-sube, 40px); border-left: 1px solid var(--line); }
-.pace-rt-etiq.pace-rt-alta.pace-rt-final::before { left: auto; right: calc(6px - var(--rt-hilo, 0px)); }
-.pace-rt-etiq.pace-rt-final { left: auto; right: -6px; transform: none; text-align: right; }
-.pace-rt-etiq > span { display: block; }
-.pace-rt-etiq .pace-rt-h { font-size: 10px; letter-spacing: 0.06em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.pace-rt-etiq .pace-rt-n { font-family: var(--font-display); font-style: italic; font-size: 13px; line-height: 1.12; color: var(--ink); }
-.pace-rt-etiq .pace-rt-m { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-top: 1px; white-space: nowrap; }
-.pace-rt-etiq .pace-rt-gota { width: 10px; height: 10px; margin-left: 3px; }
-.pace-rt-zona { height: 52px; }
-/* Con el navegador ampliado, si el día no cabe, solo la hora de cada parada (Ez, A del 22 nov. 2026): lo
-   marca el motor de la home midiendo (home-geometry.medidas.js). El nombre sigue en el title, en el
-   aria-label del botón y en su ficha. */
-[data-pace-home-dia-fila] .pace-rt-etiq .pace-rt-n, [data-pace-home-dia-fila] .pace-rt-etiq .pace-rt-m { display: none; }
 /* La ficha de una parada que aún no toca (Ez, 5 nov. 2026: 1A): el papel del panel, encima
    de las etiquetas; la coloca el JS (abajo, o encima si abajo no cabe). */
 .pace-rt-ficha { position: absolute; top: 34px; z-index: 6; width: 300px; max-width: calc(100% + 16px); text-align: left;
@@ -52747,6 +52730,161 @@ Object.assign(window, {
 
 
 
+var RITMO_ZONA = 64;
+var RITMO_ETIQ_AIRE = 8;
+var RITMO_ETIQ_HILO = 5;
+var RITMO_ETIQ_BORDE = 14;
+
+
+
+
+function ritmoRepartir(l, ancho, filas) {
+  var estados = [{ a: -Infinity, b: -Infinity, coste: 0, prev: null }];
+  for (var i = 0; i < l.length; i++) {
+    var x = l[i].x,w = l[i].w,tope = Math.max(0, w / 2 - 8);
+    var min = -RITMO_ETIQ_BORDE - (x - w / 2),max = ancho + RITMO_ETIQ_BORDE - (x + w / 2);
+    var base = Math.max(min, Math.min(max, 0));
+    var sig = [];
+    for (var k = -6; k <= 6; k++) {
+      var dx = base + k * 6;
+      if (dx < min - 0.5 || dx > max + 0.5 || k && Math.abs(dx) > tope) continue;
+      var izq = x + dx - w / 2,der = x + dx + w / 2,corre = k * k / 4;
+      estados.forEach(function (e) {
+        if (izq >= e.a) sig.push({ a: der + RITMO_ETIQ_AIRE, b: e.b, coste: e.coste + corre, prev: e, fila: 0, dx: dx });
+
+        if (filas > 1 && izq >= e.b && x - RITMO_ETIQ_HILO >= e.a - RITMO_ETIQ_AIRE) {
+          sig.push({ a: Math.max(e.a, x + RITMO_ETIQ_HILO), b: der + RITMO_ETIQ_AIRE, coste: e.coste + corre + 2, prev: e, fila: 1, dx: dx });
+        }
+      });
+    }
+    if (!sig.length) return { falla: i };
+
+    sig.sort(function (p, q) {return p.coste - q.coste;});
+    estados = [];
+    for (var j = 0; j < sig.length && estados.length < 80; j++) {
+      var s = sig[j];
+      if (!estados.some(function (e) {return e.a <= s.a && e.b <= s.b;})) estados.push(s);
+    }
+  }
+  var sitios = [];
+  for (var e = estados[0]; e && e.prev; e = e.prev) sitios.unshift({ fila: e.fila, dx: e.dx });
+  return { sitios: sitios };
+}
+
+
+function ritmoColocarEtiquetas(lin, zona) {
+  if (!lin || !zona || !lin.offsetParent) return;
+  var l = Array.prototype.slice.call(lin.querySelectorAll('[data-pace-ritmo-etiq]'));
+  if (!l.length) return;
+  var marco = paceCaja(lin);
+  var nodos = l.map(function (e) {return e.offsetParent;});
+  var cajas = nodos.map(function (n) {return paceCaja(n);});
+  var xs = cajas.map(function (c) {return c.left + c.width / 2 - marco.left;});
+  var pasada = nodos.map(function (n) {return n.classList.contains('pace-rt-pasado');});
+  var toca = nodos.findIndex(function (n) {return n.classList.contains('pace-rt-toca');});
+  var sola = l.map(function () {return false;});
+  var poner = function (nivel) {
+    lin.setAttribute('data-etiquetas', nivel);
+    l.forEach(function (e, i) {e.classList.toggle('pace-rt-sola', sola[i]);});
+  };
+  var repartir = function (filas) {
+    return ritmoRepartir(l.map(function (e, i) {return { x: xs[i], w: paceCaja(e).width };}), marco.width, filas);
+  };
+  var alto = function () {return Math.max.apply(null, l.map(function (e) {return e.offsetHeight;}));};
+
+  var soloHoras = !!lin.closest('[data-pace-home-dia-fila]');
+  poner('entera');
+  var r = repartir(1);
+  if (soloHoras && !r.sitios) r = repartir(2);
+  if (!soloHoras && (!r.sitios || alto() > RITMO_ZONA - 8)) {
+    poner('junta');
+    r = repartir(2);
+    if (!r.sitios) {poner('corta');r = repartir(2);}
+
+    for (var n = 0; !r.sitios && n < l.length; n++) {
+      var f = r.falla,cerca = [f - 1, f - 2, f - 3].filter(function (i) {return i >= 0 && !sola[i];});
+      var quien = cerca.filter(function (i) {return pasada[i];})[0];
+      if (quien == null) quien = !sola[f] && f !== toca ? f : cerca.filter(function (i) {return i !== toca;})[0];
+      if (quien == null) break;
+      sola[quien] = true;
+      poner('corta');
+      r = repartir(2);
+    }
+  }
+
+  var sitios = r.sitios || l.map(function () {return { fila: 0, dx: 0 };});
+  var fila = alto();
+  l.forEach(function (e, i) {
+    var s = sitios[i],y = 30 + (s.fila ? fila + 4 : 0);
+    e.style.top = y - (cajas[i].top - marco.top) + 'px';
+    e.style.marginLeft = Math.round(s.dx) + 'px';
+    e.style.setProperty('--rt-hilo', Math.round(-s.dx) + 'px');
+    e.style.setProperty('--rt-sube', y - 26 + 'px');
+    e.classList.toggle('pace-rt-alta', !!s.fila);
+  });
+  var fondo = Math.max.apply(null, l.map(function (e) {return paceCaja(e).bottom;}));
+  zona.style.height = (soloHoras ? Math.ceil(fondo - paceCaja(zona).top + 2) : RITMO_ZONA) + 'px';
+}
+
+
+(function () {
+  if (document.getElementById('pace-ritmo-etiquetas-css')) return;
+  const s = document.createElement('style');
+  s.id = 'pace-ritmo-etiquetas-css';
+  s.textContent = `
+.pace-rt-etiq { position: absolute; top: 30px; left: 50%; transform: translateX(-50%); width: max-content;
+  text-align: center; line-height: 1.22; white-space: nowrap; pointer-events: none; }
+.pace-rt-etiq.pace-rt-alta::before { content: ''; position: absolute; left: calc(50% + var(--rt-hilo, 0px)); bottom: 100%; height: var(--rt-sube, 40px); border-left: 1px solid var(--line); }
+.pace-rt-etiq.pace-rt-final { text-align: right; }
+.pace-rt-etiq > span { display: block; }
+.pace-rt-etiq .pace-rt-h { font-size: 10px; letter-spacing: 0.06em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.pace-rt-etiq .pace-rt-n { font-family: var(--font-display); font-style: italic; font-size: 13px; line-height: 1.12; color: var(--ink); }
+.pace-rt-etiq .pace-rt-m { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-top: 1px; }
+.pace-rt-etiq .pace-rt-gota { width: 10px; height: 10px; margin-left: 3px; }
+.pace-rt-zona { height: 64px; }
+/* Compactas: la hora y los minutos en una línea, y el nombre debajo. */
+[data-etiquetas="junta"] .pace-rt-etiq, [data-etiquetas="corta"] .pace-rt-etiq { display: grid; grid-template-columns: 1fr auto auto 1fr; align-items: baseline; }
+[data-etiquetas="junta"] .pace-rt-etiq .pace-rt-h, [data-etiquetas="corta"] .pace-rt-etiq .pace-rt-h { grid-area: 1 / 2; }
+[data-etiquetas="junta"] .pace-rt-etiq .pace-rt-m, [data-etiquetas="corta"] .pace-rt-etiq .pace-rt-m { grid-area: 1 / 3; margin: 0 0 0 5px; }
+[data-etiquetas="junta"] .pace-rt-n, [data-etiquetas="corta"] .pace-rt-n { grid-area: 2 / 1 / auto / span 4; }
+[data-etiquetas="junta"] .pace-rt-final, [data-etiquetas="corta"] .pace-rt-final { grid-template-columns: 1fr auto auto 0; }
+[data-etiquetas="junta"] :is(.pace-rt-m-que, br), [data-etiquetas="corta"] :is(.pace-rt-m-que, br) { display: none; }
+[data-etiquetas="corta"] .pace-rt-n[data-larga] > span { display: none; }
+[data-etiquetas="corta"] .pace-rt-n[data-larga]::before { content: attr(data-larga); }
+.pace-rt-etiq.pace-rt-sola :is(.pace-rt-n, .pace-rt-m) { display: none; }
+/* Con el navegador ampliado, si el día no cabe, solo la hora de cada parada (Ez, A del 22 nov. 2026): lo
+   marca el motor de la home midiendo (home-geometry.medidas.js). */
+[data-pace-home-dia-fila] .pace-rt-etiq .pace-rt-n, [data-pace-home-dia-fila] .pace-rt-etiq .pace-rt-m { display: none; }
+`;
+  document.head.appendChild(s);
+})();
+
+Object.assign(window, { RITMO_ZONA, ritmoRepartir, ritmoColocarEtiquetas });
+;Object.assign(window, { RITMO_ZONA, RITMO_ETIQ_AIRE, RITMO_ETIQ_HILO, RITMO_ETIQ_BORDE, ritmoRepartir, ritmoColocarEtiquetas });
+})();
+</script>
+  <script>
+;(function () {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -52764,70 +52902,30 @@ function RitmoEtiqueta(_ref) {let { it, final, t, tn, lang, estado, min } = _ref
   let nombre, meta;
   if (it.tipo === 'comida') {
     nombre = t('ritmo.comida');
-    meta = t('ritmo.comida.lejos');
+    meta = React.createElement("span", { className: "pace-rt-m-que" }, t('ritmo.comida.lejos'));
   } else if (estado) {
 
     nombre = it.larga ? it.platos.map((p, i) =>
-    React.createElement(React.Fragment, { key: p.id }, i ? React.createElement("br", null) : null, i ? '+ ' : '', ritmoNombre(p.rutina, t, lang))
+    React.createElement(React.Fragment, { key: p.id }, i ? React.createElement("br", null) : null, i ? ' + ' : '', ritmoNombre(p.rutina, t, lang))
     ) : ritmoPlatos(it, t, lang);
     meta = estado === 'hecha' ? ritmoMetaHecha(min, t) : t('ritmo.' + (estado === 'cuenta' ? 'cuenta' : 'saltada'));
   } else if (it.larga) {
     nombre = it.platos.map((p, i) =>
-    React.createElement(React.Fragment, { key: p.id }, i ? React.createElement("br", null) : null, i ? '+ ' : '', ritmoNombre(p.rutina, t, lang))
+    React.createElement(React.Fragment, { key: p.id }, i ? React.createElement("br", null) : null, i ? ' + ' : '', ritmoNombre(p.rutina, t, lang))
     );
-    meta = tn('ritmo.larga', { n: it.dur });
+    meta = React.createElement(React.Fragment, null, React.createElement("span", { className: "pace-rt-m-que" }, t('focus.mode.long'), " \xB7 "), it.dur, " min");
   } else {
     nombre = ritmoPlatos(it, t, lang);
-    meta = it.platos[0].min + ' min · ' + ritmoModulo(it.platos[0].modulo, t);
+    meta = React.createElement(React.Fragment, null, it.platos[0].min, " min", React.createElement("span", { className: "pace-rt-m-que" }, " \xB7 ", ritmoModulo(it.platos[0].modulo, t)));
   }
 
   return (
     React.createElement("span", { className: 'pace-rt-etiq' + (final ? ' pace-rt-final' : ''), "data-pace-ritmo-etiq": true },
     React.createElement("span", { className: "pace-rt-h" }, ritmoHora(it.desde)),
-    React.createElement("span", { className: "pace-rt-n" }, nombre),
+    React.createElement("span", { className: "pace-rt-n", "data-larga": it.larga ? t('focus.mode.long') : undefined }, React.createElement("span", null, nombre)),
     React.createElement("span", { className: "pace-rt-m" }, meta, it.agua && estado !== 'saltada' ? React.createElement(RitmoGlifo, { modulo: "agua", className: "pace-rt-gota" }) : null)
     ));
 
-}
-
-
-function ritmoColocarEtiquetas(lin, zona) {
-  if (!lin || !zona || !lin.offsetParent) return;
-  const l = Array.prototype.slice.call(lin.querySelectorAll('[data-pace-ritmo-etiq]'));
-  l.forEach((e) => {e.style.top = '';e.style.marginLeft = '';e.style.removeProperty('--rt-hilo');e.classList.remove('pace-rt-alta');});
-  if (!l.length) return;
-
-
-
-
-
-
-
-  const marco = paceCaja(lin);
-  l.forEach((e) => {
-    const b = paceCaja(e);
-    const dx = b.left < marco.left - 16 ? marco.left - 16 - b.left : b.right > marco.right + 16 ? marco.right + 16 - b.right : 0;
-    if (dx) {e.style.marginLeft = Math.round(dx) + 'px';e.style.setProperty('--rt-hilo', Math.round(-dx) + 'px');}
-  });
-  const r = l.map((e) => paceCaja(e));
-  const niveles = [[], [], []];
-  l.forEach((e, i) => {
-    const cabe = (n) => niveles[n].every((j) => r[j].right + 6 <= r[i].left || r[i].right + 6 <= r[j].left);
-    niveles[cabe(0) ? 0 : cabe(1) ? 1 : 2].push(i);
-  });
-  const arriba = paceCaja(lin).top;
-  let y = 30;
-  niveles.forEach((idx, n) => {
-    if (!idx.length) return;
-    idx.forEach((i) => {
-      const padre = l[i].offsetParent ? paceCaja(l[i].offsetParent).top - arriba : 0;
-      l[i].style.top = y - padre + 'px';
-      if (n) {l[i].classList.add('pace-rt-alta');l[i].style.setProperty('--rt-sube', y - 26 + 'px');}
-    });
-    y += Math.max.apply(null, idx.map((i) => l[i].offsetHeight)) + 6;
-  });
-  const fondo = Math.max.apply(null, l.map((e) => paceCaja(e).bottom));
-  zona.style.height = Math.ceil(fondo - paceCaja(zona).top + 2) + 'px';
 }
 
 
@@ -53027,8 +53125,8 @@ function RitmoMini(_ref4) {let { plan } = _ref4;
 
 }
 
-Object.assign(window, { RitmoLinea, RitmoMini, RitmoEtiqueta, RitmoFicha, ritmoColocarEtiquetas, ritmoIndiceAhora, ritmoEmpezarParada, ritmoNombresParadas });
-;Object.assign(window, { RitmoEtiqueta, ritmoColocarEtiquetas, ritmoIndiceAhora, ritmoEmpezarParada, ritmoNombresParadas, RitmoFicha, RitmoLinea, RitmoMini });
+Object.assign(window, { RitmoLinea, RitmoMini, RitmoEtiqueta, RitmoFicha, ritmoIndiceAhora, ritmoEmpezarParada, ritmoNombresParadas });
+;Object.assign(window, { RitmoEtiqueta, ritmoIndiceAhora, ritmoEmpezarParada, ritmoNombresParadas, RitmoFicha, RitmoLinea, RitmoMini });
 })();
 </script>
   <script>
@@ -57562,6 +57660,24 @@ function paceAroCartaVisible() {
   return !!(t && t.getClientRects().length && document.querySelector('[data-pace-activitybar-chip]'));
 }
 
+
+
+
+
+
+
+var PACE_CARTA_ALTO = 246;
+var PACE_CARTA_APRIETA = 30;
+function paceAroJornadaVisible() {
+  var p = document.querySelector('.pace-rt-esc[data-pace-ritmo-estado="menu"], [data-pace-ritmo-estado="hecho"]');
+  return !!(p && p.getClientRects().length);
+}
+function paceAroJornadaFalta(squeeze) {
+  var alto = 0;
+  ['[data-pace-activitybar]', '[data-pace-spc]'].forEach(function (s) {var e = document.querySelector(s);if (e) alto += e.offsetHeight;});
+  return Math.max(0, Math.round(PACE_CARTA_ALTO - PACE_CARTA_APRIETA * squeeze) - alto);
+}
+
 function paceAroCartaClave(body) {
   return body.clientWidth + 'x' + body.clientHeight + '|' + (document.documentElement.lang || '');
 }
@@ -57590,10 +57706,10 @@ function paceAroCartaRecordar(clave, D) {
 }
 
 Object.assign(window, {
-  PACE_ARO_CANTO_HORARIO, paceAroHorarioAbierto, paceAroCartaVisible, paceAroCartaClave,
+  PACE_ARO_CANTO_HORARIO, paceAroHorarioAbierto, paceAroCartaVisible, paceAroJornadaVisible, paceAroJornadaFalta, paceAroCartaClave,
   paceAroCartaRecordado, paceAroCartaRecordar
 });
-;Object.assign(window, { PACE_ARO_CANTO_HORARIO, PACE_ARO_CARTA_CLAVE, PACE_ARO_CARTA_MAX, paceAroCartaMemo, paceAroHorarioAbierto, paceAroCartaVisible, paceAroCartaClave, paceAroCartaLeer, paceAroCartaRecordado, paceAroCartaRecordar });
+;Object.assign(window, { PACE_ARO_CANTO_HORARIO, PACE_ARO_CARTA_CLAVE, PACE_ARO_CARTA_MAX, paceAroCartaMemo, paceAroHorarioAbierto, paceAroCartaVisible, PACE_CARTA_ALTO, PACE_CARTA_APRIETA, paceAroJornadaVisible, paceAroJornadaFalta, paceAroCartaClave, paceAroCartaLeer, paceAroCartaRecordado, paceAroCartaRecordar });
 })();
 </script>
   <script>
@@ -57885,6 +58001,7 @@ function paceAroPisoInterior(dial, radio) {
   var ro = null;
   var mo = null;
   var reintentos = 0;
+  var solape = 0;
   var rootStyle = document.documentElement.style;
 
   function setVar(name, val) {
@@ -57948,7 +58065,7 @@ function paceAroPisoInterior(dial, radio) {
 
 
     if (horario) overlap = Math.min(maxOverlap, Math.round(D * PACE_ARO_CANTO_HORARIO) + banda);
-    setVar('--pace-activities-overlap', overlap + 'px');
+    solape = overlap;setVar('--pace-activities-overlap', overlap + 'px');
 
 
 
@@ -58023,8 +58140,10 @@ function paceAroPisoInterior(dial, radio) {
 
     var D = Math.min(widthCap * w, D_MAX);
 
-    var clave = paceAroCartaClave(body);
-    if (horario && paceAroCartaRecordado(clave)) D = Math.min(D, paceAroCartaRecordado(clave));
+    var clave = paceAroCartaClave(body),jornada = isDesktop && !horario && paceAroJornadaVisible();
+    var fijo = horario || jornada ? paceAroCartaRecordado(clave) : null;
+    if (fijo) D = Math.min(D, fijo);
+    var falta = jornada && !fijo ? paceAroJornadaFalta(sq) : 0;
     if (D < dFloor) D = dFloor;
     D = Math.round(D);
     applyD(D, dial, horario);
@@ -58058,16 +58177,14 @@ function paceAroPisoInterior(dial, radio) {
       var b = paceCaja(body);
       return Math.round(paceCaja(wrapFit).top + body.scrollTop + wrapFit.scrollHeight - (b.top + body.clientHeight));
     };
-    var medirOver = function () {
-      var stackOver = stackFit ?
-      stackFit.offsetHeight - body.clientHeight :
-      body.scrollHeight - body.clientHeight;
-      return Math.max(stackOver, luzOver());
+    var medirOver = function (mas) {
+      var alto = stackFit ? stackFit.offsetHeight : body.scrollHeight;
+      return Math.max(alto - body.clientHeight + Math.max(0, mas || 0), luzOver());
     };
     var overPrevio = null;
     var dPrevio = D;
     for (var i = 0; i < MAX_FIT_PASSES; i++) {
-      var over = medirOver();
+      var over = medirOver(falta && falta - Math.round(D * OVERLAP_TARGET) + solape);
       if (over <= 0 || D <= piso) {reintentos = 0;break;}
 
 

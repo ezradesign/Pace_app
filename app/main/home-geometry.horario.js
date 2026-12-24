@@ -37,6 +37,24 @@ function paceAroCartaVisible() {
   var t = document.querySelector('[data-pace-ritmo-tarjeta]');
   return !!(t && t.getClientRects().length && document.querySelector('[data-pace-activitybar-chip]'));
 }
+/* EL ARO MIDE SIEMPRE LO MISMO (Ez, 24 dic. 2026: «el círculo tiene que ser siempre del mismo tamaño
+   si es posible»). Con la jornada en marcha o ya cerrada también toma el tamaño de las actividades. Su
+   tarjeta es más baja que las actividades con la suya, así que cabe siempre (ritmo.etiquetas.jsx le fija
+   el alto). Aquí el recuerdo no basta: plegar la barra lateral con el día empezado es una ventana nueva,
+   y el aro saltaba de 451 a 503 px. Sin recuerdo, el motor encoge como si debajo estuvieran las
+   actividades: PACE_CARTA_ALTO, lo que miden con su tarjeta, menos lo que quita la compactación de las
+   ventanas bajas. Si cambian de alto, lo dice tests/aro-mismo-tamano.spec.js. */
+var PACE_CARTA_ALTO = 246;
+var PACE_CARTA_APRIETA = 30;
+function paceAroJornadaVisible() {
+  var p = document.querySelector('.pace-rt-esc[data-pace-ritmo-estado="menu"], [data-pace-ritmo-estado="hecho"]');
+  return !!(p && p.getClientRects().length);
+}
+function paceAroJornadaFalta(squeeze) {
+  var alto = 0;
+  ['[data-pace-activitybar]', '[data-pace-spc]'].forEach(function (s) { var e = document.querySelector(s); if (e) alto += e.offsetHeight; });
+  return Math.max(0, Math.round(PACE_CARTA_ALTO - PACE_CARTA_APRIETA * squeeze) - alto);
+}
 /* La ventana se dice con el hueco de la home (ya cuenta la barra lateral) y el idioma. */
 function paceAroCartaClave(body) {
   return body.clientWidth + 'x' + body.clientHeight + '|' + (document.documentElement.lang || '');
@@ -66,6 +84,6 @@ function paceAroCartaRecordar(clave, D) {
 }
 
 Object.assign(window, {
-  PACE_ARO_CANTO_HORARIO, paceAroHorarioAbierto, paceAroCartaVisible, paceAroCartaClave,
+  PACE_ARO_CANTO_HORARIO, paceAroHorarioAbierto, paceAroCartaVisible, paceAroJornadaVisible, paceAroJornadaFalta, paceAroCartaClave,
   paceAroCartaRecordado, paceAroCartaRecordar,
 });
