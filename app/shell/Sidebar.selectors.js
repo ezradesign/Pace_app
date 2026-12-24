@@ -287,8 +287,8 @@ function sidebarMinutosEnPalabras(min, lang) {
    clave de i18n y sus piezas: `x` va en tinta («Cuatro vasos») y `m` es la meta con
    letra; llegar justo a la meta lleva su propia frase, y su `x` también es de i18n
    (`xClave`, «Los ocho vasos»). Pasarse de la meta se dice como quedarse corto, «Once
-   vasos de diez»: el número ya lo dice, y la otra forma no cabía en una línea junto a
-   «+ vaso» (medido). */
+   vasos de diez»: el número ya lo dice, y la otra forma no cabía en una línea junto al
+   «+» (medido). */
 function sidebarAguaEnPalabras(n, meta, lang) {
   const m = sidebarNumero(meta, lang);
   if (!n) return { clave: 'sidebar.agua.ninguno', x: '', m: m };

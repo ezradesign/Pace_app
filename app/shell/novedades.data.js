@@ -15,6 +15,18 @@
 
 const PACE_NOVEDADES = [
   {
+    id: 'barra-con-paisaje',
+    desde: '2026-12-24',
+    es: [
+      'La barra lateral estrena un paisaje detrás del logo: uno distinto cada día, según la estación.',
+      'Debajo va tu día con más calma: la fecha, lo que llevas y la siguiente pausa.',
+    ],
+    en: [
+      'The side bar now has a landscape behind the logo: a different one each day, following the seasons.',
+      'Below it, your day at a calmer pace: the date, what you’ve done and the next break.',
+    ],
+  },
+  {
     id: 'miniventana-paisaje',
     desde: '2026-12-24',
     es: [

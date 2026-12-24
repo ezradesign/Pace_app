@@ -153,7 +153,7 @@ Activa con `[data-palette="envejecido"]`.
 |---|---|---|
 | `--size-hero` | `clamp(96px, 12vw, 180px)` | Número gigante del timer (estilo Aro) |
 | `--size-h1` | `40px` | Títulos de modal (`SessionPrep`, `SessionDone`) |
-| `--size-h2` | `28px` | Títulos de sección en sidebar |
+| `--size-h2` | `28px` | Títulos de sección; el día en la barra lateral |
 | `--size-h3` | `20px` | Subtítulos, nombres de rutina |
 | `--size-body` | `15px` | Texto UI general |
 | `--size-sm` | `13px` | Texto secundario |
@@ -279,6 +279,17 @@ PACE usa un enfoque móvil-primero con **dos breakpoints principales**:
 - **`100vh` + `100dvh`** (fallback + override): usado en `app/main.jsx` raíz y `app/shell/Sidebar.jsx`.
 - **Scroll asimétrico** (sesión 24): home usa `100dvh` puro (4 botones siempre visibles); sidebar usa `min-height: calc(100dvh + 1px)` con `height: auto` para activar auto-hide de la barra del navegador.
 
+### La barra lateral: un paisaje arriba y el día debajo (0.230.0, la «D arriba» de Ez)
+
+- **El dibujo**, detrás del logo y de borde a borde: un motivo recortado de las láminas de la home, distinto cada día y de su
+  estación (`app/shell/Sidebar.lamina.jsx`). Mide unos 126 px y su suelo cae a 160: ahí se apoya la **fecha**, el día en itálica de
+  28 px y el resto en 15. El logo (160 px), su lema y la fecha llevan un halo de `--paper-2` para leerse encima de las rayas.
+- **Debajo, sin rótulos ni cajas:** Hoy en itálica de 17, la siguiente pausa (rótulo de 12, rutina en 20), la semana en cápsulas de
+  5 × 30 y las tres bibliotecas. Entre ellas, un filete de 1 px en `--line-2` que se pierde en las puntas.
+- **El pie:** «Tus rutinas» con «Premium» al otro lado, el último logro con su rótulo, la vaca y la versión. 24 px de margen.
+- **El aire es fijo** (`--aire`, 12 px). Lo que sobra va encima de las bibliotecas; si falta, la columna encoge entera.
+- En el cajón, el mismo dibujo con filas más altas: 44 px las bibliotecas, 40 las del pie y 34 el «+» del agua.
+
 ### La sidebar se escala entera para caber (s181 · v0.113.0)
 
 **Decisión del usuario:** la sidebar tiene que verse **igual en cualquier
@@ -303,9 +314,11 @@ conserva no es un tamaño en píxeles, es la **composición**.
 | alto de ventana | escala | el pie termina a |
 |---|---|---|
 | 1000 | 1 | 18 px del borde |
-| 800 | 0,926 | 18 px |
-| 714 | 0,822 | 18 px |
-| 620 | 0,708 | 18 px |
+| 710 | 1 | 18 px |
+| 640 | 0,910 | 18 px |
+| 620 | 0,880 | 18 px |
+
+Con un día lleno y un logro, desde la 0.230.0: la columna mide 664 px, y cabe entera desde 700 de alto.
 
 #### En el cajón de móvil también, con suelo (s182 · v0.114.0)
 
@@ -332,21 +345,17 @@ las más pequeñas aceptamos un pequeño scroll sin barra»*.
 
 | viewport | escala | fuera de pantalla | el texto de 11 px se ve a |
 |---|---|---|---|
-| 360 × 560 | **0,80** (suelo) | 101 px | 8,8 px |
-| 360 × 640 | **0,80** (suelo) | 21 px (sólo el padding) | 8,8 px |
-| 375 × 667 | 0,809 | **0** | 8,9 px |
-| 390 × 736 | 0,898 | **0** | 9,9 px |
-| 428 × 800 | 0,981 | **0** | 10,8 px |
+| 360 × 560 | **0,80** (suelo) | 45 px | 8,8 px |
+| 360 × 640 | 0,852 | **0** | 9,4 px |
+| 375 × 667 | 0,890 | **0** | 9,8 px |
+| 360 × 740 | 0,994 | **0** | 10,9 px |
 | 375 × 844 | 1 | **0** | 11 px |
 
-**Y de regalo, el aire de la tarjeta «Para ahora» se recorta SÓLO en el cajón**
-(`padding-bottom` 16 → 8): bajo su última línea había 28 px y quedan 20. En
-escritorio ese aire se afinó mirándolo en s180 y **no se toca**, así que la regla
-vive en la hoja y no en `sidebarStyles.accion`, que comparten las dos pieles.
+Con un día lleno y un logro, desde la 0.230.0: el cajón mide 701 px.
 
 **El precio, que se acepta con los ojos abiertos:** los objetivos táctiles
-encogen con todo lo demás. El bloque de la semana pasa de 45 px a **37,1** a
-1280×720 — sobre el mínimo de WCAG 2.2 AA (24×24) pero por debajo de los 44 que
+encogen con todo lo demás. La fila de una biblioteca pasa de 32 px a **28** a
+1280×620 — sobre el mínimo de WCAG 2.2 AA (24×24) pero por debajo de los 44 que
 s180 buscó a propósito. **El chevron de colapsar queda FUERA de la escala** a
 propósito: es un control, no contenido, y s180 lo fijó en 24 px por ese mismo
 criterio.

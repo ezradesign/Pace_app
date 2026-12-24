@@ -136,7 +136,7 @@ test('tocar la parada abierta es «parada», siempre del menú; la tarjeta de la
      pausa» · «Ahora, …»): su fila es otra puerta. */
   await volverAlInicio(page);
   const lateral = page.locator('[data-pace-sidebar]');
-  await expect(lateral).toContainText(/Tu pausa\s*Ahora, /);
+  await expect(lateral).toContainText(/Tu pausa ahora/);
   const plato = await page.evaluate(() => ritmoPlan(getState()).pausa.platos[0].name);
   await lateral.getByRole('button', { name: plato }).click();
   await empezarDesdePreview(page);

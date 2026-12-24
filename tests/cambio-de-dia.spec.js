@@ -57,7 +57,7 @@ async function cincoVasosDeNoche(page, context) {
 async function esJuevesSinVasos(page, plazo) {
   const opciones = plazo ? { timeout: plazo } : undefined;
   await expect(celdaAgua(page), 'la barra lateral sigue con los vasos de ayer').toHaveAttribute('data-cero', '1', opciones);
-  await expect(page.locator('[data-pace-sidebar]').getByText('jue 8 oct', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-pace-sidebar]').locator('[data-pace-sidebar-fecha]')).toHaveText('Jueves8 de octubre');
   const s = await page.evaluate(() => {
     const st = getState();
     return { hoy: st.water.today, dia: st.lastActiveDay, ayer: (st.history.days['2026-10-07'] || {}).waterGlasses };

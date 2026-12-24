@@ -72,7 +72,7 @@ test('4B · cada cápsula de la semana lleva el color del degradado que toca a l
       return { p, hoy, real: getComputedStyle(e).backgroundColor, esperado: prueba(hoy ? tono : 'color-mix(in oklab, ' + tono + ' 62%, var(--paper-2))') };
     });
   });
-  expect(cap.map((c) => c.p)).toEqual(['63%', '25%', '100%', '100%']);
+  expect(cap.map((c) => c.p)).toEqual(['63%', '27%', '100%', '100%']);
   for (const c of cap) expect(c.real, 'la cápsula al ' + c.p + (c.hoy ? ' (hoy)' : '')).toBe(c.esperado);
   expect(cap[1].real, 'GUARD: un día corto y uno largo salen del mismo color').not.toBe(cap[2].real);
 });
