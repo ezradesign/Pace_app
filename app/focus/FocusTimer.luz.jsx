@@ -8,8 +8,7 @@
 
    Se llama en el MISMO punto del render en que estaban sus dos efectos, así que
    el orden de hooks de FocusTimer no cambia. Las curvas (`curvaSuave`,
-   `curvaCaida`) siguen en FocusTimer.support.jsx y llegan por ámbito global;
-   `interpolateRingColor` viaja por window desde TimerDial. */
+   `curvaCaida`) siguen en FocusTimer.support.jsx y llegan por ámbito global. */
 
 const { useEffect: useEffectLuz } = React;
 
@@ -172,23 +171,6 @@ function useLuzHome({ progress, status, running, focusMode }) {
      Importa sobre todo por --pace-on, que es el único que TRANSICIONA (1,6 s,
      registrado con @property): reescribirlo constantemente es pedirle al motor
      que reevalúe una transición hacia el valor en el que ya está. */
-  /* EL TONO DEL ARCO, para que la cola lo herede (s159). Bajo el horizonte no
-     hay tiempo: hay luz. El tramo de recorrido que queda enterrado deja de ser
-     un recorte mudo y tiñe la cola con su propio color, que es lo que cierra la
-     idea de que el aro ES la fuente.
-
-     Se publica desde AQUI y no desde TimerDial a proposito: ese componente lo
-     comparte Caminos, que no tiene horizonte ni sol, y no debe saber que existe
-     la home. `interpolateRingColor` es su funcion y viaja por window.
-
-     Cuantizado a los MISMOS 96 pasos que la hora: es un color mas dentro de los
-     degradados, asi que cada cambio repinta las dos capas igual que --pace-k, y
-     publicarlo por segundo seria pagar 1500 repintados por un tono que se mueve
-     despacio. */
-  const paceArco = (typeof interpolateRingColor === 'function')
-    ? interpolateRingColor(Math.round(progress * 96) / 96, focusMode)
-    : null;
-
   /* EL AVANCE DEL BLOQUE (s193), para que la línea de «A tu ritmo» siga al aro: el
      tramo de ahora se rellena con esto (ritmo.css.jsx, `--pace-bloque`). Solo con
      sesión viva: al completar, `progress` se queda en 1 y ya no hay bloque que
@@ -197,18 +179,18 @@ function useLuzHome({ progress, status, running, focusMode }) {
      bloque de FOCO: la pausa que el aro cuenta con «A tu ritmo» no es un bloque. */
   const paceBloque = haySesion && focusMode === 'foco' ? (Math.round(progress * 96) / 96).toFixed(4) : '0';
 
-  const publicarLuz = (k, i, on, pausado, arco, bloque) => {
+  const publicarLuz = (k, i, on, pausado, bloque) => {
     const home = document.querySelector('[data-pace-home-body]');
     if (!home) return;
     for (const [nombre, valor] of [['--pace-k', k], ['--pace-i', i], ['--pace-on', on],
-                                   ['--pace-pausado', pausado], ['--pace-arco', arco], ['--pace-bloque', bloque]]) {
+                                   ['--pace-pausado', pausado], ['--pace-bloque', bloque]]) {
       if (valor === null) home.style.removeProperty(nombre);
       else if (home.style.getPropertyValue(nombre) !== valor) home.style.setProperty(nombre, valor);
     }
   };
-  useEffectLuz(() => { publicarLuz(paceK, paceI, paceOn, pacePausado, paceArco, paceBloque); },
-    [paceK, paceI, paceOn, pacePausado, paceArco, paceBloque]);
-  useEffectLuz(() => () => { publicarLuz(null, null, null, null, null, null); }, []);
+  useEffectLuz(() => { publicarLuz(paceK, paceI, paceOn, pacePausado, paceBloque); },
+    [paceK, paceI, paceOn, pacePausado, paceBloque]);
+  useEffectLuz(() => () => { publicarLuz(null, null, null, null, null); }, []);
 }
 
 Object.assign(window, { useLuzHome });

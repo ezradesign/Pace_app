@@ -413,40 +413,17 @@ html[data-pace-landing-idioma="en"] #pace-landing [lang="es"] { display: none !i
      núcleos de la paleta clara son por eso tonos cálidos claros y saturados, no
      blancos. En oscuro la regla original sí funciona y se conserva.
 
-     CROMA CONTENIDO (calibración de s158 con el usuario). Estos tonos pasaron
-     por una versión más cargada y se bajaron ~10 % de saturación por dos
-     encargos que apuntan al mismo sitio: el pico de mediodía dominaba la home,
-     y el halo llegaba a leerse como una AMPLIACIÓN DEL ARCO. El arco recorre
-     terracota -> ocre -> oliva (interpolateRingColor, TimerDial.jsx) y comparte
-     franja con estos ámbares; bajando su saturación el halo deja de competir y
-     pasa a acompañar. Arco = información; halo = ambiente. */
-  --sun-dawn-core: rgba(234, 172, 182, 0.50);
-  --sun-dawn-body: rgba(136, 152, 200, 0.42);
-  --sun-noon-core: rgba(252, 218, 158, 0.70);
-  --sun-noon-body: rgba(226, 170, 96, 0.62);
-  --sun-dusk-core: rgba(240, 162, 110, 0.58);
-  --sun-dusk-body: rgba(182, 104, 80, 0.46);
-  --sun-night-core: rgba(136, 156, 200, 0.48);
-  --sun-night-body: rgba(74, 96, 142, 0.45);
-  /* LA SOMBRA DEL SOL (s158). Solo la paleta clara la usa. Sobre papel crema no
-     se puede ser más luminoso que el papel, así que la única forma de que lo
-     iluminado LEA como iluminado es restar donde no llega el sol: es como se
-     pinta la luz. Tono de la familia de la tinta y ligeramente frío, para que
-     el contraste con el ámbar sea de temperatura además de valor. */
-  --sun-shade: rgba(84, 82, 72, 0.13);
-  /* EL BORDE FRÍO (s158). El aire dispersa el azul, así que la luz del sol se
-     enfría en su último tramo antes de morir. No es un quinto par de tokens: la
-     luz se MEZCLA hacia este tono, así que el borde sigue la hora sola — al
-     anochecer, cuando la luz ya es azul, esta mezcla no hace nada, que es
-     justo lo correcto. */
-  --sun-rim: rgba(118, 136, 174, 0.55);
-  /* CUÁNTA LUZ LLEGA ARRIBA (s158). El halo sigue siendo un círculo completo,
-     pero por encima del aro solo hay ~59 px hasta los chips de minutos y ahí la
-     luz competía con ellos. Esto es una caída vertical MUY larga —cruza los
-     536 px de la caja del limbo, o sea un 0,05 % por píxel—, así que atenúa sin
-     dejar frontera ni recorte visible. En oscuro se atenúa menos: allí el papel
-     absorbe y la luz superior no molesta igual. */
-  --sun-top: 0.72;
+     LAS CUATRO, DE LA PALETA TIERRA (Ez, 23 dic. 2026): de la miel a la terracota. Los rosas y los azules
+     de antes no casaban con los paisajes a tinta. El `body` es la luz de detrás del dibujo; el `core`,
+     el filo de las tarjetas. Arco = información; halo = ambiente. */
+  --sun-dawn-core: rgba(240, 208, 150, 0.50);
+  --sun-dawn-body: rgba(232, 198, 128, 0.38);
+  --sun-noon-core: rgba(250, 214, 150, 0.70);
+  --sun-noon-body: rgba(226, 168, 84, 0.44);
+  --sun-dusk-core: rgba(238, 172, 120, 0.58);
+  --sun-dusk-body: rgba(214, 148, 88, 0.42);
+  --sun-night-core: rgba(220, 160, 120, 0.48);
+  --sun-night-body: rgba(200, 132, 92, 0.40);
   /* La sombra que la luz PROYECTA sobre chips y tarjeta. Fría a propósito: una
      sombra es ausencia de luz cálida, no luz de otro color. Y muy baja — PACE
      prohibe las sombras exageradas y el listón del usuario es «que se note si
@@ -616,34 +593,15 @@ html[data-pace-landing-idioma="en"] #pace-landing [lang="es"] { display: none !i
   --hydrate-deep: #719CAE;
   --achievement-deep: #B8934A;
   --premium-deep: #C99A5B;
-  /* Las horas del sol en oscuro (s158). Sobre papel oscuro la misma luz
-     necesita algo más de cuerpo para no desaparecer, y los tonos suben de
-     valor: un azul profundo de paleta clara sobre #1d1a14 sería un agujero
-     negro, no una luz. La noche se resuelve aquí con azules CLAROS y alfa
-     baja — luz de luna, no ausencia de luz.
-
-     La calibración de s158 toca aquí MENOS que en claro, a propósito: el
-     usuario valida esta atmósfera. Solo baja el ámbar del mediodía (~12 %,
-     porque seguía dominando) y SUBEN las dos paradas de la noche, para que el
-     final del ciclo no se quede en un aro verde aislado sobre fondo plano —lo
-     que paso con 0,23 y 0,25: el aro verde flotaba solo—. La noche es el unico
-     momento en que la luz SUBE respecto a la version anterior. */
-  --sun-dawn-core: rgba(233, 186, 188, 0.24);
-  --sun-dawn-body: rgba(150, 168, 208, 0.22);
+  /* Las horas del sol en oscuro: las mismas tierras, más hondas, como la luz de un candil. */
+  --sun-dawn-core: rgba(226, 198, 150, 0.24);
+  --sun-dawn-body: rgba(178, 140, 84, 0.38);
   --sun-noon-core: rgba(255, 248, 226, 0.30);
-  --sun-noon-body: rgba(238, 192, 124, 0.26);
+  --sun-noon-body: rgba(200, 142, 60, 0.42);
   --sun-dusk-core: rgba(240, 178, 126, 0.25);
-  --sun-dusk-body: rgba(204, 124, 90, 0.23);
-  --sun-night-core: rgba(180, 194, 222, 0.31);
-  --sun-night-body: rgba(124, 148, 192, 0.34);
-  /* En oscuro la luz de arriba molesta menos: el papel absorbe y los chips
-     tienen su propio relleno. Se atenua, pero menos que en claro. */
-  --sun-top: 0.80;
-  /* Sin sombra en oscuro, A PROPOSITO y no por olvido: aqui el contraste ya lo
-     da el papel, el usuario valida la atmosfera tal como esta, y restar sobre
-     #1d1a14 solo abriria agujeros negros alrededor del aro. */
-  --sun-shade: rgba(0, 0, 0, 0);
-  --sun-rim: rgba(150, 172, 208, 0.50);
+  --sun-dusk-body: rgba(178, 112, 58, 0.40);
+  --sun-night-core: rgba(214, 160, 124, 0.28);
+  --sun-night-body: rgba(158, 94, 62, 0.40);
   /* La sombra proyectada vale cero aqui: sobre papel oscuro un chip no
      puede proyectar mas oscuridad de la que ya hay. Lo que lo despega es el
      FILO, que si funciona en las dos paletas. */
@@ -774,7 +732,7 @@ html[data-pace-landing-idioma="en"] #pace-landing [lang="es"] { display: none !i
    aplicaba un `hexToRgb` que hacia `slice()` sobre dos digitos por canal.
 
    NO ES TEORIA, se publico y lo cazo la suite: el parser devolvia NaN,
-   `--pace-arco` quedaba invalido y **el degradado entero del bloom del sol caia
+   la luz de la home, que entonces mezclaba el tono del arco, caia **entera
    a `background-image: none`** — o sea que registrar un color de MODULO apagaba
    la atmosfera del Pomodoro. Aislado bisecando familia a familia y despues
    token a token, contra el mismo artefacto servido, y confirmado que era
@@ -2590,6 +2548,7 @@ Object.assign(window.PACE_STRINGS.es, {
   'mini.fin': 'Foco terminado',
   'mini.fin.sub': 'Vuelve a PACE para tu pausa',
   'mini.volver': 'Volver',
+  'mini.ir': 'Ir a PACE',
   'mini.espera.sub': 'Vuelve a PACE para el bloque {n}',
   'mini.abrir': 'Miniventana',
   'mini.abrir.aria': 'Abrir la miniventana, encima de todas las ventanas',
@@ -2812,6 +2771,7 @@ Object.assign(window.PACE_STRINGS.en, {
   'mini.fin': 'Focus done',
   'mini.fin.sub': 'Back to PACE for your break',
   'mini.volver': 'Back',
+  'mini.ir': 'Go to PACE',
   'mini.espera.sub': 'Back to PACE for block {n}',
   'mini.abrir': 'Mini window',
   'mini.abrir.aria': 'Open the mini window, on top of every window',
@@ -7982,7 +7942,7 @@ const LS_KEY = 'pace.state.v2';
 
 
 
-const PACE_VERSION = 'v0.224.0';
+const PACE_VERSION = 'v0.227.0';
 
 
 
@@ -11142,7 +11102,6 @@ function _alCambiarElSistema() {
   const destino = _paletaDelSistema();
   if (!destino) return;
   if (_hayBloqueVivo()) {
-
 
 
 
@@ -28544,7 +28503,6 @@ Object.assign(window, { MinutesPicker, TimerVisualization, TimerBar, TimerAnalog
 
 
 
-
 const { useEffect: useEffectLuz } = React;
 
 function useLuzHome(_ref) {let { progress, status, running, focusMode } = _ref;
@@ -28712,37 +28670,20 @@ function useLuzHome(_ref) {let { progress, status, running, focusMode } = _ref;
 
 
 
-
-
-
-
-
-
-
-  const paceArco = typeof interpolateRingColor === 'function' ?
-  interpolateRingColor(Math.round(progress * 96) / 96, focusMode) :
-  null;
-
-
-
-
-
-
-
   const paceBloque = haySesion && focusMode === 'foco' ? (Math.round(progress * 96) / 96).toFixed(4) : '0';
 
-  const publicarLuz = (k, i, on, pausado, arco, bloque) => {
+  const publicarLuz = (k, i, on, pausado, bloque) => {
     const home = document.querySelector('[data-pace-home-body]');
     if (!home) return;
     for (const [nombre, valor] of [['--pace-k', k], ['--pace-i', i], ['--pace-on', on],
-    ['--pace-pausado', pausado], ['--pace-arco', arco], ['--pace-bloque', bloque]]) {
+    ['--pace-pausado', pausado], ['--pace-bloque', bloque]]) {
       if (valor === null) home.style.removeProperty(nombre);else
       if (home.style.getPropertyValue(nombre) !== valor) home.style.setProperty(nombre, valor);
     }
   };
-  useEffectLuz(() => {publicarLuz(paceK, paceI, paceOn, pacePausado, paceArco, paceBloque);},
-  [paceK, paceI, paceOn, pacePausado, paceArco, paceBloque]);
-  useEffectLuz(() => () => {publicarLuz(null, null, null, null, null, null);}, []);
+  useEffectLuz(() => {publicarLuz(paceK, paceI, paceOn, pacePausado, paceBloque);},
+  [paceK, paceI, paceOn, pacePausado, paceBloque]);
+  useEffectLuz(() => () => {publicarLuz(null, null, null, null, null);}, []);
 }
 
 Object.assign(window, { useLuzHome });
@@ -31455,6 +31396,18 @@ Object.assign(window, { paceSobreApuntar, paceSobreLista, paceSobreHoy, PaceSobr
      es, en — las líneas, de una en una y cortas. */
 
 const PACE_NOVEDADES = [
+{
+  id: 'miniventana-paisaje',
+  desde: '2026-12-24',
+  es: [
+  'En el ordenador, la miniventana del Foco lleva ahora el paisaje de la hora, y su luz avanza con el bloque.',
+  'Acerca el ratón para pausar y toca la hora para volver a PACE.'],
+
+  en: [
+  'On your computer, the Focus mini window now shows the landscape of the hour, and its light moves along with the block.',
+  'Hover to pause, and click the time to go back to PACE.']
+
+},
 {
   id: 'paisajes-a-tinta',
   desde: '2026-12-23',
@@ -34898,6 +34851,107 @@ Object.assign(window, { useTituloCuenta, paceTituloCuenta, paceTabTerminado, pac
 
 
 
+const PACE_MINI_LUCES = [
+[0, '#BC8A5A'], [5.5, '#BC8A5A'], [7.5, '#EBC59C'], [10, '#EFC47C'], [13, '#EDBB52'], [15.5, '#EDB458'],
+[18.5, '#D9774A'], [20, '#CB7450'], [21.5, '#BC8A5A'], [24, '#BC8A5A']];
+
+function paceMiniLuz(fecha) {
+  const h = fecha.getHours() + fecha.getMinutes() / 60;
+  let i = 1;
+  while (i < PACE_MINI_LUCES.length - 1 && h >= PACE_MINI_LUCES[i][0]) i++;
+  const [h0, c0] = PACE_MINI_LUCES[i - 1],[h1, c1] = PACE_MINI_LUCES[i];
+  const k = Math.round(100 * (h - h0) / (h1 - h0));
+  return 'color-mix(in oklab, ' + c0 + ', ' + c1 + ' ' + k + '%)';
+}
+
+const PACE_MINI_CSS = `
+.mini {
+  --alto-lam: min(136vh, 47vw);
+  --baja: .11;
+  --fuerza: 58%;
+  position: relative; height: 100%; overflow: hidden; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 14px 2px 18px; background: var(--paper); color: var(--ink); font-family: var(--font-ui);
+}
+[data-palette="oscuro"] .mini { --fuerza: 44%; }
+.mini[data-parada] { --fuerza: 24%; }
+.mini[data-fin] { --fuerza: 40%; }
+
+/* La luz, detrás del dibujo */
+.mini::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle max(112vh, 40vw) at calc(14% + var(--mini-hecho) * 74%) 78%,
+    color-mix(in srgb, var(--mini-luz) var(--fuerza), transparent), transparent);
+}
+/* El dibujo, a la derecha y fundido antes de llegar a la hora. Sin --escena no hay nada que pintar:
+   sin el respaldo, la tinta taparía la ventana entera. */
+.mini::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .78;
+  background: linear-gradient(90deg, transparent 44%, var(--tinta-paisaje) 74%);
+  -webkit-mask: var(--escena, linear-gradient(transparent, transparent)) right 2px bottom calc(var(--alto-lam) * var(--baja) * -1) / auto var(--alto-lam) no-repeat;
+  mask: var(--escena, linear-gradient(transparent, transparent)) right 2px bottom calc(var(--alto-lam) * var(--baja) * -1) / auto var(--alto-lam) no-repeat;
+  transition: opacity 400ms var(--ease);
+}
+[data-palette="oscuro"] .mini::after { opacity: .5; }
+.mini[data-parada]::after, .mini[data-frase]::after { opacity: .26; }
+
+.mini-texto {
+  position: relative; z-index: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; font-family: inherit;
+}
+button.mini-texto { cursor: pointer; }
+.mini-hora {
+  font-family: var(--font-display); font-style: italic; font-weight: 500; line-height: 1; white-space: nowrap;
+  font-size: clamp(32px, min(43vh, 15vw), 120px); font-variant-numeric: lining-nums tabular-nums;
+}
+.mini[data-frase] .mini-hora { font-size: clamp(21px, min(25vh, 8.4vw), 60px); }
+.mini[data-fin] .mini-hora { color: var(--breathe-deep); }
+.mini-sub { font-size: 12px; line-height: 1.25; color: var(--ink-3); white-space: nowrap; }
+
+.mini-boton {
+  position: relative; z-index: 1; flex-shrink: 0; border: 0; border-radius: 999px; padding: 6px 15px 7px; cursor: pointer;
+  font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 16px; line-height: 1.2;
+}
+.mini-seguir { background: var(--focus-cta); color: var(--paper); }
+.mini-volver { background: var(--breathe-deep); color: var(--paper); }
+/* «Pausar» aparece al acercar el ratón o al llegar con el teclado; donde no hay ratón, está siempre. */
+.mini-pausar {
+  position: relative; z-index: 1; flex-shrink: 0; width: 38px; height: 38px; padding: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; border: 1px solid var(--line); background: var(--hoja, var(--paper)); color: var(--ink-2);
+  opacity: 0; transition: opacity 180ms var(--ease);
+}
+.mini:hover .mini-pausar, .mini-pausar:focus-visible { opacity: 1; }
+@media (hover: none) { .mini-pausar { opacity: 1; } }
+.mini button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Lo que lleva hecho el bloque */
+.mini > i {
+  position: absolute; left: 0; bottom: 0; z-index: 1; width: 100%; height: 2px; background: var(--mini-arco);
+  transform: scaleX(var(--mini-hecho)); transform-origin: left;
+}
+@media (prefers-reduced-motion: reduce) { .mini::after, .mini-pausar { transition: none; } }
+`;
+
+Object.assign(window, { PACE_MINI_CSS, paceMiniLuz });
+;Object.assign(window, { paceMiniLuz });
+})();
+</script>
+  <script>
+;(function () {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -34918,7 +34972,9 @@ Object.assign(window, { useTituloCuenta, paceTituloCuenta, paceTabTerminado, pac
 
 const { useEffect: useEffectMini, useState: useStateMini } = React;
 
-const PACE_MINI_TAM = { width: 300, height: 84 };
+
+
+const PACE_MINI_TAM = { width: 300, height: 104, disallowReturnToOpener: true };
 let _paceMini = { win: null, root: null, props: null, cerrandoYo: false };
 
 function paceMiniPuede() {
@@ -34928,6 +34984,8 @@ function paceMiniAbierta() {return !!_paceMini.win;}
 function paceMiniAvisar() {try {window.dispatchEvent(new CustomEvent('pace:mini'));} catch (e) {}}
 function paceMiniPintar() {
   if (!_paceMini.root || !_paceMini.props) return;
+
+  try {_paceMini.win.document.documentElement.setAttribute('data-palette', document.documentElement.getAttribute('data-palette') || '');} catch (e) {}
   try {_paceMini.root.render(React.createElement(MiniTira, _paceMini.props));} catch (e) {}
 }
 function paceMiniCerrar() {
@@ -34962,6 +35020,12 @@ function paceMiniVestir(w) {
   Array.prototype.forEach.call(document.documentElement.attributes, (atr) => {
     try {d.documentElement.setAttribute(atr.name, atr.value);} catch (e) {}
   });
+
+  ['zoom', '--pace-vh', '--pace-dvh'].forEach((p) => d.documentElement.style.removeProperty(p));
+  d.documentElement.removeAttribute('data-pace-lienzo');
+  const css = d.createElement('style');
+  css.textContent = PACE_MINI_CSS;
+  d.head.appendChild(css);
   d.title = 'PACE';
   d.documentElement.style.height = '100%';
   d.body.style.cssText = 'margin:0;height:100%;overflow:hidden;background:var(--paper);';
@@ -35003,20 +35067,7 @@ function paceMiniQueda(p) {
   return p.total;
 }
 
-const miniTiraStyles = {
-  caja: { position: 'relative', height: '100%', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12,
-    padding: '0 14px', fontFamily: 'var(--font-ui)', color: 'var(--ink)', background: 'var(--paper)', overflow: 'hidden' },
-  cajaFin: { background: 'var(--breathe-soft)' },
-  txt: { display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minWidth: 0 },
-  hora: { fontFamily: 'var(--font-display)', fontStyle: 'italic', fontWeight: 400, fontSize: 30, lineHeight: 1,
-    fontVariantNumeric: 'tabular-nums', color: 'var(--ink)' },
-  horaFin: { fontSize: 22, color: 'var(--breathe-deep)' },
-  sub: { fontSize: 12, color: 'var(--ink-3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  boton: { flexShrink: 0, border: '1px solid var(--line)', background: 'var(--paper-2)', color: 'var(--ink-2)',
-    borderRadius: 999, padding: '5px 12px', fontFamily: 'var(--font-ui)', fontSize: 12, cursor: 'pointer' },
-  botonFin: { background: 'var(--breathe-deep)', borderColor: 'var(--breathe-deep)', color: 'var(--paper)' },
-  linea: { position: 'absolute', left: 0, bottom: 0, height: 3, background: 'var(--focus)' }
-};
+function paceMiniVolver() {try {window.focus();} catch (e) {}}
 
 function MiniTira(p) {
   const { t } = p;
@@ -35024,34 +35075,36 @@ function MiniTira(p) {
   const queda = paceMiniQueda(p);
   const hecho = fin ? 1 : p.total > 0 ? Math.min(1, Math.max(0, 1 - queda / p.total)) : 0;
   const dos = (n) => (n < 10 ? '0' : '') + n;
-  const color = fin ? 'var(--breathe)' : 'var(--focus)';
-  const r = 18.5,vuelta = 2 * Math.PI * r;
   const etiqueta = p.modo === 'foco' ? t('focus.mode.focus') : p.modo === 'pausa' ? t('focus.mode.pause') : t('focus.mode.long');
 
 
 
 
   const espera = !fin && p.espera ? p.espera : null;
+  const parada = p.status === 'paused';
   let boton = null;
-  if (fin || espera) boton = React.createElement("button", { type: "button", style: { ...miniTiraStyles.boton, ...miniTiraStyles.botonFin }, onClick: () => {try {window.focus();} catch (e) {}} }, t('mini.volver'));else
+  if (fin || espera) boton = React.createElement("button", { type: "button", className: "mini-boton mini-volver", onClick: paceMiniVolver }, t('mini.volver'));else
   if (p.ritmo) boton = null;else
-  if (p.status === 'running') boton = React.createElement("button", { type: "button", style: miniTiraStyles.boton, onClick: p.onPausar }, t('focus.pause'));else
-  if (p.status === 'paused') boton = React.createElement("button", { type: "button", style: miniTiraStyles.boton, onClick: p.onSeguir }, t('focus.continue'));
+  if (p.status === 'running') boton = React.createElement("button", { type: "button", className: "mini-pausar", "aria-label": t('focus.pause'), title: t('focus.pause'), onClick: p.onPausar },
+  React.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", "aria-hidden": "true" }, React.createElement("path", { d: "M4 2v8M8 2v8", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round" }))
+  );else
+  if (parada) boton = React.createElement("button", { type: "button", className: "mini-boton mini-seguir", onClick: p.onSeguir }, t('focus.continue'));
+  const texto = React.createElement(React.Fragment, null,
+  React.createElement("span", { className: "mini-hora" }, fin ? t('mini.fin') : espera ? espera.titulo : dos(Math.floor(queda / 60)) + ':' + dos(queda % 60)),
+  React.createElement("span", { className: "mini-sub" }, fin ? t('mini.fin.sub') : espera ? t('mini.espera.sub').replace('{n}', espera.n) : etiqueta + (p.modo === 'foco' && p.ciclo ? ' · ' + p.ciclo : ''))
+  );
+
+
+  const ahora = new Date();
   return (
-    React.createElement("div", { "data-pace-mini": true, "data-fin": fin ? '' : undefined, style: fin ? { ...miniTiraStyles.caja, ...miniTiraStyles.cajaFin } : miniTiraStyles.caja },
-    React.createElement("svg", { width: "40", height: "40", viewBox: "0 0 40 40", "aria-hidden": "true", style: { flexShrink: 0 } },
-    React.createElement("circle", { cx: "20", cy: "20", r: r, fill: "none", stroke: "var(--line)", strokeWidth: "1.5" }),
-    React.createElement("circle", { cx: "20", cy: "20", r: r, fill: "none", stroke: color, strokeWidth: "3", strokeLinecap: "round",
-      strokeDasharray: (vuelta * hecho).toFixed(1) + ' ' + vuelta.toFixed(1), transform: "rotate(-90 20 20)" })
-    ),
-    React.createElement("div", { style: miniTiraStyles.txt },
-    React.createElement("span", { style: fin || espera ? { ...miniTiraStyles.hora, ...miniTiraStyles.horaFin } : miniTiraStyles.hora },
-    fin ? t('mini.fin') : espera ? espera.titulo : dos(Math.floor(queda / 60)) + ':' + dos(queda % 60)
-    ),
-    React.createElement("span", { style: miniTiraStyles.sub }, fin ? t('mini.fin.sub') : espera ? t('mini.espera.sub').replace('{n}', espera.n) : etiqueta + (p.modo === 'foco' && p.ciclo ? ' · ' + p.ciclo : ''))
-    ),
+    React.createElement("div", { className: "mini", "data-pace-mini": true, "data-fin": fin ? '' : undefined, "data-frase": fin || espera ? '' : undefined, "data-parada": parada ? '' : undefined,
+      "data-pace-escena": typeof paceEscenaDe === 'function' ? paceEscenaDe(ahora) : undefined,
+      style: { '--mini-luz': fin ? 'var(--breathe)' : paceMiniLuz(ahora), '--mini-hecho': hecho.toFixed(4), '--mini-arco': fin ? 'var(--breathe)' : interpolateRingColor(hecho, p.modo) } },
+    fin || espera ?
+    React.createElement("div", { className: "mini-texto" }, texto) :
+    React.createElement("button", { type: "button", className: "mini-texto", title: t('mini.ir'), onClick: paceMiniVolver }, texto),
     boton,
-    React.createElement("span", { style: { ...miniTiraStyles.linea, width: (hecho * 100).toFixed(1) + '%', background: color } })
+    React.createElement("i", { "aria-hidden": "true" })
     ));
 
 }
@@ -35071,7 +35124,7 @@ function useMiniventana(props) {
 }
 
 Object.assign(window, { useMiniventana, paceMiniAbrir, paceMiniAlEmpezar, paceMiniPuede, MiniTira });
-;Object.assign(window, { paceMiniPuede, paceMiniAbierta, paceMiniAvisar, paceMiniPintar, paceMiniCerrar, paceMiniApuntar, paceMiniAlEmpezar, paceMiniVestir, paceMiniAbrir, paceMiniQueda, MiniTira, useMiniventana });
+;Object.assign(window, { paceMiniPuede, paceMiniAbierta, paceMiniAvisar, paceMiniPintar, paceMiniCerrar, paceMiniApuntar, paceMiniAlEmpezar, paceMiniVestir, paceMiniAbrir, paceMiniQueda, paceMiniVolver, MiniTira, useMiniventana });
 })();
 </script>
   <script>
@@ -35507,17 +35560,7 @@ function FocusTimer(_ref) {let { onFinish } = _ref;
     React.createElement("div", { "aria-hidden": "true", style: { height: 26 } }),
 
 
-
-
-
-
-
-
     React.createElement("div", { style: focusStyles.timerWrap, "data-pace-timer-wrap": true, "data-pace-modo": state.focusMode },
-
-
-
-
 
 
 
@@ -54901,7 +54944,6 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
 
 
 
-
   const HORAS = [
   { core: 'var(--sun-dawn-core)', body: 'var(--sun-dawn-body)' },
   { core: 'var(--sun-noon-core)', body: 'var(--sun-noon-body)' },
@@ -54941,21 +54983,11 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
 
 
 
-  const BORDE = puedeMezclar ?
-  'color-mix(in oklab, ' + LUZ + ' 58%, var(--sun-rim))' :
-  LUZ;
-
-
-
-
-
-
 
   if (puedeK && typeof CSS !== 'undefined' && CSS.registerProperty) {
     try {
       CSS.registerProperty({ name: '--pace-luz', syntax: '<color>', inherits: true, initialValue: 'transparent' });
       CSS.registerProperty({ name: '--pace-nucleo', syntax: '<color>', inherits: true, initialValue: 'transparent' });
-      CSS.registerProperty({ name: '--pace-borde', syntax: '<color>', inherits: true, initialValue: 'transparent' });
 
 
 
@@ -54975,7 +55007,7 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
     } catch (e) {}
   }
 
-  window.paceAtmosferaLuz = { puedeMezclar, puedeK, grano, LUZ, NUCLEO, BORDE };
+  window.paceAtmosferaLuz = { puedeMezclar, puedeK, grano, LUZ, NUCLEO };
 })();
 })();
 </script>
@@ -54985,141 +55017,19 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
    Copyright © 2026 ezradesign
    Licensed under the Elastic License 2.0 — see LICENSE
 
-   _responsive.atmosfera.js — EL JS QUE COMPONE LA LUZ DE LA HOME.
-   Cortado de `_responsive.js` en s163, al llegar aquel a 1132 líneas: más del
-   doble del límite de la regla nº 1 de CLAUDE.md, y el archivo donde más caro
-   sale equivocarse (la trampa del backtick ha abortado el build en s139, s156,
-   s157, s158 y s162).
+   _responsive.atmosfera.js — LOS DEGRADADOS Y LAS MÁSCARAS DE LA HOME.
+   Compone, como cadenas, la luz que pasa detrás del paisaje y las dos nieblas en que se disuelve el
+   anillo; las hojas de `_responsive.js` y `_responsive.sol.js` las interpolan. Aquí no hay ni una regla
+   CSS. Publica un solo objeto, `window.paceAtmosfera`.
 
-   QUÉ HACE: construir, como CADENAS, los degradados y las máscaras que la hoja
-   de `_responsive.js` interpola — el halo, el limbo, el bloom, el horizonte y
-   las cuatro paradas de color de la hora. Aquí no hay ni una regla CSS: hay
-   composición de valores. Se separó por eso, no por tamaño.
-
-   QUÉ PUBLICA: `window.paceAtmosfera`, con los TRECE nombres que la hoja
-   interpola y ni uno más (la lista se comprobó contra las 22 interpolaciones
-   reales del template literal). Todo lo demás —`puedeMezclar`, `mezcla`,
-   `conArco`, `dd`, `HORAS`, `LIMBO`, `BLOOM`, `RAMPA`…— es andamio interno y se
-   queda dentro: si algún día la hoja necesita uno, se añade aquí a la vista.
-
-   UN OBJETO Y NO TRECE GLOBALES a propósito: son piezas de UN mecanismo, y
-   trece nombres sueltos en `window` compiten con el resto de la app por un
-   espacio que ya tiene 445 inquilinos.
-
-   ORDEN DE CARGA: ANTES de `_responsive.js`, que las desestructura EN EL CUERPO
-   del módulo para armar su hoja. Si se invierte, la hoja se inyecta con
-   `undefined` dentro de los degradados. */
+   ORDEN DE CARGA: después de `_responsive.luz.js` (el color) y antes de `_responsive.sol.js` y
+   `_responsive.js`, que lo desestructuran al cargar: si se invierte, la hoja lleva `undefined`. */
 
 (function paceAtmosferaCss() {
   if (typeof document === 'undefined') return;
   if (window.paceAtmosfera) return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  const { puedeMezclar, grano, LUZ, NUCLEO, BORDE } = window.paceAtmosferaLuz || {};
-
-  const NUC = 'var(--pace-nucleo)';
-  const CUE = 'var(--pace-luz)';
-  const BOR = 'var(--pace-borde)';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  const SOMBRA = 'var(--sun-shade)';
-  const mezcla = (p, tono) => puedeMezclar ?
-  'color-mix(in srgb, ' + tono + ' ' + p + '%, transparent)' :
-  p >= 45 ? tono : 'transparent';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  const ARCO = 'var(--pace-arco, ' + BOR + ')';
-  const conArco = (p, base) => puedeMezclar ?
-  'color-mix(in oklab, ' + mezcla(p, base) + ' 75%, ' + mezcla(Math.round(p * 0.55), ARCO) + ')' :
-  mezcla(p, base);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  const LIMBO_R = 0.66;
-
-
-
+  const { puedeMezclar, grano, LUZ, NUCLEO } = window.paceAtmosferaLuz || {};
 
   const dd = (f) => 'calc(var(--pace-dial-d) * ' + f + ')';
 
@@ -55131,10 +55041,32 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
 
 
 
+  const LUZ_ANCHO = 2.3;
+  const LUZ_ARRIBA = 0.42;
+  const LUZ_RADIO = 1.12;
+  const LUZ_PIE = 0.34;
 
-  const LUZ_TECHO = 0.52;
-  const LUZ_PLENO = 0.24;
-  const LUZ_COLA = 0.22;
+  const CAIDA = [[40, 1], [54, 0.72], [70, 0.36], [86, 0.11], [100, 0]];
+
+
+  const TECHO = [[0.24, 0], [0.32, 0.08], [0.40, 0.38], [0.50, 0.80], [0.62, 1]];
+
+  const radial = (tono) => 'radial-gradient(circle ' + dd(LUZ_RADIO) + ' at 50% ' + dd((LUZ_ARRIBA + 0.5).toFixed(3)) + ', ' +
+  CAIDA.map(function (p) {return tono(p[1]) + ' ' + p[0] + '%';}).join(', ') + ')';
+  const luzFondo = radial(function (f) {
+    if (f === 0) return 'transparent';
+    if (f === 1) return 'var(--pace-luz)';
+    return puedeMezclar ? 'color-mix(in srgb, var(--pace-luz) ' + Math.round(f * 100) + '%, transparent)' :
+    f > 0.5 ? 'var(--pace-luz)' : 'transparent';
+  });
+
+
+  const luzMascaras = radial(function (f) {return f === 0 ? 'transparent' : '#000';}) + ', ' +
+  'linear-gradient(180deg, ' + TECHO.map(function (p) {
+    return 'rgb(0 0 0 / ' + p[1] + ') ' + dd(p[0]);
+  }).join(', ') + '), ' +
+  'linear-gradient(0deg, transparent 0px, #000 ' + dd(LUZ_PIE) + ')';
+
 
 
 
@@ -55150,215 +55082,6 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
   const CURVA_NIEBLA = [[1, 1], [0.72, 0.94], [0.46, 0.74], [0.26, 0.44], [0.12, 0.18], [0, 0]];
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-  const CURVA_TECHO = [[0.585, 0], [0.566, 0.10], [0.546, 0.30], [0.524, 0.58],
-  [0.500, 0.82], [0.470, 0.95]];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  const LIMBO = [
-  ['30.3%', 'transparent', 'rgba(0,0,0,0)'],
-  ['66.0%', 'transparent', 'rgba(0,0,0,0)'],
-  ['71.0%', mezcla(30, NUC), 'rgba(0,0,0,0.30)'],
-  ['76.5%', NUC, '#000'],
-  ['80.0%', CUE, '#000'],
-  ['85.0%', mezcla(62, CUE), 'rgba(0,0,0,0.62)'],
-  ['88.8%', mezcla(32, BOR), 'rgba(0,0,0,0.32)'],
-  ['92.0%', mezcla(14, BOR), 'rgba(0,0,0,0.14)'],
-  ['95.2%', 'transparent', 'rgba(0,0,0,0)']];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  const limboCon = (i) => 'radial-gradient(circle farthest-side, ' +
-  LIMBO.map((p) => p[i] + ' ' + p[0]).join(', ') + ')';
-
-
-
-
-
-
-
-
-
-
-
-
-
-  const menosArriba = 'linear-gradient(180deg, transparent 0px, ' +
-  CURVA_TECHO.map(function (p) {
-    return 'rgb(0 0 0 / ' + p[1] + ') ' + dd((LIMBO_R - p[0]).toFixed(4));
-  }).join(', ') +
-  ', rgb(0 0 0 / var(--sun-top, 1)) ' + dd((LIMBO_R - LUZ_PLENO).toFixed(4)) +
-  ', #000 68%)';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  const BLOOM_W = 2.2;
-
-
-
-
-
-
-
-  const BLOOM_CENTRO = 0.509;
-  const BLOOM_COLA = 0.75;
-  const BLOOM_R = 0.77;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  const DESDE_ARRIBA = (extra, conHorizonte) => 'calc(var(--pace-dial-d) * ' +
-  (BLOOM_CENTRO + extra).toFixed(3) + (conHorizonte ? ' - var(--pace-corte))' : ')');
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  const BLOOM = [
-  ['0%', 'transparent', 'rgba(0,0,0,0)'],
-  ['44%', 'transparent', 'rgba(0,0,0,0)'],
-  ['50%', mezcla(45, CUE), 'rgba(0,0,0,0.45)'],
-  ['58%', CUE, '#000'],
-  ['74%', mezcla(60, CUE), 'rgba(0,0,0,0.60)'],
-
-
-
-
-
-
-
-
-
-
-
-
-
-  ['85%', conArco(50, BOR), 'rgba(0,0,0,0.50)'],
-  ['92%', conArco(28, BOR), 'rgba(0,0,0,0.28)'],
-  ['96%', mezcla(16, SOMBRA), 'rgba(0,0,0,0.16)'],
-  ['100%', 'transparent', 'rgba(0,0,0,0)']];
-
-  const bloomCon = (i) => 'radial-gradient(circle ' + dd(BLOOM_R) +
-  ' at 50% ' + dd(BLOOM_CENTRO) + ', ' +
-  BLOOM.map((p) => p[i] + ' ' + p[0]).join(', ') + ')';
-
-
-
-
-
-
-
-
-  const direccion = 'linear-gradient(180deg, transparent 0px, ' +
-  'transparent ' + DESDE_ARRIBA(-0.5, false) + ', ' +
-  'rgba(0,0,0,0.34) calc(var(--pace-dial-d) * ' + BLOOM_CENTRO.toFixed(3) +
-  ' - var(--pace-corte) * 0.5), ' +
-  '#000 ' + DESDE_ARRIBA(0.5, true) + ')';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   const nieblaCon = (largo) => 'linear-gradient(180deg, #000 0px, ' +
   CURVA_NIEBLA.map(function (p) {
     return 'rgb(0 0 0 / ' + p[1] + ') calc(100% - var(--pace-corte) - ' +
@@ -55371,32 +55094,9 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
   const horizonte = nieblaCon(NIEBLA_ARCO);
   const horizontePista = nieblaCon(NIEBLA_PISTA);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  const colaEn = (centro) => 'linear-gradient(180deg, #000 0px, ' +
-  '#000 calc(' + dd((centro + 0.5).toFixed(4)) + ' - var(--pace-corte)), ' +
-  'transparent calc(' + dd((centro + 0.5 + LUZ_COLA).toFixed(4)) + ' - var(--pace-corte)))';
-  const colaLimbo = colaEn(LIMBO_R);
-  const colaBloom = colaEn(BLOOM_CENTRO);
-
-
   window.paceAtmosfera = {
-    LUZ, NUCLEO, BORDE, horizonte, grano,
-    horizontePista,
-    LIMBO_R, limboCon, menosArriba, colaLimbo,
-    BLOOM_W, BLOOM_CENTRO, BLOOM_COLA, bloomCon, direccion, colaBloom
+    LUZ, NUCLEO, grano, horizonte, horizontePista,
+    LUZ_ANCHO, LUZ_ARRIBA, luzFondo, luzMascaras
   };
 })();
 })();
@@ -55409,61 +55109,15 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
 
 
 
-
-
 (function paceResponsiveSolCss() {
   if (typeof document === 'undefined') return;
-  const { LUZ, NUCLEO, BORDE, grano, LIMBO_R, limboCon, menosArriba, colaLimbo, BLOOM_W, BLOOM_CENTRO, BLOOM_COLA, bloomCon, direccion, colaBloom } = window.paceAtmosfera || {};
+  const { LUZ, NUCLEO, grano, LUZ_ANCHO, LUZ_ARRIBA, luzFondo, luzMascaras } = window.paceAtmosfera || {};
   window.paceResponsiveSolCss = `
-    /* ===================================================================
-       EL SOL DE LA HOME (s158) — REEMPLAZA la atmósfera de s156 y la de s157.
-
-       EL MODELO: el aro no TIENE una atmósfera, el aro ES una fuente de luz.
-       La home no lleva decoración permanente; lleva superficies que reflejan
-       esa luz. La hora del día la marcan los segundos del Pomodoro.
-
-       POMODORO PARADO = CERO ATMÓSFERA. No es «frío y tenue»: es NADA. La home
-       en reposo queda limpia, sin halo de ningún color, porque --pace-on vale 0
-       y las dos capas se apagan enteras. Por eso desaparece el apagado por
-       animación a los 5 minutos de s157, que se diseñó para un reposo CON luz.
-
-       QUÉ FALLABA ANTES.
-       · s156 metía la luz DENTRO del marco del aro: un radial cuyo máximo caía
-         detrás del número (28,6 de desviación en el centro, 0 en el borde: una
-         MANCHA), y como el marco lleva clip-path moría en una arista recta.
-       · s157 sacó la luz del recorte pero dejó el ámbar ESCRITO A FUEGO en la
-         capa de suelo, la de mayor superficie: de ahí «se ve halo con el
-         Pomodoro parado» y «el color siempre parece el mismo». Y su corona
-         única tenía que morir por arriba para no chocar con el borde que
-         recorta, de ahí «es un sol raro, no da luz por todas sus partes».
-
-       QUÉ HACE AHORA: dos capas, y las DOS beben del mismo par de tokens.
-       1. LIMBO — corona corta y simétrica en los 360 grados, que abraza el aro.
-       2. BLOOM — derrame amplio y direccional, solo hacia abajo, naciendo en el
-          horizonte y llegando al Camino sugerido.
-       Alcance largo solo donde hay sitio; ver la nota de los 59 px arriba.
-
-       SOLO PINTAN FONDOS. Las dos viven en z-index 0 dentro de
-       [data-pace-timer-wrap]; las pills, la tarjeta, los chips y el texto van
-       por encima y no se tiñen. El interior del aro tampoco: el limbo muere
-       hacia dentro muy antes del número y la máscara del bloom es cero por
-       encima del centro del aro.
-
-       EL ESTADO NUNCA SE COMUNICA SOLO CON ESTO — el número, el texto del CTA y
-       «Reiniciar bloque» ya lo dicen. La luz solo lo acompaña.
-       =================================================================== */
-    /* LA LUZ SE DECLARA EN LA HOME ENTERA, no en el contenedor del aro: desde
-       s158 también la consumen los chips de Actividades y la tarjeta de Camino,
-       que son HERMANOS del bloque del temporizador. Los dos numeros de los que
-       depende los publica FocusTimer en ESTE MISMO nodo,
-       por el mismo motivo. Una sola fuente para toda la home. */
+    /* POMODORO PARADO = NADA DE LUZ. Con un bloque vivo, una sola capa ancha DEBAJO de la tinta del
+       paisaje: la ilumina en vez de taparla. El estado nunca se comunica solo con esto. */
     [data-pace-home-body] {
       --pace-luz: ${LUZ};
       --pace-nucleo: ${NUCLEO};
-      --pace-borde: ${BORDE};
-      /* AQUI VIVIA --pace-abre (s158-s183): se retiro en s184 al recortar el
-         arco, porque era el mando de un desvanecido sin nada que desvanecer. El
-         porque, en la constante «horizonte» de _responsive.atmosfera.js. */
       /* La recogida de la pausa, resuelta en UN solo sitio: el interruptor lo
          publica FocusTimer y lo interpola la transicion de abajo; la
          profundidad la pone el papel. Con pausado=0 vale 1 (luz entera) y con
@@ -55477,25 +55131,8 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
          s157. El escalon de color salta, y no se ve. */
       transition: --pace-on 1600ms var(--ease), --pace-pausado 500ms var(--ease);
     }
-    /* EL FUNDIDO DE 1,6 s no vive aquí: lo lleva --pace-on, que se interpola en
-       la home. Terminar una sesión es el único momento en que la atmósfera pasa
-       de existir a no existir, y un corte en el mismo frame en que el número
-       llega a 00:00 se lee como un interruptor; 1,6 s se lee como la última luz
-       yéndose. No son los 640 ms de --dur-slow a propósito: eso es la velocidad
-       de un cambio de estado de la UI, y esto es el anochecer.
-
-       EL CONTENEDOR NO LLEVA OPACITY, y eso NO es un descuido: una opacidad
-       menor que 1 crea un grupo de AISLAMIENTO, y sus hijos dejarían de poder
-       fundirse con el papel. Con mix-blend-mode debajo, eso habría convertido
-       soft-light en un no-op silencioso — la capa mezclándose contra el vacío
-       en vez de contra la home. La opacidad baja a cada pseudo, donde afecta a
-       la capa pero no la aísla de su propio fondo. */
-    /* EL CONTENEDOR ES SOLO UN ANCLA y mide lo que el aro, ni un pixel mas.
-       Media 2 D y era EL QUE DESBORDABA: su borde inferior caia en cy + D, o sea
-       12 px por debajo del contenedor de scroll, y eso eran 12 px de arrastre
-       que HEAD no tiene. Sus dos capas se dimensionan solas y ninguna necesita
-       que el padre sea grande: el limbo mide 1,32 D y el bloom 2,2 x 1,42 D,
-       los dos posicionados desde este centro. */
+    /* EL ANCLA mide lo que el aro y no se recorta. El z-index negativo la deja detrás del paisaje, que
+       es el ::before de main-content con z-index 0. */
     [data-pace-sun] {
       position: absolute;
       left: 50%;
@@ -55504,101 +55141,33 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
       height: var(--pace-dial-d);
       transform: translate(-50%, -50%);
       pointer-events: none;
-      z-index: 0;
+      z-index: -1;
     }
-    /* La luz se compone en NORMAL, sin modo de mezcla, y esto se decidió
-       midiendo: entre el sol y el papel hay dos grupos de aislamiento —el propio
-       [data-pace-sun] (lleva transform) y [data-pace-main-content] (contexto de
-       apilado permanente por pace-module-in con fill:both)—, así que cualquier
-       mix-blend-mode se funde contra el vacío. Medido: normal, soft-light y
-       screen daban el mismo pico. Romper ese aislamiento exigiría tocar la
-       entrada compartida de la home, que no tiene nada que ver con la luz, y el
-       resultado se consigue igual en los tokens. Anotado para que nadie lo
-       reintente a ciegas.
-
-       Los DOS mandos multiplicados: --pace-on lleva el fundido de entrada y de
-       salida (0 o 1, transicionado) y --pace-i la forma de la intensidad dentro
-       de la sesión (30 escalones, SIN transición). Separarlos no es elegancia:
-       es lo que mantiene la máscara del aro y los drop-shadows fuera del bucle
-       por segundo. Ver la nota de coste en FocusTimer. */
-    [data-pace-sun]::before,
-    [data-pace-sun]::after {
-      opacity: calc(var(--pace-on, 0) * var(--pace-i, 0) * var(--pace-pausa, 1));
-    }
-    /* LIMBO. Caja de 1,32 D centrada en el aro — no la de 2 D del contenedor:
-       la corona ocupa una banda estrecha y pintar el cuádruple de área para
-       nada es justo lo que el presupuesto de s157 prohíbe. */
-    [data-pace-sun]::before {
-      content: '';
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: calc(var(--pace-dial-d) * ${(LIMBO_R * 2).toFixed(2)});
-      height: calc(var(--pace-dial-d) * ${(LIMBO_R * 2).toFixed(2)});
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      pointer-events: none;
-      background-image: ${grano}, ${limboCon(1)};
-      /* TRES máscaras intersecadas desde s184, y cada una tiene su borde: la
-         radial le da forma a la corona, «menosArriba» la mata antes de la fila
-         de minutos y «colaLimbo» la apaga por debajo del horizonte. Las tres
-         salen de _responsive.atmosfera.js, donde estan sus numeros medidos. */
-      -webkit-mask-image: ${limboCon(2)}, ${menosArriba}, ${colaLimbo};
-      mask-image: ${limboCon(2)}, ${menosArriba}, ${colaLimbo};
-      -webkit-mask-composite: source-in;
-      mask-composite: intersect;
-    }
-    /* BLOOM. Ocupa la caja entera del contenedor. Dos máscaras INTERSECADAS: la
-       radial le da su forma al grano y la lineal la direccionalidad. Con la
-       lineal sola quedaría un rectángulo de ruido en toda la mitad baja. */
-    [data-pace-sun]::after {
-      content: '';
-      position: absolute;
-      left: 50%;
-      /* s195: caja desde el centro del aro y alto que resta el horizonte, para que
-         acabe donde acaba la luz y no haga scroll (nota de BLOOM_COLA, atmosfera). */
-      top: calc(50% - var(--pace-dial-d) * ${BLOOM_CENTRO});
-      width: calc(var(--pace-dial-d) * ${BLOOM_W});
-      height: calc(var(--pace-dial-d) * ${(BLOOM_CENTRO + BLOOM_COLA).toFixed(3)} - var(--pace-corte, 0px));
-      transform: translateX(-50%);
-      pointer-events: none;
-      background-image: ${grano}, ${bloomCon(1)};
-      /* s184: se le anade «colaBloom» por el mismo motivo que al limbo. Por
-         ARRIBA no necesita nada: «direccion» ya vale cero por encima de 0,5 D
-         del centro, que es mas alto que el techo que se le puso a la corona. */
-      -webkit-mask-image: ${bloomCon(2)}, ${direccion}, ${colaBloom};
-      mask-image: ${bloomCon(2)}, ${direccion}, ${colaBloom};
-      -webkit-mask-composite: source-in;
-      mask-composite: intersect;
-    }
+    /* main-content es el contexto de apilado: sin isolation, al acabar su entrada la luz podría irse
+       detrás del papel y desaparecer. */
     [data-pace-home-body] [data-pace-main-content] {
       position: relative;
+      isolation: isolate;
     }
-    /* AQUÍ NO SE RECORTA NADA, Y ESO ES EL ARREGLO — no la falta de él.
-
-       El problema real: las dos capas del sol son cajas ABSOLUTAS y
-       [data-pace-home-body] es un contenedor de scroll, así que lo que se
-       salga por abajo se vuelve DESPLAZABLE. Medido contra el artefacto de HEAD
-       servido en paralelo: 0 px de scroll en v0.89.0 y 125 px con la luz.
-
-       El primer intento fue overflow:clip con overflow-clip-margin, y falló DOS
-       veces seguidas, las dos medidas:
-         1. El margen se caía en silencio. Chromium descarta un calc() PELADO en
-            esta propiedad —calc(345px) computa 0px— y solo lo acepta precedido
-            del <visual-box>. Con el margen a 0, el recorte guillotinaba el bloom
-            en el borde de la caja: la línea horizontal de lado a lado que el
-            usuario vio, y que la suite no vio porque el scroll seguía en 0.
-            De paso, el @supports probaba «1px» mientras se aplicaba un calc:
-            un feature test que no prueba lo que vas a escribir no vale nada.
-         2. Con el margen ya válido (345 px), el scroll VOLVIÓ: Chromium cuenta
-            la región del clip-margin como desbordamiento desplazable del
-            ancestro. O sea que la técnica no permite separar las dos cosas.
-
-       La solución es no necesitar recorte: las cajas se dimensionan para caber.
-       El hueco entre el CENTRO del aro y el borde inferior del contenedor es de
-       0,96 D en el peor breakpoint, y la caja del bloom acaba en 0,909 D con la
-       luz muriendo en 0,84 D. Nada desborda, nada se recorta y quien decide
-       dónde acaba la luz es EL DEGRADADO, que es justo como debe ser. */
+    /* Tres mandos multiplicados: --pace-on lleva el fundido de entrada y salida, --pace-i la forma de la
+       intensidad dentro del bloque (sin transición) y --pace-pausa la recogida al pausar. El alto resta
+       --pace-corte: la caja acaba en el horizonte, porque una caja transparente también hace scroll. */
+    [data-pace-sun]::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: calc(var(--pace-dial-d) * -${LUZ_ARRIBA});
+      width: calc(var(--pace-dial-d) * ${LUZ_ANCHO});
+      height: calc(var(--pace-dial-d) * ${(LUZ_ARRIBA + 1).toFixed(2)} - var(--pace-corte, 0px));
+      transform: translateX(-50%);
+      pointer-events: none;
+      opacity: calc(var(--pace-on, 0) * var(--pace-i, 0) * var(--pace-pausa, 1));
+      background-image: ${grano}, ${luzFondo};
+      -webkit-mask-image: ${luzMascaras};
+      mask-image: ${luzMascaras};
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
   `;
 })();
 })();
@@ -55651,12 +55220,8 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
 
 
 
-
-
   const {
-    LUZ, NUCLEO, BORDE, horizonte, horizontePista, grano,
-    LIMBO_R, limboCon, menosArriba, colaLimbo,
-    BLOOM_W, BLOOM_CENTRO, BLOOM_COLA, bloomCon, direccion, colaBloom
+    horizonte, horizontePista
   } = window.paceAtmosfera || {};
 
   const s = document.createElement('style');

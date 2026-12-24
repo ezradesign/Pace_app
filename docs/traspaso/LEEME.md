@@ -27,6 +27,9 @@ que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se ac
 
 ## AL RELEVO (23 dic.): manda sobre todo lo de abajo
 
+- **La miniventana con paisaje (0.227.0, PR #30) y la luz del pomodoro detrás del dibujo (0.226.0, PR #28)**: juntadas el 24 dic.
+  con el «Adelante con las dos» de Ez. Lo que dicen de `main` los puntos de abajo es anterior. El PR #26 (el logo, 0.225.0) sigue
+  esperando su «júntalo» y, al entrar después, necesita otro número de versión.
 - **`main` = 0.223.0**, la apariencia con paisajes (PR #22, juntado el 23 dic. con el «júntalo» de Ez). Los doce dibujos están
   aprobados: no se cambian.
 - **PR #21 (los avisos cada 50 min), aparte**: Ez, 23 dic., «no me convence». Sigue abierto y no se junta. Su commit de documentos
