@@ -71,7 +71,7 @@ test.describe('nombres y estados en la home', () => {
     await irAlArtefacto(page);
     const boton = page.locator('[data-pace-sidebar-ultimo]').filter({ visible: true });
     await expect(boton).toHaveCount(1);
-    await expect(boton).toHaveAccessibleName('Primer sorbo. Ver la colección');
+    await expect(boton).toHaveAccessibleName('Primer sorbo. Último logro. Ver la colección');
   });
 
   test('el aro del Foco no son imágenes sin nombre: el tiempo lo dice el número', async ({ page, context }) => {

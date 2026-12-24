@@ -2222,7 +2222,6 @@ Object.assign(window.PACE_STRINGS.es, {
   'sidebar.agua.de': '{x} de {m}',
   'sidebar.agua.meta': '{x} del día',
   'sidebar.agua.meta.x': 'Los {m} vasos',
-  'sidebar.agua.mas': '+ vaso',
   'sidebar.agua.otro': 'Un vaso más.',
   'sidebar.agua.deshacer': 'Deshacer',
   'sidebar.agua.deshacer.title': 'Quitar el vaso que acabas de sumar',
@@ -2244,8 +2243,7 @@ Object.assign(window.PACE_STRINGS.es, {
   'sidebar.action.now.meta': 'Cabe donde estás',
   'sidebar.pausa': 'Siguiente pausa',
   'sidebar.pausa.ahora': 'Tu pausa',
-  'sidebar.pausa.a': 'A las {h}, ',
-  'sidebar.pausa.ya': 'Ahora, ',
+  'sidebar.pausa.ya': 'ahora',
   'sidebar.pausa.meta': '{x} de {m}',
   'sidebar.pausa.larga': 'Pausa larga de {x}',
   'sidebar.libraries': 'Bibliotecas',
@@ -2401,7 +2399,6 @@ Object.assign(window.PACE_STRINGS.en, {
   'sidebar.agua.de': '{x} of {m}',
   'sidebar.agua.meta': '{x} today',
   'sidebar.agua.meta.x': 'All {m} glasses',
-  'sidebar.agua.mas': '+ glass',
   'sidebar.agua.otro': 'One more.',
   'sidebar.agua.deshacer': 'Undo',
   'sidebar.agua.deshacer.title': 'Remove the glass you just added',
@@ -2423,8 +2420,7 @@ Object.assign(window.PACE_STRINGS.en, {
   'sidebar.action.now.meta': 'Fits your space',
   'sidebar.pausa': 'Next break',
   'sidebar.pausa.ahora': 'Your break',
-  'sidebar.pausa.a': 'At {h}, ',
-  'sidebar.pausa.ya': 'Now, ',
+  'sidebar.pausa.ya': 'now',
   'sidebar.pausa.meta': '{x} of {m}',
   'sidebar.pausa.larga': 'Long break · {x}',
   'sidebar.libraries': 'Libraries',
@@ -7987,7 +7983,7 @@ const LS_KEY = 'pace.state.v2';
 
 
 
-const PACE_VERSION = 'v0.229.0';
+const PACE_VERSION = 'v0.230.0';
 
 
 
@@ -29374,17 +29370,20 @@ Object.assign(window, {
   <!-- Sidebar troceado en s148 (llegó a 570 ln), reescrito en s180 y partido
        otra vez en s181, cuando `support` pasó de 500 al entrar la geometría de
        la escala. Orden estricto:
-         hoja      (la hoja CSS inyectada: responsive, rejilla de Hoy, recorte
-                    del logo, lente y envoltura que escala)
+         hoja      (la hoja CSS inyectada: el cajón, el recorte del logo, la
+                    lente y la envoltura que escala)
+         cuaderno  (la hoja de lo de dentro)
          support   (`sidebarStyles`, que viaja por window porque el build
                     encierra cada archivo en su IIFE)
          selectors (los cuatro selectores PUROS; s180)
+         lamina    (qué dibujo toca cada día y dónde se coloca)
          parts     (las secciones de UI)
          logo      (el logo y la vuelta a la portada)
          Sidebar   (orquestador)
        El orquestador consume los demás. -->
   <script>
 ;(function () {
+
 
 
 
@@ -29451,7 +29450,7 @@ if (typeof document !== 'undefined' && !document.getElementById('pace-sidebar-re
         height: auto !important;
         max-height: none !important;
         z-index: 60 !important;
-        padding: 22px 22px !important;
+        padding: 22px 0 !important; /* el margen de los lados lo pone cada sección: el dibujo va de borde a borde */
         border-right: none !important;
         overflow-y: auto !important;
       }
@@ -29463,32 +29462,9 @@ if (typeof document !== 'undefined' && !document.getElementById('pace-sidebar-re
         height: 44px !important;
         opacity: 1 !important;
       }
-      /* Logo bar con un poco menos de altura mínima para que quepa
-         ritmo + sendero + logros + footer sin scroll en móviles medios.
-         Los márgenes negativos se mantienen — el logo respira igual. */
-      [data-pace-sidebar] [data-pace-sidebar-logobar] {
-        min-height: 84px !important;
-      }
     }
-    /* s63 (v0.28.4): Compactación sidebar en móviles ≤640px.
-       s64 (v0.28.5): márgenes negativos neutralizados para evitar clip lateral.
-       s66 (v0.28.6): eliminado max-height + overflow:hidden que recortaban logo
-       y tagline; logo limitado a max-width 200px con data-pace-sidebar-logo. */
+    /* En el teléfono el sobrante queda al final, debajo del pie, y no encima de las bibliotecas. */
     @media (max-width: 640px) {
-      [data-pace-sidebar] [data-pace-sidebar-logobar] {
-        /* Márgenes neutralizados + overflow visible para mostrar logo+tagline íntegros */
-        overflow: visible !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        padding: 6px 4px !important;
-      }
-      [data-pace-sidebar] [data-pace-sidebar-logo] {
-        max-width: 200px !important;
-        width: 100% !important;
-        margin: 0 auto !important;
-      }
-      /* Spacer flex:1 oculto: el contenido se apila desde arriba y
-         el espacio sobrante queda al final, antes del footer. */
       [data-pace-sidebar] [data-pace-sidebar-spacer] {
         display: none !important;
       }
@@ -29540,70 +29516,6 @@ if (typeof document !== 'undefined' && !document.getElementById('pace-sidebar-re
       left: -17.42% !important;
       top: -63.41% !important;
     }
-
-    /* EL CUADERNO (8 oct. 2026). Lo que no puede ir en línea: los glifos llenan su
-       caja, los estados al pasar el ratón y con el teclado, y las cápsulas.
-       Los glifos de «ActivityBar» traen su propio tamaño; aquí ocupan la caja que
-       les da cada pieza (16 en Hoy y en la pausa, 18 en las bibliotecas). */
-    [data-pace-sidebar] [data-pace-hoy-ic] svg,
-    [data-pace-sidebar] [data-pace-sb-ic] svg { width: 100%; height: 100%; display: block; }
-
-    [data-pace-sidebar] [data-pace-hoy-celda][data-modulo="water"]:hover [data-pace-hoy-vaso] { background: var(--paper); }
-    [data-pace-sidebar] [data-pace-sidebar-accion-boton]:hover [data-pace-sidebar-accion-titulo],
-    [data-pace-sidebar] [data-pace-sidebar-pie] button:hover > span:first-child {
-      text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
-    }
-    [data-pace-sidebar] [data-pace-biblioteca]:hover { background: var(--paper-3); }
-    [data-pace-sidebar] [data-pace-sidebar-ultimo]:hover [data-pace-sidebar-ultimo-titulo] { text-decoration: underline; text-underline-offset: 3px; }
-    [data-pace-sidebar] button[data-pace-sidebar-logo]:focus-visible,
-    [data-pace-sidebar] [data-pace-hoy] button:focus-visible,
-    [data-pace-sidebar] [data-pace-sidebar-accion] button:focus-visible,
-    [data-pace-sidebar] [data-pace-biblioteca]:focus-visible,
-    [data-pace-sidebar] [data-pace-sidebar-ultimo]:focus-visible,
-    [data-pace-sidebar] [data-pace-sidebar-pie] button:focus-visible {
-      outline: 2px solid var(--focus); outline-offset: 3px; border-radius: var(--r-sm);
-    }
-
-    /* EL SELLO DEL ÚLTIMO LOGRO, LEGIBLE: los dibujos finos (0,6 de 44) se pintan a
-       1,2 px reales. A este tamaño, con el trazo escalado, «Ciclo completo» era un
-       círculo vacío. */
-    [data-pace-sidebar] [data-pace-sidebar-ultimo] svg * { vector-effect: non-scaling-stroke; stroke-width: 1.2px; }
-
-    /* LAS CÁPSULAS AFINADAS (Ez, 9 oct. 2026). El tubo es un TRAZO de 1 px y no una
-       mancha: vacío pesaba casi tanto como lleno. Los días que vienen, con el trazo
-       a media tinta. El relleno de los días pasados es un oliva claro SÓLIDO: el de
-       antes era el oliva transparente, y sobre el beige del tubo se volvía gris y
-       parecía apagado (más en la paleta oscura). Hoy, en tinta entera.
-       EL COLOR DICE LO LLENA QUE ESTÁ (Ez, 4B del 25 oct.): un solo tono por cápsula, del
-       degradado del logo, del terracota de un día corto al oliva de uno lleno.
-       --pace-capsula-p lo pone SidebarWeek (alto ÷ 40). Los días pasados, más suaves.
-       Sin «color-mix» (navegadores viejos) queda el oliva a media opacidad, que es
-       como era. */
-    /* Los rótulos de la barra lateral («Hoy», «Para ahora», «Bibliotecas»…) se quedan a 11 px, como antes del
-       pulido del 26 nov.: Ez, 9 dic. 2026, C («volver a como estaban»). El resto de la app sigue a 12. */
-    [data-pace-sidebar] .pace-meta { font-size: 11px; line-height: inherit; }
-    [data-pace-sidebar] [data-pace-capsula] { box-shadow: inset 0 0 0 1px var(--line); }
-    [data-pace-sidebar] [data-futuro="1"] [data-pace-capsula] { opacity: .55; }
-    /* Un día sin nada es un punto al pie, no una cápsula vacía, que parecía un campo de formulario
-       (Ez, pulido del 26 nov. 2026, 5). La caja no cambia: solo se pinta distinto. */
-    [data-pace-sidebar] [data-pace-capsula]:empty { box-shadow: none; background: radial-gradient(circle at 50% calc(100% - 3px), var(--line-2) 2.5px, transparent 3px); }
-    [data-pace-sidebar] [data-hoy="1"] [data-pace-capsula]:empty { background: radial-gradient(circle at 50% calc(100% - 3px), var(--ink-3) 2.5px, transparent 3px); }
-    [data-pace-sidebar] [data-pace-capsula-relleno] { display: block; flex: none; border-radius: 3.5px; background: var(--focus); opacity: .55; }
-    [data-pace-sidebar] [data-hoy="1"] [data-pace-capsula-relleno] { background: var(--focus); opacity: 1; }
-    @supports (background: color-mix(in oklab, red, blue)) {
-      [data-pace-sidebar] [data-pace-capsula-relleno] { opacity: 1; background: color-mix(in oklab, color-mix(in oklab, var(--focus) var(--pace-capsula-p, 100%), var(--breathe)) 62%, var(--paper-2)); }
-      [data-pace-sidebar] [data-hoy="1"] [data-pace-capsula-relleno] { background: color-mix(in oklab, var(--focus) var(--pace-capsula-p, 100%), var(--breathe)); }
-    }
-
-    /* La semana entera es UN objetivo. Siete de 44 px no caben: 7x44 = 308 y el
-       ancho util son 243. El padding y el margen negativo dan aire al fondo que
-       sale al pasar el raton sin mover las capsulas de su sitio. */
-    [data-pace-sidebar] [data-pace-semana] {
-      display: block; width: calc(100% + 12px); text-align: left; background: none; border: 0; cursor: pointer;
-      border-radius: var(--r-sm); padding: 6px 6px; margin: -6px -6px;
-    }
-    [data-pace-sidebar] [data-pace-semana]:hover { background: var(--focus-soft); }
-    [data-pace-sidebar] [data-pace-semana]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
     /* LA ENVOLTURA QUE SE ESCALA (s181). La sidebar se ve IGUAL en cualquier
        resolucion: cuando no cabe, encoge entera en vez de recolocarse. El
@@ -29694,6 +29606,193 @@ if (typeof document !== 'undefined' && !document.getElementById('pace-sidebar-re
   `;
   document.head.appendChild(s);
 }
+})();
+</script>
+  <script>
+;(function () {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function () {
+  if (typeof document === 'undefined' || document.getElementById('pace-sidebar-cuaderno-css')) return;
+  const s = document.createElement('style');
+  s.id = 'pace-sidebar-cuaderno-css';
+  s.textContent = `
+[data-pace-sidebar] { --aire: 12px; --margen: 24px; }
+[data-pace-sidebar-escala] > * { position: relative; z-index: 1; }
+
+/* EL DIBUJO. Cada elemento lleva una sola máscara: la caja, el fundido de los lados, y el <i> de dentro, la
+   lámina. Arriba y abajo se funde en el degradado de la tinta. Fundir los lados con el color del papel no
+   vale: tapaba la sombra del borde de la barra. */
+[data-pace-sidebar-escala] > .pace-sb-lamina {
+  position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 200px; pointer-events: none;
+}
+.pace-sb-lamina > i {
+  --tinta: color-mix(in srgb, var(--tinta-paisaje) calc(var(--tinta-fuerza) * 100%), transparent);
+  display: block; height: 100%;
+  background: linear-gradient(to bottom, transparent 26px, var(--tinta) 96px, var(--tinta) 162px, transparent 196px);
+  -webkit-mask: var(--sb-lamina) var(--sb-sitio) / var(--sb-ancho) auto no-repeat;
+  mask: var(--sb-lamina) var(--sb-sitio) / var(--sb-ancho) auto no-repeat;
+}
+.pace-sb-lamina[data-fundido="1"] {
+  -webkit-mask-image: linear-gradient(var(--sb-hacia), transparent var(--sb-desde), #000 var(--sb-hasta));
+  mask-image: linear-gradient(var(--sb-hacia), transparent var(--sb-desde), #000 var(--sb-hasta));
+}
+.pace-sb-lamina[data-lado="derecha"] { --sb-hacia: to right; }
+.pace-sb-lamina[data-lado="izquierda"] { --sb-hacia: to left; }
+
+/* EL LOGO, encima del dibujo: el halo sigue su silueta y el lema, que es letra de 5 px, lleva detrás una
+   mancha de papel. */
+[data-pace-sidebar] [data-pace-sidebar-logo] {
+  filter: drop-shadow(0 0 .8px var(--paper-2)) drop-shadow(0 0 1px var(--paper-2)) drop-shadow(0 0 1.5px var(--paper-2)) drop-shadow(0 0 3px var(--paper-2));
+}
+[data-pace-sidebar-logobar]::before {
+  content: ''; position: absolute; left: 50%; bottom: 0; width: 156px; height: 13px; margin-left: -74px;
+  border-radius: 8px; background: var(--paper-2); filter: blur(4px); opacity: .82;
+}
+
+/* HOY */
+.pace-sb-hoy { margin-top: 106px; padding: 0 var(--margen); }
+.pace-sb-fecha {
+  display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 0 0 calc(var(--aire) - 3px); white-space: nowrap;
+  font: italic 400 15px/1 var(--font-display); color: var(--ink-2);
+  text-shadow: 0 0 1px var(--paper-2), 0 0 2px var(--paper-2), 0 0 2px var(--paper-2), 0 0 3px var(--paper-2), 0 0 4px var(--paper-2), 0 0 6px var(--paper-2), 0 0 8px var(--paper-2), 0 0 10px var(--paper-2);
+}
+.pace-sb-fecha b { font-weight: 500; font-size: 28px; line-height: 1; letter-spacing: -.01em; color: var(--ink); }
+.pace-sb-linea {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 3px 0; text-align: left; text-wrap: balance;
+  font: italic 400 17px/1.25 var(--font-display); color: var(--ink-2); background: none; border: 0;
+}
+.pace-sb-linea b, .pace-sb-otro b { font-weight: 500; color: var(--ink); }
+button.pace-sb-linea { cursor: pointer; }
+.pace-sb-ic { width: 17px; height: 17px; flex: none; display: inline-grid; place-items: center; }
+.pace-sb-ic svg { width: 100%; height: 100%; display: block; }
+.pace-sb-vacio { margin: 0 0 6px; text-align: center; text-wrap: balance; font: italic 400 16px/1.4 var(--font-display); color: var(--ink-3); }
+.pace-sb-agua { position: relative; }
+/* El «+» dice que la fila suma; el botón es la fila entera. Los márgenes negativos: no engorda la línea. */
+.pace-sb-mas {
+  flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin: -3px 0 -3px auto; border-radius: 50%;
+  color: var(--hydrate-deep); border: 1px solid color-mix(in srgb, var(--hydrate-deep) 45%, transparent);
+}
+.pace-sb-linea:hover .pace-sb-mas { background: var(--hydrate-soft); }
+/* «Un vaso más. Deshacer»: la palabra es un botón aparte, colocado sobre el hueco que la frase le guarda, con
+   su misma letra (parts, SidebarToday). */
+.pace-sb-hueco { visibility: hidden; white-space: nowrap; }
+.pace-sb-deshacer {
+  position: absolute; z-index: 1; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; white-space: nowrap;
+  font: italic 400 17px/1.25 var(--font-display); color: var(--ink-2);
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+
+/* LAS SECCIONES CON FILETE: es suyo y no un hermano, así que una sección que no sale se lo lleva. */
+.pace-sb-tramo { margin-top: var(--aire); padding: var(--aire) var(--margen) 0; }
+.pace-sb-tramo::before {
+  content: ''; position: absolute; left: var(--margen); right: var(--margen); top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-2) 30%, var(--line-2) 70%, transparent);
+}
+
+/* LA PAUSA */
+.pace-sb-pausa {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 0; text-align: left; cursor: pointer;
+  background: none; border: 0; color: inherit;
+}
+.pace-sb-pausa > .pace-sb-ic { margin-top: 19px; }
+.pace-sb-pausa-txt { display: flex; flex: 1; flex-direction: column; min-width: 0; font: 400 12px/1.35 var(--font-ui); letter-spacing: .005em; color: var(--ink-3); }
+.pace-sb-pausa-hora { margin-left: 3px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pace-sb-pausa-tit { margin: 1px 0; font: italic 500 20px/1.25 var(--font-display); letter-spacing: 0; color: var(--ink); }
+.pace-sb-flecha { align-self: center; flex: none; color: var(--ink-3); transition: transform 200ms var(--ease); }
+.pace-sb-pausa:hover .pace-sb-flecha { transform: translateX(3px); }
+
+/* LA SEMANA. El tubo es un TRAZO de 1 px y no una mancha: vacío pesaba casi tanto como lleno. Un día sin
+   nada es un punto al pie, y los que vienen, a media tinta. EL COLOR DICE LO LLENA QUE ESTÁ (Ez, 4B del
+   25 oct.): un solo tono por cápsula, del terracota de un día corto al oliva de uno lleno;
+   --pace-capsula-p lo pone SidebarWeek. Los días pasados, más suaves y SÓLIDOS: en oliva transparente se
+   volvían grises. Sin «color-mix» queda el oliva a media opacidad.
+   La semana entera es UN objetivo (siete de 44 px no caben); el margen negativo da aire al fondo del ratón. */
+.pace-sb-semana {
+  display: block; width: calc(100% + 12px); margin: -6px; padding: 6px; text-align: left; cursor: pointer;
+  background: none; border: 0; border-radius: var(--r-sm); color: inherit;
+}
+.pace-sb-semana:hover { background: var(--focus-soft); }
+.pace-sb-dias { display: flex; justify-content: space-between; }
+.pace-sb-dia { display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 10px/1 var(--font-ui); letter-spacing: .08em; color: var(--ink-3); }
+.pace-sb-dia[data-hoy="1"] { font-weight: 600; color: var(--ink); }
+.pace-sb-dia [data-pace-capsula] {
+  display: flex; flex-direction: column-reverse; overflow: hidden; width: 5px; height: 30px; border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pace-sb-dia[data-futuro="1"] [data-pace-capsula] { opacity: .55; }
+.pace-sb-dia [data-pace-capsula]:empty { box-shadow: none; background: radial-gradient(circle at 50% calc(100% - 3px), var(--line-2) 2.5px, transparent 3px); }
+.pace-sb-dia[data-hoy="1"] [data-pace-capsula]:empty { background: radial-gradient(circle at 50% calc(100% - 3px), var(--ink-3) 2.5px, transparent 3px); }
+.pace-sb-dia [data-pace-capsula-relleno] { display: block; flex: none; border-radius: 3px; background: var(--focus); opacity: .55; }
+.pace-sb-dia[data-hoy="1"] [data-pace-capsula-relleno] { opacity: 1; }
+@supports (background: color-mix(in oklab, red, blue)) {
+  .pace-sb-dia [data-pace-capsula-relleno] { opacity: 1; background: color-mix(in oklab, color-mix(in oklab, var(--focus) var(--pace-capsula-p, 100%), var(--breathe)) 62%, var(--paper-2)); }
+  .pace-sb-dia[data-hoy="1"] [data-pace-capsula-relleno] { background: color-mix(in oklab, var(--focus) var(--pace-capsula-p, 100%), var(--breathe)); }
+}
+.pace-sb-racha { display: block; margin-top: 9px; text-align: center; font: italic 400 14px/1.35 var(--font-display); color: var(--ink-2); }
+
+/* LAS BIBLIOTECAS Y EL PIE */
+.pace-sb-bib { padding-top: calc(var(--aire) - 3px); }
+.pace-sb-puertas { display: flex; justify-content: space-between; }
+.pace-sb-puerta {
+  display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 0; cursor: pointer;
+  background: none; border: 0; font: 400 16px/1 var(--font-display); color: var(--ink);
+}
+.pace-sb-pie { padding: 0 var(--margen); }
+.pace-sb-fila {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 33px; padding: 0; text-align: left; cursor: pointer;
+  background: none; border: 0; font: 400 16px/1.2 var(--font-display); color: var(--ink);
+}
+.pace-sb-fila em { margin-left: auto; font: italic 400 14px/1 var(--font-display); color: var(--premium-deep); }
+/* Los dibujos finos de los sellos se pintan a 1,2 px reales: con el trazo escalado, «Ciclo completo» era un
+   círculo vacío. */
+.pace-sb-sello {
+  width: 26px; height: 26px; flex: none; display: grid; place-items: center; font-size: 12px; color: var(--ink-2);
+  border: 1px solid var(--line); border-radius: 50%;
+}
+.pace-sb-sello svg * { vector-effect: non-scaling-stroke; stroke-width: 1.2px; }
+/* «Último logro» se cae a la segunda línea, que no se ve, cuando el nombre no le deja sitio. */
+.pace-sb-logro { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 10px; min-width: 0; height: 20px; overflow: hidden; }
+.pace-sb-logro > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: italic; line-height: 20px; }
+.pace-sb-logro small { font: 400 12px/20px var(--font-ui); color: var(--ink-3); white-space: nowrap; }
+.pace-sb-vaca {
+  display: block; min-height: 26px; padding: 0; cursor: pointer; background: none; border: 0;
+  font: italic 400 14px/1.4 var(--font-display); color: var(--ink-2);
+}
+.pace-sb-version { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 0; font: 400 11px/1.3 var(--font-ui); color: var(--ink-3); }
+.pace-sb-version i { font: italic 400 12px/1.3 var(--font-display); }
+
+/* EL RATÓN Y EL TECLADO */
+.pace-sb-pausa:hover .pace-sb-pausa-tit, .pace-sb-puerta:hover span:last-child, .pace-sb-fila:hover > span:not(.pace-sb-sello, .pace-sb-logro),
+.pace-sb-fila:hover [data-pace-sidebar-ultimo-titulo], .pace-sb-vaca:hover {
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+[data-pace-sidebar-escala] button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: var(--r-sm); }
+
+/* EN EL CAJÓN, CON EL DEDO: el mismo dibujo con filas más altas. En una tableta el dibujo sigue de borde a
+   borde y lo escrito se queda en una columna de 420 px: a 820, el «+» del agua quedaba a un palmo de su frase. */
+@media ${PACE_CORTE_MOVIL} {
+  [data-pace-sidebar] { --margen: max(24px, 50% - 210px); }
+  .pace-sb-mas { width: 34px; height: 34px; margin: -5px 0 -5px auto; }
+  .pace-sb-puerta { min-height: 44px; }
+  .pace-sb-fila { min-height: 40px; }
+  .pace-sb-vaca { min-height: 34px; }
+}
+`;
+  document.head.appendChild(s);
+})();
 })();
 </script>
   <script>
@@ -29941,25 +30040,6 @@ Object.assign(window, { useSidebarEscala, SUELO_CAJON });
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 const sidebarStyles = {
   root: {
     position: 'relative',
@@ -29968,7 +30048,8 @@ const sidebarStyles = {
     maxHeight: 'calc(100 * var(--pace-vh, 1vh))',
     background: 'var(--paper-2)',
     borderRight: '1px solid var(--line)',
-    padding: '18px 18px',
+
+    padding: '18px 0',
     display: 'flex',
     flexDirection: 'column',
     flexShrink: 0,
@@ -29977,212 +30058,23 @@ const sidebarStyles = {
   },
 
 
+  logoBar: { display: 'flex', justifyContent: 'center' },
+
+  logo: { width: 160 },
 
 
-  logoBar: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: -14,
-    marginRight: -14,
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    marginTop: -6,
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    marginBottom: 0,
-    minHeight: 96
-  },
-
-
-
-
-
-
-
-
-
-
-
-  logo: { width: '64%', minWidth: 0, margin: '0 auto' },
   toggleFloating: {
     position: 'absolute',
-    top: 10,
-    right: 10,
-
-
-
-
-
+    top: 14,
+    right: 12,
     width: 24, height: 24,
     display: 'grid', placeItems: 'center',
     color: 'var(--ink-3)',
-    border: '1px solid var(--line)',
+    border: 0,
     borderRadius: 'var(--r-sm)',
-    background: 'var(--paper)',
+    background: 'none',
     cursor: 'pointer',
-    zIndex: 2,
-    opacity: 0.7,
-    transition: 'opacity 180ms, color 180ms'
-  },
-
-
-
-
-
-  section: {},
-  sectionHeader: {
-    display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
-    marginBottom: 10
-  },
-  sectionAside: {
-    fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase',
-    color: 'var(--ink-3)'
-  },
-  streakNum: {
-
-
-
-
-
-    fontFamily: "'EB Garamond', Georgia, serif",
-    fontStyle: 'italic',
-    fontSize: 44,
-    fontWeight: 500,
-    lineHeight: 0.9,
-    color: 'var(--ink)'
-  },
-  streakLabel: { fontSize: 12, color: 'var(--ink-2)', fontStyle: 'italic', fontFamily: 'var(--font-display)' },
-  streakSub: { fontSize: 10, color: 'var(--ink-3)', marginTop: 2 },
-  linkBtn: {
-    fontSize: 11,
-    color: 'var(--ink-3)',
-    textDecoration: 'none',
-    padding: 0,
-    marginTop: 4
-  },
-
-
-
-
-
-
-
-
-
-
-  sectionHeaderCentro: {
-    display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 7,
-    marginBottom: 9
-  },
-
-  fecha: {
-    fontSize: 11, letterSpacing: 'var(--track-meta)',
-    textTransform: 'uppercase', color: 'var(--ink-3)'
-  },
-
-
-  tinta: { fontWeight: 500, color: 'var(--ink)' },
-
-
-
-
-  cuaderno: { display: 'flex', flexDirection: 'column', gap: 5, padding: '0 2px' },
-  linea: { display: 'flex', alignItems: 'center', gap: 10, margin: 0, fontFamily: 'var(--font-display)', fontStyle: 'italic',
-    fontSize: 17, lineHeight: 1.25, color: 'var(--ink-2)', textWrap: 'balance' },
-  lineaIc: { width: 16, height: 16, flex: 'none', display: 'inline-grid', placeItems: 'center' },
-
-  lineaAgua: { width: '100%', textAlign: 'left', background: 'none', border: 0, padding: 0, cursor: 'pointer' },
-
-
-  aguaFila: { position: 'relative' },
-  deshacerHueco: { visibility: 'hidden', whiteSpace: 'nowrap' },
-  deshacer: { position: 'absolute', zIndex: 1, margin: 0, padding: 0, border: 0, background: 'none', cursor: 'pointer',
-    fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 17, lineHeight: 1.25, color: 'var(--ink-2)',
-    whiteSpace: 'nowrap', textDecoration: 'underline', textUnderlineOffset: 3, textDecorationThickness: 1 },
-
-  vaso: { marginLeft: 'auto', flex: 'none', fontFamily: 'var(--font-ui)', fontStyle: 'normal', fontSize: 11, lineHeight: 1.2,
-    color: 'var(--hydrate-deep)', border: '1px solid var(--hydrate-deep)', borderRadius: 'var(--r-pill)', padding: '3px 9px',
-    whiteSpace: 'nowrap', background: 'var(--hydrate-soft)' },
-  vacioCopy: { margin: '0 0 4px', fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 16, lineHeight: 1.4,
-    color: 'var(--ink-3)', textAlign: 'center', padding: '0 6px', textWrap: 'balance' },
-
-
-
-  pausa: { display: 'grid', gridTemplateColumns: '16px minmax(0, 1fr) auto', gap: 10, alignItems: 'start', width: '100%',
-    padding: '0 2px', textAlign: 'left', background: 'none', border: 0, cursor: 'pointer', color: 'inherit' },
-  pausaIc: { width: 16, height: 16, marginTop: 3, display: 'inline-grid', placeItems: 'center' },
-  pausaTexto: { display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 },
-  pausaFrase: { fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 17, lineHeight: 1.25, color: 'var(--ink-2)' },
-  pausaMeta: { fontFamily: 'var(--font-ui)', fontSize: 11.5, color: 'var(--ink-3)' },
-  flecha: { color: 'var(--ink-3)', fontSize: 15, alignSelf: 'center' },
-
-
-  semana: { color: 'inherit' },
-  semDias: { display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' },
-  semDia: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 },
-  capsula: { display: 'flex', flexDirection: 'column-reverse', overflow: 'hidden', width: 7, height: 40, borderRadius: 3.5 },
-  semLetra: { fontFamily: 'var(--font-ui)', fontSize: 10, letterSpacing: '0.08em', color: 'var(--ink-3)', lineHeight: 1 },
-  semLetraHoy: { color: 'var(--ink)', fontWeight: 600 },
-  semPie: { display: 'block', textAlign: 'center', marginTop: 6, fontFamily: 'var(--font-display)', fontStyle: 'italic',
-    fontSize: 14, color: 'var(--ink-2)' },
-
-
-
-  puertas: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 },
-  puerta: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 36, padding: '7px 0',
-    borderRadius: 'var(--r-md)', fontFamily: 'var(--font-display)', fontStyle: 'normal', fontSize: 15,
-    color: 'var(--ink)', background: 'none', border: 0, cursor: 'pointer' },
-  puertaIc: { width: 18, height: 18, flex: 'none', display: 'inline-grid', placeItems: 'center' },
-
-
-
-
-  logroFila: { display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left', background: 'none',
-    border: 0, padding: 0, cursor: 'pointer', color: 'inherit' },
-  logroSello: { width: 30, height: 30, flex: 'none', border: '1px solid var(--line)', borderRadius: '50%', display: 'grid',
-    placeItems: 'center', color: 'var(--ink-2)', background: 'var(--paper)', fontSize: 13 },
-  logroTitulo: { fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 16, lineHeight: 1.2, color: 'var(--ink)',
-    minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-
-
-  footer: { display: 'flex', flexDirection: 'column', gap: 2, borderTop: '1px solid var(--line)', paddingTop: 8, marginTop: 12 },
-  pieFila: { display: 'flex', alignItems: 'center', gap: 8, width: '100%', minHeight: 32, padding: '7px 2px', textAlign: 'left',
-    fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--ink-2)', background: 'none', border: 0, cursor: 'pointer' },
-  pieApoyo: { fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 14 },
-  pieChev: { marginLeft: 'auto', color: 'var(--ink-3)' },
-  pieSello: { fontSize: 9, padding: '2px 7px' },
-  pieVersion: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 6 },
-  pieVer: { fontSize: 9, color: 'var(--ink-3)', letterSpacing: '0.14em', textTransform: 'uppercase' },
-  pieFirma: { fontSize: 9, color: 'var(--ink-3)', fontStyle: 'italic', fontFamily: 'var(--font-display)' },
-
-  footerRow: {
-    display: 'flex', alignItems: 'center', justifyContent: 'space-between'
+    zIndex: 2
   }
 };
 
@@ -30525,6 +30417,119 @@ Object.assign(window, {
 
 
 
+const SIDEBAR_MOTIVOS = {
+  molino: ['trigal', 'derecha', .38, .23, .57],
+  vaca: ['prado-vaca', 'derecha', .41, .58, .77],
+  puente: ['puente', 'derecha', .44, .42, .77],
+  barca: ['lago', 'derecha', .40, .53, .80, null, 100],
+  cabana: ['invierno', 'derecha', .36, .33, .73],
+  faro: ['costa', 'derecha', .36, .33, .68, [5, 16], 80],
+  sauce: ['sauce', 'derecha', .42, .11, .74, [11, 34]],
+  fuente: ['fuente', 'derecha', .36, .31, .84, [11, 34], 112],
+  masia: ['vinedo', 'derecha', .38, .20, .79, [11, 34], 112],
+  olivo: ['pueblo-noche', 'derecha', .40, .18, .80, [11, 34], 132],
+  colmenas: ['primavera', 'derecha', .42, .50, .82],
+  tronco: ['otono', 'derecha', .45, .48, .85],
+  banco: ['afternoon', 'derecha', .48, .60, .89],
+  roble: ['prado-vaca', 'izquierda', .40, .17, .70, [11, 34]],
+  almendro: ['primavera', 'izquierda', .42, .05, .70, [11, 34]],
+  castano: ['otono', 'izquierda', .44, 0, .72, [11, 34]],
+  pino: ['costa', 'izquierda', .42, .15, .73, [11, 34]],
+  higuera: ['fuente', 'izquierda', .40, .12, .84, [11, 34]],
+  vinas: ['vinedo', 'izquierda', .42, .20, .84, [16, 40]],
+  pueblo: ['pueblo-noche', 'izquierda', .44, .18, .76, [11, 34]],
+  cipreses: ['dusk', 'izquierda', .42, .13, .58, [11, 34]],
+  abetos: ['invierno', 'izquierda', .42, .15, .74, [11, 34]],
+  sierra: ['weekend', 'izquierda', .46, .13, .62],
+  escalera: ['puente', 'izquierda', .38, 0, .80, [14, 38]],
+  amapolas: ['trigal', 'izquierda', .38, .25, .86, [14, 38]],
+  lago: ['lago', 'izquierda', .46, .22, .78, [11, 34]]
+};
+
+
+const SIDEBAR_TURNO = {
+  siempre: 'molino roble puente pueblo barca cipreses sauce sierra faro escalera masia pino fuente lago vaca olivo banco',
+  invierno: 'cabana abetos',
+  primavera: 'almendro colmenas amapolas higuera',
+  verano: 'vinas colmenas amapolas higuera',
+  otono: 'castano tronco vinas higuera'
+};
+
+
+
+
+
+const SIDEBAR_DIA_UNO = Date.UTC(2026, 0, 1) / 86400000;
+const sidebarMotivos = {};
+function sidebarMotivoDe(fecha) {
+
+  const hoy = Math.round(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()) / 86400000);
+  if (sidebarMotivos[hoy]) return sidebarMotivos[hoy];
+  if (!window.paceLaminasDelDia || !window.paceEstacionDe) return 'molino';
+  const salio = {};
+  let elegido = 'molino';
+  for (let dia = Math.min(SIDEBAR_DIA_UNO, hoy); dia <= hoy; dia++) {
+    const u = new Date(dia * 86400000);
+    const f = new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate());
+    const ocupadas = window.paceLaminasDelDia(f).concat(SIDEBAR_MOTIVOS[elegido][0]);
+    const deTiempo = SIDEBAR_TURNO[window.paceEstacionDe(f)].split(' ');
+    let mejor = -1;
+    deTiempo.concat(SIDEBAR_TURNO.siempre.split(' ')).forEach((m, i) => {
+      if (ocupadas.indexOf(SIDEBAR_MOTIVOS[m][0]) >= 0) return;
+      const espera = (salio[m] === undefined ? 400 - i : dia - salio[m]) * (i < deTiempo.length ? 2 : 1);
+      if (espera > mejor) {mejor = espera;elegido = m;}
+    });
+    salio[elegido] = dia;
+  }
+  sidebarMotivos[hoy] = elegido;
+  return elegido;
+}
+
+
+
+
+const SIDEBAR_LAMINA = { alto: 200, suelo: 160, motivo: 126, proporcion: .5628 };
+
+function SidebarLamina() {
+  const nombre = sidebarMotivoDe(new Date());
+  const [lamina, lado, ancho, cima, pie, fundido, alto] = SIDEBAR_MOTIVOS[nombre];
+  const L = SIDEBAR_LAMINA;
+  const natural = 'min(100%, 312px) / ' + ancho;
+  const pedido = ((alto || L.motivo) / ((pie - cima) * L.proporcion)).toFixed(1) + 'px';
+  const estilo = {
+    '--sb-lamina': 'var(--lam-' + lamina + ')',
+    '--sb-ancho': 'max(100%, clamp(' + natural + ' * .45, ' + pedido + ', ' + natural + ' * 1.25))',
+
+    '--sb-sitio': (lado === 'derecha' ? 'right 0' : 'left 0') + ' top calc(' + (pie * 100).toFixed(1) + '% + ' + (L.suelo - pie * L.alto).toFixed(1) + 'px)'
+  };
+  if (fundido) {
+    estilo['--sb-desde'] = fundido[0] + '%';
+    estilo['--sb-hasta'] = fundido[1] + '%';
+  }
+  return (
+    React.createElement("div", { className: "pace-sb-lamina", "data-pace-sidebar-lamina": nombre, "data-lado": lado, "data-fundido": fundido ? '1' : '0',
+      "aria-hidden": "true", style: estilo }, React.createElement("i", null)));
+
+}
+
+Object.assign(window, { SIDEBAR_MOTIVOS, SIDEBAR_TURNO, sidebarMotivoDe, SidebarLamina });
+;Object.assign(window, { sidebarMotivoDe, SidebarLamina });
+})();
+</script>
+  <script>
+;(function () {
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -30569,7 +30574,7 @@ function SidebarFrase(_ref) {let { plantilla, x } = _ref;
   return (
     React.createElement("span", null,
     plantilla.slice(0, i),
-    React.createElement("b", { style: sidebarStyles.tinta }, i === 0 ? sidebarMayuscula(x) : x),
+    React.createElement("b", null, i === 0 ? sidebarMayuscula(x) : x),
     plantilla.slice(i + 3)
     ));
 
@@ -30591,6 +30596,18 @@ function SidebarFrase(_ref) {let { plantilla, x } = _ref;
 
 
 const SIDEBAR_DESHACER_MS = 5000;
+
+
+function SidebarFecha() {
+  const { lang } = useT();
+  const hoy = new Date();
+  return (
+    React.createElement("p", { className: "pace-sb-fecha", "data-pace-sidebar-fecha": true },
+    React.createElement("b", null, sidebarMayuscula(paceFechaCorta(hoy, lang, { weekday: 'long' }))),
+    React.createElement("span", null, paceFechaCorta(hoy, lang, { day: 'numeric', month: 'long' }))
+    ));
+
+}
 
 function SidebarToday(_ref2) {let { hoy, enBlanco, onWater, onUndo } = _ref2;
   const { t, tn, lang } = useT();
@@ -30621,8 +30638,8 @@ function SidebarToday(_ref2) {let { hoy, enBlanco, onWater, onUndo } = _ref2;
     if (onUndo) onUndo();
   };
   const linea = (modulo, glifo, color, minutos, clave) => minutos ?
-  React.createElement("p", { key: modulo, "data-pace-hoy-celda": true, "data-modulo": modulo, "data-cero": "0", style: sidebarStyles.linea },
-  React.createElement("span", { "data-pace-hoy-ic": true, style: { ...sidebarStyles.lineaIc, color } }, glifo),
+  React.createElement("p", { key: modulo, "data-pace-hoy-celda": true, "data-modulo": modulo, "data-cero": "0", className: "pace-sb-linea" },
+  React.createElement("span", { className: "pace-sb-ic", style: { color } }, glifo),
   React.createElement(SidebarFrase, { plantilla: t(clave), x: sidebarMinutosEnPalabras(minutos, lang) })
   ) :
   null;
@@ -30630,31 +30647,32 @@ function SidebarToday(_ref2) {let { hoy, enBlanco, onWater, onUndo } = _ref2;
   const xAgua = agua.xClave ? tn(agua.xClave, { m: agua.m }) : agua.x;
   const fraseAgua = sidebarMayuscula(tn(agua.clave, { m: agua.m, x: xAgua }));
   return (
-    React.createElement("div", { "data-pace-hoy": true, style: sidebarStyles.cuaderno },
-    enBlanco ? React.createElement("p", { "data-pace-hoy-vacio": true, style: sidebarStyles.vacioCopy }, t('sidebar.empty')) : null,
+    React.createElement("div", { "data-pace-hoy": true },
+    enBlanco ? React.createElement("p", { "data-pace-hoy-vacio": true, className: "pace-sb-vacio" }, t('sidebar.empty')) : null,
     linea('focus', React.createElement(ABFocus, null), 'var(--focus)', hoy.focusMinutes, 'sidebar.hoy.focus'),
     linea('breathe', React.createElement(ABBreathe, null), 'var(--breathe)', hoy.breatheMinutes, 'sidebar.hoy.breathe'),
     linea('body', React.createElement(ABMove, null), 'var(--move)', hoy.bodyMinutes, 'sidebar.hoy.body'),
-    React.createElement("div", { "data-pace-agua": true, style: sidebarStyles.aguaFila },
+    React.createElement("div", { "data-pace-agua": true, className: "pace-sb-agua" },
     React.createElement("button", {
-      "data-pace-hoy-celda": true, "data-modulo": "water", "data-cero": hoy.waterGlasses ? '0' : '1',
+      "data-pace-hoy-celda": true, "data-modulo": "water", "data-cero": hoy.waterGlasses ? '0' : '1', className: "pace-sb-linea",
       onClick: sumar,
       "aria-label": (puedeDeshacer ? t('sidebar.agua.otro') + ' ' : '') + fraseAgua + '. ' + t('sidebar.water.add'),
-      title: t('sidebar.water.add'),
-      style: { ...sidebarStyles.linea, ...sidebarStyles.lineaAgua } },
+      title: t('sidebar.water.add') },
 
-    React.createElement("span", { "data-pace-hoy-ic": true, style: { ...sidebarStyles.lineaIc, color: 'var(--hydrate)' } }, React.createElement(ABDrop, null)),
+    React.createElement("span", { className: "pace-sb-ic", style: { color: 'var(--hydrate)' } }, React.createElement(ABDrop, null)),
     puedeDeshacer ?
     React.createElement("span", { "data-pace-agua-otro": true },
-    React.createElement("b", { style: sidebarStyles.tinta }, t('sidebar.agua.otro')), ' ',
-    React.createElement("span", { ref: hueco, "aria-hidden": "true", style: sidebarStyles.deshacerHueco }, t('sidebar.agua.deshacer'))
+    React.createElement("b", null, t('sidebar.agua.otro')), ' ',
+    React.createElement("span", { ref: hueco, "aria-hidden": "true", className: "pace-sb-hueco" }, t('sidebar.agua.deshacer'))
     ) :
     React.createElement(SidebarFrase, { plantilla: tn(agua.clave, { m: agua.m }), x: xAgua }),
-    React.createElement("span", { "data-pace-hoy-vaso": true, "aria-hidden": "true", style: sidebarStyles.vaso }, t('sidebar.agua.mas'))
+    React.createElement("span", { "data-pace-hoy-vaso": true, "aria-hidden": "true", className: "pace-sb-mas" },
+    React.createElement("svg", { viewBox: "0 0 12 12", width: "12", height: "12", fill: "none", stroke: "currentColor", strokeWidth: "1.1", strokeLinecap: "round" }, React.createElement("path", { d: "M6 1.8v8.4M1.8 6h8.4" }))
+    )
     ),
     puedeDeshacer && sitio ?
-    React.createElement("button", { "data-pace-agua-deshacer": true, onClick: quitar, title: t('sidebar.agua.deshacer.title'),
-      style: { ...sidebarStyles.deshacer, left: sitio.left, top: sitio.top, height: sitio.height } },
+    React.createElement("button", { "data-pace-agua-deshacer": true, className: "pace-sb-deshacer", onClick: quitar, title: t('sidebar.agua.deshacer.title'),
+      style: { left: sitio.left, top: sitio.top, height: sitio.height } },
     t('sidebar.agua.deshacer')
     ) :
     null
@@ -30688,7 +30706,7 @@ function sidebarActionView(accion, t, tn, lang) {
     const c = r || cu && cu.routine;
     if (!c) return null;
     return {
-      rotulo: t('sidebar.action.continue'), antes: '', titulo: nombre(accion.targetId, c.name),
+      rotulo: t('sidebar.action.continue'), titulo: nombre(accion.targetId, c.name),
       modulo: r ? 'respira' : cu.source === 'move' ? 'mueve' : 'estira',
       meta: accion.pasos ? tn('sidebar.action.resume.step', { n: accion.paso, m: accion.pasos }) :
       accion.rondas ? tn('sidebar.action.resume.round', { n: accion.round, m: accion.rondas }) : t('sidebar.action.resume.meta')
@@ -30699,7 +30717,7 @@ function sidebarActionView(accion, t, tn, lang) {
     if (!camino) return null;
     const pasos = camino.steps && camino.steps.length || 0;
     return {
-      rotulo: t('sidebar.action.continue'), antes: '', titulo: camino.title || camino.name || accion.targetId, modulo: 'foco',
+      rotulo: t('sidebar.action.continue'), titulo: camino.title || camino.name || accion.targetId, modulo: 'foco',
       meta: pasos ? tn('sidebar.action.path.meta', { n: Math.min(accion.stepIndex + 1, pasos), m: pasos }) : null
     };
   }
@@ -30718,15 +30736,15 @@ function sidebarActionView(accion, t, tn, lang) {
     sidebarMayuscula(tn('sidebar.pausa.meta', { x: sidebarMinutosEnPalabras(rt.min, lang), m: ritmoModulo(rt.modulo, t) }));
     return {
       rotulo: t(rt.ahora ? 'sidebar.pausa.ahora' : 'sidebar.pausa'),
-      antes: rt.ahora ? t('sidebar.pausa.ya') : tn('sidebar.pausa.a', { h: ritmoHora(rt.hora) }),
+      hora: rt.ahora ? t('sidebar.pausa.ya') : ritmoHora(rt.hora),
       titulo: titulo, meta: cuanto,
       modulo: rt.modulo === 'mueve' ? 'mueve' : rt.modulo === 'estira' ? 'estira' : 'respira'
     };
   }
   if (accion.kind === 'suggest') {
-    return { rotulo: t('sidebar.action.now'), antes: '', titulo: titulo, meta: t('sidebar.action.now.meta'), modulo: modulo };
+    return { rotulo: t('sidebar.action.now'), titulo: titulo, meta: t('sidebar.action.now.meta'), modulo: modulo };
   }
-  return { rotulo: t('sidebar.action.repeat'), antes: '', titulo: titulo, meta: t('sidebar.action.repeat.meta'), modulo: modulo };
+  return { rotulo: t('sidebar.action.repeat'), titulo: titulo, meta: t('sidebar.action.repeat.meta'), modulo: modulo };
 }
 
 const SIDEBAR_MODULO = {
@@ -30741,17 +30759,17 @@ function SidebarPrimaryAction(_ref3) {let { accion, vista, onAct } = _ref3;
   const [g, color] = SIDEBAR_MODULO[vista.modulo] || SIDEBAR_MODULO.respira;
   const Glifo = window[g];
   return (
-    React.createElement("div", { "data-pace-sidebar-accion": true, "data-kind": accion.kind, style: sidebarStyles.section },
-    React.createElement("div", { style: sidebarStyles.sectionHeaderCentro }, React.createElement(Meta, null, vista.rotulo)),
-    React.createElement("button", { "data-pace-sidebar-accion-boton": true, onClick: () => onAct(accion), style: sidebarStyles.pausa },
-    React.createElement("span", { "data-pace-sb-ic": true, style: { ...sidebarStyles.pausaIc, color } }, Glifo ? React.createElement(Glifo, null) : null),
-    React.createElement("span", { style: sidebarStyles.pausaTexto },
-    React.createElement("span", { style: sidebarStyles.pausaFrase },
-    vista.antes, React.createElement("b", { "data-pace-sidebar-accion-titulo": true, style: sidebarStyles.tinta }, vista.titulo)
+    React.createElement("section", { "data-pace-sidebar-accion": true, "data-kind": accion.kind, className: "pace-sb-tramo" },
+    React.createElement("button", { "data-pace-sidebar-accion-boton": true, onClick: () => onAct(accion), className: "pace-sb-pausa" },
+    React.createElement("span", { className: "pace-sb-ic", style: { color } }, Glifo ? React.createElement(Glifo, null) : null),
+    React.createElement("span", { className: "pace-sb-pausa-txt" },
+    React.createElement("span", null, vista.rotulo, vista.hora ? React.createElement("span", { className: "pace-sb-pausa-hora" }, " ", vista.hora) : null),
+    React.createElement("span", { className: "pace-sb-pausa-tit", "data-pace-sidebar-accion-titulo": true }, vista.titulo),
+    vista.meta ? React.createElement("span", null, vista.meta) : null
     ),
-    vista.meta ? React.createElement("span", { style: sidebarStyles.pausaMeta }, vista.meta) : null
-    ),
-    React.createElement("span", { "aria-hidden": "true", style: sidebarStyles.flecha }, "\u2192")
+    React.createElement("span", { "aria-hidden": "true", className: "pace-sb-flecha" },
+    React.createElement("svg", { viewBox: "0 0 18 10", width: "18", height: "10", fill: "none", stroke: "currentColor", strokeWidth: "1.1", strokeLinecap: "round", strokeLinejoin: "round" }, React.createElement("path", { d: "M1 5h15.5M12.5 1.2 16.7 5l-4.2 3.8" }))
+    )
     )
     ));
 
@@ -30765,6 +30783,8 @@ function SidebarPrimaryAction(_ref3) {let { accion, vista, onAct } = _ref3;
 
 
 
+const SIDEBAR_CAPSULA = 30;
+
 function SidebarWeek(_ref4) {let { semana, onOpen } = _ref4;
   const { t, tn } = useT();
   const letras = t('sidebar.days').split(',');
@@ -30777,21 +30797,21 @@ function SidebarWeek(_ref4) {let { semana, onOpen } = _ref4;
 
   const nombre = racha ? racha + '. ' + t('sidebar.week.open') : t('sidebar.week.open');
   return (
-    React.createElement("button", { "data-pace-semana": true, onClick: onOpen, "aria-label": nombre, title: t('sidebar.week.open'), style: sidebarStyles.semana },
-    React.createElement("span", { style: sidebarStyles.semDias },
+    React.createElement("button", { "data-pace-semana": true, onClick: onOpen, "aria-label": nombre, title: t('sidebar.week.open'), className: "pace-sb-semana" },
+    React.createElement("span", { className: "pace-sb-dias" },
     semana.days.map((d, i) => {
-      const alto = d.active ? Math.max(8, Math.round(d.minutes / semana.escala * 40)) : 0;
+      const alto = d.active ? Math.max(6, Math.round(d.minutes / semana.escala * SIDEBAR_CAPSULA)) : 0;
       return (
-        React.createElement("span", { key: i, "data-pace-semana-dia": i, "data-hoy": d.isToday ? '1' : '0', "data-futuro": i > semana.todayIndex ? '1' : '0', style: sidebarStyles.semDia },
-        React.createElement("span", { "data-pace-capsula": true, style: sidebarStyles.capsula },
-        alto ? React.createElement("span", { "data-pace-capsula-relleno": true, style: { height: alto, '--pace-capsula-p': Math.round(alto / 40 * 100) + '%' } }) : null
+        React.createElement("span", { key: i, className: "pace-sb-dia", "data-pace-semana-dia": i, "data-hoy": d.isToday ? '1' : '0', "data-futuro": i > semana.todayIndex ? '1' : '0' },
+        React.createElement("span", { "data-pace-capsula": true },
+        alto ? React.createElement("span", { "data-pace-capsula-relleno": true, style: { height: alto, '--pace-capsula-p': Math.round(alto / SIDEBAR_CAPSULA * 100) + '%' } }) : null
         ),
-        React.createElement("span", { style: { ...sidebarStyles.semLetra, ...(d.isToday ? sidebarStyles.semLetraHoy : null) } }, letras[i])
+        React.createElement("span", null, letras[i])
         ));
 
     })
     ),
-    racha ? React.createElement("span", { style: sidebarStyles.semPie }, racha) : null
+    racha ? React.createElement("span", { className: "pace-sb-racha" }, racha) : null
     ));
 
 }
@@ -30810,13 +30830,13 @@ function SidebarLibraries(_ref5) {let { onOpen } = _ref5;
   ['move', 'ABMove', 'var(--move)', 'activity.move.label']];
 
   return (
-    React.createElement("div", { "data-pace-bibliotecas": true, style: sidebarStyles.puertas },
+    React.createElement("nav", { "data-pace-bibliotecas": true, "aria-label": t('sidebar.libraries'), className: "pace-sb-puertas" },
     puertas.map((_ref6) => {let [destino, g, tono, clave] = _ref6;
       const Glifo = window[g];
       const etiqueta = tn('sidebar.open.module', { m: t(clave) });
       return (
-        React.createElement("button", { key: destino, "data-pace-biblioteca": destino, onClick: () => onOpen(destino), "aria-label": etiqueta, title: etiqueta, style: sidebarStyles.puerta },
-        React.createElement("span", { "data-pace-sb-ic": true, style: { ...sidebarStyles.puertaIc, color: tono } }, Glifo ? React.createElement(Glifo, null) : null),
+        React.createElement("button", { key: destino, "data-pace-biblioteca": destino, onClick: () => onOpen(destino), "aria-label": etiqueta, title: etiqueta, className: "pace-sb-puerta" },
+        React.createElement("span", { className: "pace-sb-ic", style: { color: tono } }, Glifo ? React.createElement(Glifo, null) : null),
         React.createElement("span", null, t(clave))
         ));
 
@@ -30824,6 +30844,8 @@ function SidebarLibraries(_ref5) {let { onOpen } = _ref5;
     ));
 
 }
+
+
 
 
 
@@ -30841,50 +30863,42 @@ function SidebarLatestAchievement(_ref7) {let { ultimo, onOpen } = _ref7;
   if (!ultimo) return null;
   const mini = achMini(ultimo.id, tR);
   return (
-    React.createElement("button", { style: sidebarStyles.logroFila, onClick: onOpen, title: mini.title,
-      "aria-label": mini.title + '. ' + t('sidebar.collection'), "data-pace-sidebar-ultimo": ultimo.id },
-    React.createElement("span", { style: sidebarStyles.logroSello, "aria-hidden": "true" }, mini.nodo),
-    React.createElement("span", { style: sidebarStyles.logroTitulo, "data-pace-sidebar-ultimo-titulo": true }, mini.title),
-    React.createElement("span", { "aria-hidden": "true", style: sidebarStyles.pieChev }, "\u203A")
+    React.createElement("button", { className: "pace-sb-fila", onClick: onOpen, title: mini.title,
+      "aria-label": mini.title + '. ' + t('sidebar.latest') + '. ' + t('sidebar.collection'), "data-pace-sidebar-ultimo": ultimo.id },
+    React.createElement("span", { className: "pace-sb-sello", "aria-hidden": "true" }, mini.nodo),
+    React.createElement("span", { className: "pace-sb-logro" },
+    React.createElement("span", { "data-pace-sidebar-ultimo-titulo": true }, mini.title),
+    React.createElement("small", null, t('sidebar.latest'))
+    )
     ));
 
 }
 
-
-
-
-
-
-
-function SidebarFooter(_ref8) {let { onSupport, onMisRutinas, onLunes } = _ref8;
+function SidebarFooter(_ref8) {let { ultimo, onSupport, onMisRutinas, onLunes, onLogros } = _ref8;
   const { t } = useT();
   const [stPie] = usePace();
 
   const lunes = typeof paceLunesToca === 'function' && paceLunesToca(stPie) && esCajon();
   const apoyo = typeof paceApoyoVisible !== 'function' || paceApoyoVisible();
   return (
-    React.createElement("div", { style: sidebarStyles.footer, "data-pace-sidebar-pie": true },
-    React.createElement("button", { style: sidebarStyles.pieFila, onClick: onMisRutinas },
+    React.createElement("div", { className: "pace-sb-pie", "data-pace-sidebar-pie": true },
+    React.createElement("button", { className: "pace-sb-fila", onClick: onMisRutinas },
     React.createElement("span", null, t('sidebar.mine')),
-    typeof PremiumSeal === 'function' ? React.createElement(PremiumSeal, { style: sidebarStyles.pieSello }) : null,
-    React.createElement("span", { "aria-hidden": "true", style: sidebarStyles.pieChev }, "\u203A")
+    React.createElement("em", null, t('premium.seal'))
     ),
     lunes ?
-    React.createElement("button", { style: sidebarStyles.pieFila, onClick: onLunes, "data-pace-lunes-fila": true },
+    React.createElement("button", { className: "pace-sb-fila", onClick: onLunes, "data-pace-lunes-fila": true },
     React.createElement("span", null, t('lunes.titulo')),
-    typeof PremiumSeal === 'function' ? React.createElement(PremiumSeal, { style: sidebarStyles.pieSello }) : null,
-    React.createElement("span", { "aria-hidden": "true", style: sidebarStyles.pieChev }, "\u203A")
+    React.createElement("em", null, t('premium.seal'))
     ) :
     null,
+    React.createElement(SidebarLatestAchievement, { ultimo: ultimo, onOpen: onLogros }),
     apoyo ?
-    React.createElement("button", { style: { ...sidebarStyles.pieFila, ...sidebarStyles.pieApoyo }, onClick: onSupport, title: t('support.sidebar.title') },
-    React.createElement("span", null, t('support.sidebar.label')),
-    React.createElement("span", { "aria-hidden": "true", style: sidebarStyles.pieChev }, "\u203A")
-    ) :
+    React.createElement("button", { className: "pace-sb-vaca", onClick: onSupport, title: t('support.sidebar.title') }, t('support.sidebar.label')) :
     null,
-    React.createElement("div", { style: sidebarStyles.pieVersion },
-    React.createElement("span", { style: sidebarStyles.pieVer }, "Pace ", PACE_VERSION),
-    React.createElement("span", { style: sidebarStyles.pieFirma }, "by @ezradesign")
+    React.createElement("p", { className: "pace-sb-version" },
+    React.createElement("span", null, "Pace ", PACE_VERSION),
+    React.createElement("i", null, "by @ezradesign")
     )
     ));
 
@@ -30894,6 +30908,7 @@ Object.assign(window, {
   ChevronLeftIcon,
   achMini,
   SidebarFrase,
+  SidebarFecha,
   SidebarToday,
   sidebarActionView,
   SidebarPrimaryAction,
@@ -30902,7 +30917,7 @@ Object.assign(window, {
   SidebarLatestAchievement,
   SidebarFooter
 });
-;Object.assign(window, { ChevronLeftIcon, achMini, SidebarFrase, SidebarToday, sidebarActionView, SidebarPrimaryAction, SidebarWeek, SidebarLibraries, SidebarLatestAchievement, SidebarFooter });
+;Object.assign(window, { ChevronLeftIcon, achMini, SidebarFrase, SidebarFecha, SidebarToday, sidebarActionView, SidebarPrimaryAction, SidebarWeek, SidebarLibraries, SidebarLatestAchievement, SidebarFooter });
 })();
 </script>
   <script>
@@ -31021,16 +31036,11 @@ function _extends() {return _extends = Object.assign ? Object.assign.bind() : fu
 
 
 
-
-
-
-
 function Sidebar() {
   const [state, set] = usePace();
   const { t, tn, lang } = useT();
 
   const collapsed = !!state.sidebarCollapsed;
-  const isMob = typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches;
 
 
 
@@ -31194,80 +31204,6 @@ function Sidebar() {
 
   const sinMinutos = !hoy.focusMinutes && !hoy.breatheMinutes && !hoy.bodyMinutes;
   const enBlanco = sinMinutos && !(accion && accion.kind === 'resume');
-
-
-
-
-  const sep = { marginTop: isMob ? 9 : 12, marginBottom: isMob ? 9 : 12 };
-
-
-
-
-
-  const seccionHoy =
-  React.createElement("div", { style: sidebarStyles.section, key: "hoy" },
-  React.createElement("div", { style: sidebarStyles.sectionHeaderCentro },
-  React.createElement(Meta, null, t('sidebar.today')),
-  React.createElement("span", { style: sidebarStyles.fecha }, fechaCortaSidebar(lang))
-  ),
-  React.createElement(SidebarToday, {
-    hoy: hoy,
-    enBlanco: enBlanco,
-    onWater: () => {try {addWaterGlass(1);} catch (e) {}},
-    onUndo: () => {try {addWaterGlass(-1);} catch (e) {}} }
-  )
-  );
-
-
-  const seccionAccion = vistaAccion ?
-  React.createElement(SidebarPrimaryAction, {
-    key: "accion",
-    accion: accion,
-    vista: vistaAccion,
-    onAct: (a) => emitir(a.kind, { targetId: a.targetId, ritmo: !!a.ritmo }) }
-  ) :
-  null;
-
-
-
-  const seccionBibliotecas =
-  React.createElement("div", { style: sidebarStyles.section, key: "bibliotecas" },
-  React.createElement("div", { style: sidebarStyles.sectionHeaderCentro },
-  React.createElement(Meta, null, t('sidebar.libraries'))
-  ),
-  React.createElement(SidebarLibraries, { onOpen: (destino) => emitir('module', { target: destino }) })
-  );
-
-
-
-
-  const seccionLogro = ultimo ?
-  React.createElement("div", { style: sidebarStyles.section, key: "logro" },
-  React.createElement("div", { style: sidebarStyles.sectionHeaderCentro },
-  React.createElement(Meta, null, t('sidebar.latest'))
-  ),
-  React.createElement(SidebarLatestAchievement, {
-    ultimo: ultimo,
-    onOpen: () => window.dispatchEvent(new CustomEvent('pace:open-achievements')) }
-  )
-  ) :
-  null;
-
-
-
-  const seccionSemana =
-  React.createElement("div", { style: sidebarStyles.section, key: "semana" },
-  React.createElement(SidebarWeek, { semana: semana, onOpen: () => emitir('stats') })
-  );
-
-
-
-
-
-
-
-  const secciones = [seccionSemana, seccionHoy, seccionAccion, seccionBibliotecas, seccionLogro].filter(Boolean);
-
   return (
     React.createElement("aside", _extends({ ref: asideRef, style: enCajon ? { ...sidebarStyles.root, outline: 'none' } : sidebarStyles.root, "data-pace-sidebar": true, "data-escalado": "0" },
     enCajon ? { role: 'dialog', 'aria-modal': 'true', 'aria-label': t('sidebar.dialog.aria'), tabIndex: -1 } : {}),
@@ -31287,31 +31223,51 @@ function Sidebar() {
     React.createElement("div", { "data-pace-sidebar-lente": true },
     React.createElement("div", { "data-pace-sidebar-escala": true, ref: escalaRef },
 
+    React.createElement(SidebarLamina, null),
+
 
     React.createElement("div", { style: sidebarStyles.logoBar, "data-pace-sidebar-logobar": true },
     React.createElement(SidebarLogo, null)
     ),
 
-    secciones.map((sec, i) =>
-    React.createElement(React.Fragment, { key: 's' + i },
 
 
 
-
-
-
-
-    React.createElement(Divider, { style: sep }),
-    sec
+    React.createElement("section", { className: "pace-sb-hoy", "aria-label": t('sidebar.today') },
+    React.createElement(SidebarFecha, null),
+    React.createElement(SidebarToday, {
+      hoy: hoy,
+      enBlanco: enBlanco,
+      onWater: () => {try {addWaterGlass(1);} catch (e) {}},
+      onUndo: () => {try {addWaterGlass(-1);} catch (e) {}} }
     )
     ),
 
+    vistaAccion ?
+    React.createElement(SidebarPrimaryAction, {
+      accion: accion,
+      vista: vistaAccion,
+      onAct: (a) => emitir(a.kind, { targetId: a.targetId, ritmo: !!a.ritmo }) }
+    ) :
+    null,
+
+    React.createElement("section", { className: "pace-sb-tramo" },
+    React.createElement(SidebarWeek, { semana: semana, onOpen: () => emitir('stats') })
+    ),
 
 
     React.createElement("div", { "data-pace-sidebar-spacer": true, style: { flex: 1, minHeight: 0 } }),
 
+
+
+    React.createElement("section", { className: "pace-sb-tramo pace-sb-bib" },
+    React.createElement(SidebarLibraries, { onOpen: (destino) => emitir('module', { target: destino }) })
+    ),
+
     React.createElement(SidebarFooter, {
+      ultimo: ultimo,
       onMisRutinas: () => emitir('custom'),
+      onLogros: () => window.dispatchEvent(new CustomEvent('pace:open-achievements')),
       onLunes: () => {if (esCajon()) set({ sidebarCollapsed: true });paceLunesAbrir(t);},
       onSupport: () => window.dispatchEvent(new CustomEvent('pace:open-support')) }
     )
@@ -31320,7 +31276,6 @@ function Sidebar() {
     ));
 
 }
-
 
 
 
@@ -31338,20 +31293,8 @@ function paceAtajoBarra() {
   return (/mac|iphone|ipad/i.test(p) ? '⌘' : 'Ctrl') + ' + \\';
 }
 
-function fechaCortaSidebar(lang) {
-  try {
-
-    return paceFechaCorta(new Date(), lang, { weekday: 'short', day: 'numeric', month: 'short' }).
-
-
-    replace(/[.,]/g, '');
-  } catch (e) {
-    return '';
-  }
-}
-
-Object.assign(window, { Sidebar, fechaCortaSidebar, esCajon, paceAtajoBarra });
-;Object.assign(window, { _extends, Sidebar, esCajon, paceAtajoBarra, fechaCortaSidebar });
+Object.assign(window, { Sidebar, esCajon, paceAtajoBarra });
+;Object.assign(window, { _extends, Sidebar, esCajon, paceAtajoBarra });
 })();
 </script>
   <script>
@@ -31527,6 +31470,18 @@ Object.assign(window, { paceSobreApuntar, paceSobreLista, paceSobreHoy, PaceSobr
      es, en — las líneas, de una en una y cortas. */
 
 const PACE_NOVEDADES = [
+{
+  id: 'barra-con-paisaje',
+  desde: '2026-12-24',
+  es: [
+  'La barra lateral estrena un paisaje detrás del logo: uno distinto cada día, según la estación.',
+  'Debajo va tu día con más calma: la fecha, lo que llevas y la siguiente pausa.'],
+
+  en: [
+  'The side bar now has a landscape behind the logo: a different one each day, following the seasons.',
+  'Below it, your day at a calmer pace: the date, what you’ve done and the next break.']
+
+},
 {
   id: 'miniventana-paisaje',
   desde: '2026-12-24',
@@ -56356,13 +56311,23 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
     var dia = Math.round(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()) / 86400000);
     return lista[dia % lista.length];
   }
+
+  var LAMINAS = { manana: 'dawn', mediodia: 'midday', tarde: 'afternoon', noche: 'dusk', finde: 'weekend', junco: 'breath', te: 'tea' };
+
+
+  function paceLaminasDelDia(fecha) {
+    return [0, 6, 12, 16, 20].map(function (h) {
+      var e = paceEscenaDe(new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate(), h));
+      return LAMINAS[e] || e;
+    });
+  }
   function poner() {
     try {
       var e = paceEscenaDe(new Date()),raiz = document.documentElement;
       if (raiz.getAttribute('data-pace-escena') !== e) raiz.setAttribute('data-pace-escena', e);
     } catch (err) {}
   }
-  Object.assign(window, { paceEscenaDe: paceEscenaDe, PACE_ESCENAS: PACE_ESCENAS, PACE_ESTACIONES: PACE_ESTACIONES });
+  Object.assign(window, { paceEscenaDe: paceEscenaDe, paceEstacionDe: paceEstacionDe, paceLaminasDelDia: paceLaminasDelDia, PACE_ESCENAS: PACE_ESCENAS, PACE_ESTACIONES: PACE_ESTACIONES });
   if (typeof document === 'undefined') return;
   poner();
 
@@ -56532,17 +56497,6 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
 [data-palette="oscuro"] [data-pace-cta][style*="focus-cta"] {
   background: linear-gradient(#93B085, #7F9E72) var(--focus-cta) !important; color: #1d1a14 !important; border-color: #6d8a61 !important;
 }
-
-/* EL HUECO DE LA BARRA: la espiga, creciendo desde abajo, solo si cabe entera */
-[data-pace-sidebar-spacer] { container-type: size; position: relative; }
-[data-pace-sidebar-spacer]::after {
-  content: ''; position: absolute; right: 0; bottom: 0; width: 96px; height: 252px; pointer-events: none;
-  background: var(--tinta-paisaje); opacity: calc(var(--tinta-fuerza) * .7);
-  -webkit-mask: var(--lam-breath) no-repeat -18px -36px / 560px auto; mask: var(--lam-breath) no-repeat -18px -36px / 560px auto;
-}
-@container (max-height: 251px) { [data-pace-sidebar-spacer]::after { display: none; } }
-/* Con el junco en grande al lado, la espiga pequeña sería el mismo dibujo dos veces. */
-[data-pace-escena="junco"] [data-pace-sidebar-spacer]::after { display: none; }
 
 /* LOS DIÁLOGOS: velo cálido y sin desenfoque. Con blur, cada fotograma repinta toda la home de detrás:
    sin tarjeta gráfica, un filtro de la biblioteca tardaba más de 300 ms en cambiar de color. */

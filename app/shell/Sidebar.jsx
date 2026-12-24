@@ -1,25 +1,21 @@
 /* PACE · Sidebar izquierdo — colapsable
-   La barra es un CUADERNO (8 oct. 2026, elegido por Ez en cuatro vueltas de fotos):
-   la semana en cápsulas · Hoy con palabras · la siguiente pausa con su rótulo (o, por
-   libre, lo que puedes continuar, repetir o hacer ahora) · las tres bibliotecas · el
-   último logro. Pie con «Tus rutinas», el apoyo, la versión y el autor.
+   La barra es un CUADERNO con un paisaje arriba (la «D arriba» de Ez, 24 dic. 2026): el dibujo del día
+   detrás del logo · la fecha y Hoy con palabras · la siguiente pausa (o, por libre, lo que puedes
+   continuar, repetir o hacer ahora) · la semana en cápsulas · las tres bibliotecas · y el pie con «Tus
+   rutinas», el último logro, el apoyo, la versión y el autor. Sin rótulos: cada cosa dice lo que es.
 
    Este archivo es el ORQUESTADOR: compone las secciones, no dibuja ninguna por
    dentro y no decide ninguna. Lo demás vive en sus hermanos, que cargan ANTES en
    PACE.html:
 
-     · `Sidebar.hoja.jsx`      → la hoja inyectada: cajón, logo, cápsulas, escala
-     · `Sidebar.escala.jsx`    → el motor de la escala (s182)
-     · `Sidebar.support.jsx`   → `sidebarStyles` (viaja por window: leer su cabecera)
-     · `Sidebar.selectors.js`  → los selectores PUROS y las palabras del cuaderno
-     · `Sidebar.parts.jsx`     → las piezas de UI
-     · `Sidebar.logo.jsx`      → el logo y la vuelta a la portada
-
-   Lo retirado, por si alguien lo echa de menos: la rejilla de cuatro casillas de Hoy
-   (decía «0 min» cuatro veces y parecía un panel de control), la tarjeta con caja de
-   la pausa (repetía la línea de la home, y «Llevas tres bloques y dos pausas» repetía
-   el aro) y las dos píldoras del pie. Antes: el plan del día, los recordatorios, la
-   intención, los contadores, el sendero y la rejilla de cinco logros.
+     · `Sidebar.hoja.jsx`          → la hoja de la caja: cajón, recorte del logo, escala
+     · `Sidebar.cuaderno.css.jsx`  → la hoja de lo de dentro
+     · `Sidebar.escala.jsx`        → el motor de la escala
+     · `Sidebar.support.jsx`       → `sidebarStyles` (viaja por window: leer su cabecera)
+     · `Sidebar.selectors.js`      → los selectores PUROS y las palabras del cuaderno
+     · `Sidebar.lamina.jsx`        → qué dibujo toca cada día y dónde se coloca
+     · `Sidebar.parts.jsx`         → las piezas de UI
+     · `Sidebar.logo.jsx`          → el logo y la vuelta a la portada
 
    RESPONSIVE: en la piel de móvil la barra es un cajón a pantalla completa por
    encima de la home (`Sidebar.hoja.jsx`) y cabe entera con la misma composición.
@@ -30,7 +26,6 @@ function Sidebar() {
   const { t, tn, lang } = useT();
 
   const collapsed = !!state.sidebarCollapsed;
-  const isMob = typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches;
 
   /* EN EL MÓVIL Y EN LA TABLETA VERTICAL, EL CAJÓN ES UN DIÁLOGO (caza del 19 nov. 2026, Ez «sí» a
      la 2): tapa la home entera y con teclado o lector no se podía cerrar con Escape, y el tabulador
@@ -194,80 +189,6 @@ function Sidebar() {
      «tu día empieza en blanco» encima de «Continúa» sería mentir. */
   const sinMinutos = !hoy.focusMinutes && !hoy.breatheMinutes && !hoy.bodyMinutes;
   const enBlanco = sinMinutos && !(accion && accion.kind === 'resume');
-  /* GEOMETRÍA FIJA EN ESCRITORIO (decisión del usuario): el aire no se reparte con
-     la resolución y lo que sobra se va al final, con el pie anclado abajo. El margen
-     de las reglas es 12 (9 en el móvil estrecho) y de él depende la simetría del
-     logo: ver `logoBar` en `Sidebar.support.jsx`. */
-  const sep = { marginTop: isMob ? 9 : 12, marginBottom: isMob ? 9 : 12 };
-
-  /* LAS SECCIONES SE COMPONEN Y LOS SEPARADORES VAN ENTRE ELLAS. Colgar el
-     `<Divider/>` de cada bloque parece equivalente y no lo es: un bloque que no se
-     pinta (la pausa, cuando no hay nada que ofrecer) dejaba su regla huérfana y
-     salían dos reglas seguidas. Con la lista, eso no puede pasar. */
-  const seccionHoy = (
-    <div style={sidebarStyles.section} key="hoy">
-      <div style={sidebarStyles.sectionHeaderCentro}>
-        <Meta>{t('sidebar.today')}</Meta>
-        <span style={sidebarStyles.fecha}>{fechaCortaSidebar(lang)}</span>
-      </div>
-      <SidebarToday
-        hoy={hoy}
-        enBlanco={enBlanco}
-        onWater={() => { try { addWaterGlass(1); } catch (e) { /* el store manda */ } }}
-        onUndo={() => { try { addWaterGlass(-1); } catch (e) { /* el store manda */ } }}
-      />
-    </div>
-  );
-
-  const seccionAccion = vistaAccion ? (
-    <SidebarPrimaryAction
-      key="accion"
-      accion={accion}
-      vista={vistaAccion}
-      onAct={(a) => emitir(a.kind, { targetId: a.targetId, ritmo: !!a.ritmo })}
-    />
-  ) : null;
-
-  /* LAS BIBLIOTECAS: con «A tu ritmo» en la home no hay botones de actividades, y
-     esta es la única puerta que abre las tres desde cualquier sitio. */
-  const seccionBibliotecas = (
-    <div style={sidebarStyles.section} key="bibliotecas">
-      <div style={sidebarStyles.sectionHeaderCentro}>
-        <Meta>{t('sidebar.libraries')}</Meta>
-      </div>
-      <SidebarLibraries onOpen={(destino) => emitir('module', { target: destino })} />
-    </div>
-  );
-
-  /* El último logro con su rótulo: sin él, un título suelto «se entiende raro». Sin ninguno ganado
-     el bloque no sale (Ez, 3B del 23 nov. 2026): el primer día era una fila vacía. */
-  const seccionLogro = ultimo ? (
-    <div style={sidebarStyles.section} key="logro">
-      <div style={sidebarStyles.sectionHeaderCentro}>
-        <Meta>{t('sidebar.latest')}</Meta>
-      </div>
-      <SidebarLatestAchievement
-        ultimo={ultimo}
-        onOpen={() => window.dispatchEvent(new CustomEvent('pace:open-achievements'))}
-      />
-    </div>
-  ) : null;
-
-  /* La semana va sin rótulo: siete cápsulas con la inicial de cada día ya se leen
-     como una semana. El nombre vive en el `aria-label` del botón. */
-  const seccionSemana = (
-    <div style={sidebarStyles.section} key="semana">
-      <SidebarWeek semana={semana} onOpen={() => emitir('stats')} />
-    </div>
-  );
-
-  /* EL MISMO ORDEN EN LAS DOS PIELES (9 oct. 2026). En el móvil la tarjeta iba
-     primera para que el pulgar llegara antes; con el cuaderno la pausa queda a media
-     pantalla y el cajón cabe entero a 360x640 (medido: al 81 %, cuando la barra de
-     antes se quedaba en el suelo del 80 % con 44 px fuera). El orden lo trae el DOM
-     y no `order` de CSS: el visual y el de foco tienen que ser el mismo (s160). */
-  const secciones = [seccionSemana, seccionHoy, seccionAccion, seccionBibliotecas, seccionLogro].filter(Boolean);
-
   return (
     <aside ref={asideRef} style={enCajon ? { ...sidebarStyles.root, outline: 'none' } : sidebarStyles.root} data-pace-sidebar data-escalado="0"
       {...(enCajon ? { role: 'dialog', 'aria-modal': 'true', 'aria-label': t('sidebar.dialog.aria'), tabIndex: -1 } : {})}>
@@ -286,32 +207,52 @@ function Sidebar() {
           ese minimo en cuanto la pantalla apretara. */}
       <div data-pace-sidebar-lente>
       <div data-pace-sidebar-escala ref={escalaRef}>
+      {/* El dibujo va el primero y fuera del flujo: todo lo demás se pinta encima. */}
+      <SidebarLamina />
       {/* LOGO · en la web lleva a la portada, y diez clics siguen siendo la «vaca feliz»
           (Sidebar.logo.jsx). El recorte del margen transparente lo hace la hoja. */}
       <div style={sidebarStyles.logoBar} data-pace-sidebar-logobar>
         <SidebarLogo />
       </div>
 
-      {secciones.map((sec, i) => (
-        <React.Fragment key={'s' + i}>
-          {/* TODAS LLEVAN SU REGLA, INCLUIDA LA PRIMERA. Decidido en s180
-              mirandolo, y RECONFIRMADO en s181 contra la referencia que trajo
-              el usuario: entre el logo y la semana va regla. (En s181 llegue a
-              quitarla leyendo mal una captura suya; la siguiente, con su «asi
-              esta perfecto», la mostraba puesta.) El logo mantiene su simetria
-              -- 25,5 px arriba del dibujo y 25,5 hasta esta regla-- y ese
-              numero SE APOYA en el margen de aqui: ver `logoBar`. */}
-          <Divider style={sep} />
-          {sec}
-        </React.Fragment>
-      ))}
+      {/* EL MISMO ORDEN EN LAS DOS PIELES, y lo trae el DOM y no `order` de CSS: el visual y el de foco
+          tienen que ser el mismo. Cada sección lleva su filete dentro, así que la pausa, cuando no hay
+          nada que ofrecer, se lo lleva con ella. */}
+      <section className="pace-sb-hoy" aria-label={t('sidebar.today')}>
+        <SidebarFecha />
+        <SidebarToday
+          hoy={hoy}
+          enBlanco={enBlanco}
+          onWater={() => { try { addWaterGlass(1); } catch (e) { /* el store manda */ } }}
+          onUndo={() => { try { addWaterGlass(-1); } catch (e) { /* el store manda */ } }}
+        />
+      </section>
 
-      {/* El pie se ancla ABAJO y el sobrante queda aqui: es lo que el usuario
-          eligio junto con la geometria fija. */}
+      {vistaAccion ? (
+        <SidebarPrimaryAction
+          accion={accion}
+          vista={vistaAccion}
+          onAct={(a) => emitir(a.kind, { targetId: a.targetId, ritmo: !!a.ritmo })}
+        />
+      ) : null}
+
+      <section className="pace-sb-tramo">
+        <SidebarWeek semana={semana} onOpen={() => emitir('stats')} />
+      </section>
+
+      {/* El aire es fijo y lo que sobra queda aquí, con las bibliotecas y el pie anclados abajo. */}
       <div data-pace-sidebar-spacer style={{ flex: 1, minHeight: 0 }} />
 
+      {/* Con «A tu ritmo» en la home no hay botones de actividades, y esta es la única puerta que abre
+          las tres desde cualquier sitio. */}
+      <section className="pace-sb-tramo pace-sb-bib">
+        <SidebarLibraries onOpen={(destino) => emitir('module', { target: destino })} />
+      </section>
+
       <SidebarFooter
+        ultimo={ultimo}
         onMisRutinas={() => emitir('custom')}
+        onLogros={() => window.dispatchEvent(new CustomEvent('pace:open-achievements'))}
         onLunes={() => { if (esCajon()) set({ sidebarCollapsed: true }); paceLunesAbrir(t); }}
         onSupport={() => window.dispatchEvent(new CustomEvent('pace:open-support'))}
       />
@@ -322,8 +263,7 @@ function Sidebar() {
 }
 
 /* «Cajón» = el drawer a pantalla completa, que la hoja monta en la PIEL DE MÓVIL.
-   No es el mismo umbral que `isMob` (640, compactación tipográfica): de este dependen
-   que el cajón se cierre al elegir y de dónde saca la escala el alto disponible.
+   De esto dependen que el cajón se cierre al elegir y de dónde saca la escala el alto disponible.
    El corte lo manda `_responsive.corte.js`, que mete también las pantallas verticales
    de hasta 1024: una tableta vertical SÍ lleva cajón. */
 function esCajon() {
@@ -338,16 +278,4 @@ function paceAtajoBarra() {
   return (/mac|iphone|ipad/i.test(p) ? '⌘' : 'Ctrl') + ' + \\';
 }
 
-function fechaCortaSidebar(lang) {
-  try {
-    /* paceFechaCorta (useT.jsx) deja «Sep» en inglés, como Estadísticas. */
-    return paceFechaCorta(new Date(), lang, { weekday: 'short', day: 'numeric', month: 'short' })
-      /* `es-ES` devuelve «mar, 1 sept»: fuera la coma y los puntos. El rotulo
-         va en versalitas, asi que la puntuacion sobra. */
-      .replace(/[.,]/g, '');
-  } catch (e) {
-    return '';
-  }
-}
-
-Object.assign(window, { Sidebar, fechaCortaSidebar, esCajon, paceAtajoBarra });
+Object.assign(window, { Sidebar, esCajon, paceAtajoBarra });

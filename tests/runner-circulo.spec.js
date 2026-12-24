@@ -33,10 +33,12 @@ test.beforeEach(async ({ context }) => { await sembrar(context); });
 
 /* El círculo es el ANCESTRO redondo del arte (máscara o SVG). Buscarlo por su
    caja y no por un selector de clase es lo que hace que valga para los dos
-   runners, que no comparten marcado más allá de `StepGlyph`. */
+   runners, que no comparten marcado más allá de `StepGlyph`.
+   Se busca DENTRO de la sesión: el «+» del agua de la barra lateral también es un
+   dibujo en un redondo, va antes en la página y se medía él (26 px). */
 async function medirCirculo(page) {
   return page.evaluate(() => {
-    const artes = Array.from(document.querySelectorAll('span[style*="mask"], svg'));
+    const artes = Array.from(document.querySelectorAll('[data-pace-session-root] :is(span[style*="mask"], svg)'));
     for (const a of artes) {
       const p = a.parentElement;
       if (!p) continue;

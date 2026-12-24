@@ -65,7 +65,7 @@ test('bienvenida, home, barra y biblioteca', async ({ page, context }) => {
   await page.locator('[data-pace-visita-saltar]').click();
   await exigir(page, '[data-pace-toque]', 40, 'los minutos del foco');
   await page.getByRole('button', { name: /Abrir panel/ }).click();
-  await exigir(page, '[data-pace-hoy-celda]', 40, '«+ vaso» de la barra');
+  await exigir(page, '[data-pace-hoy-celda]', 40, 'el agua de la barra');
   await page.locator('aside[data-pace-sidebar]').getByRole('button', { name: /Abrir Mueve/ }).click();
   await exigir(page, '.pace-lib-link', 28, '«Tus rutinas»');
 });
