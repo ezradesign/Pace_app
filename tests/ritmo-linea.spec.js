@@ -176,9 +176,8 @@ test.describe('el resumen del día cambia de fila con el ancho del panel', () =>
 });
 
 test.describe('las fuentes llegan tarde', () => {
-  /* A 1366 (un portátil de siempre) y no a 1536: con los nombres de las capas (2A) la etiqueta más
-     larga de una pausa larga tiene 33 letras y a 1536 ya cabe sin subir de nivel con las dos fuentes,
-     así que el aserto no mediría nada (lo dice su GUARD). */
+  /* La zona de las etiquetas mide siempre lo mismo (24 dic. 2026), así que se compara dónde queda
+     cada una y cuánto dicen, no el alto. */
   test.use({ viewport: { width: 1366, height: 704 } });
   test('las etiquetas se recolocan cuando llega la fuente de verdad', async ({ page, context }) => {
     /* Las fuentes, 2,5 s tarde: la primera colocación es con la de reserva. Y tan tarde a
@@ -186,28 +185,26 @@ test.describe('las fuentes llegan tarde', () => {
        eso recolocaba por casualidad (la pasada de control contra HEAD salió VERDE con 900 ms).
        Con las fuentes detrás de ese re-render, solo la recolocación por fonts.ready cuenta. */
     await context.route('**/*.woff2', async (route) => { await new Promise((r) => setTimeout(r, 2500)); await route.continue(); });
-    /* Un día cuya carta trae una etiqueta larga en la larga, la que decide el tercer nivel. Era
-       «Diafragmática + Cadena posterior de pie» el lunes 14 de septiembre y, con las series
-       (15 oct. 2026), el miércoles 23; con el cuerpo entero y equilibrado (20 oct.) es
-       «Exhalación 4·6 + Cadena posterior de pie», el domingo 4 de octubre; con las capas (2A), «Exhalación
-       4·6 + Cadena posterior», el miércoles 21 de octubre. */
     await sembrar(context, { ritmo: { dia: { fecha: '2026-10-21', opcion: 'jornada', desde: 540, cicloBase: 0, cambios: {} } } });
     await page.clock.install({ time: new Date('2026-10-21T09:00:00+02:00') });
     await irAlArtefacto(page);
     await page.waitForTimeout(1800);   /* pasa el re-render de los 1,4 s con la fuente de reserva aún puesta */
-    const conReserva = await page.evaluate(() => ({ fuentes: document.fonts.status, zona: document.querySelector('[data-pace-ritmo-estado="menu"].pace-rt-esc .pace-rt-zona').style.height }));
+    const sitios = () => page.evaluate(() => {
+      const lin = document.querySelector('[data-pace-ritmo-estado="menu"].pace-rt-esc [data-pace-ritmo-linea]');
+      return { fuentes: document.fonts.status, donde: lin.dataset.etiquetas + ' ' + [...lin.querySelectorAll('[data-pace-ritmo-etiq]')].map((e) => e.style.top + '/' + e.style.marginLeft).join(' ') };
+    });
+    const conReserva = await sitios();
     expect(conReserva.fuentes, 'GUARD: las fuentes ya habían llegado; la prueba no ejercita el cambio').toBe('loading');
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
-    const m = await page.evaluate(() => {
-      const panel = document.querySelector('[data-pace-ritmo-estado="menu"].pace-rt-esc');
-      const zona = panel.querySelector('.pace-rt-zona');
-      const enDom = zona.style.height;
-      ritmoColocarEtiquetas(panel.querySelector('[data-pace-ritmo-linea]'), zona);
-      return { fuentes: document.fonts.status, enDom, fresca: zona.style.height };
+    const enDom = await sitios();
+    await page.evaluate(() => {
+      const lin = document.querySelector('[data-pace-ritmo-estado="menu"].pace-rt-esc [data-pace-ritmo-linea]');
+      ritmoColocarEtiquetas(lin, lin.parentElement.querySelector('.pace-rt-zona'));
     });
-    expect(m.fuentes, 'GUARD: las fuentes no han llegado').toBe('loaded');
-    expect(m.fresca, 'GUARD: con Cormorant la colocación tiene que ser distinta de la de reserva, o el aserto sería vacío').not.toBe(conReserva.zona);
-    expect(m.enDom, 'las etiquetas siguen colocadas con la fuente de reserva (zona ' + conReserva.zona + ')').toBe(m.fresca);
+    const fresca = await sitios();
+    expect(fresca.fuentes, 'GUARD: las fuentes no han llegado').toBe('loaded');
+    expect(fresca.donde, 'GUARD: con Cormorant la colocación tiene que ser distinta de la de reserva, o el aserto sería vacío').not.toBe(conReserva.donde);
+    expect(enDom.donde, 'las etiquetas siguen colocadas con la fuente de reserva').toBe(fresca.donde);
   });
 });

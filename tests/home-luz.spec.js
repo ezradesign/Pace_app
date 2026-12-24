@@ -60,17 +60,9 @@ test.describe('geometria de la home · la luz del Pomodoro', () => {
     expect(reposo.paused, 'en reposo no debe haber marca de «pausado»').toBe(false);
     expect(Number(reposo.on), 'la home en reposo tiene luz: el modelo dice CERO').toBe(0);
 
-    /* Y las CAPAS lo obedecen: sin esto, --pace-i podria valer 0 y el sol pintar
-       igual por su cuenta. Se leen los dos pseudos, no el contenedor: el
-       contenedor NO lleva opacity a proposito (una opacidad menor que 1 crearia
-       un grupo de aislamiento). La opacidad en reposo no esta en transicion (no
-       ha cambiado nada), asi que leerla aqui es fiable. */
-    const capas = await page.evaluate(() => {
-      const s = document.querySelector('[data-pace-sun]');
-      return { limbo: getComputedStyle(s, '::before').opacity, bloom: getComputedStyle(s, '::after').opacity };
-    });
-    expect(Number(capas.limbo), 'el limbo no consume --pace-i').toBe(0);
-    expect(Number(capas.bloom), 'el bloom no consume --pace-i').toBe(0);
+    /* Y la CAPA lo obedece: sin esto, --pace-on podria valer 0 y la luz pintar igual por su cuenta. */
+    const capa = await page.evaluate(() => getComputedStyle(document.querySelector('[data-pace-sun]'), '::after').opacity);
+    expect(Number(capa), 'la luz no consume --pace-on').toBe(0);
   });
 
   test('reposo, activo y pausado se distinguen por atributo estable', async ({ page, context }) => {
@@ -163,7 +155,7 @@ test.describe('geometria de la home · la luz del Pomodoro', () => {
 
   /* LA LUZ NO PUEDE HACER SCROLL A LA HOME.
 
-     Las dos capas del sol son cajas ABSOLUTAS que desbordan a proposito, y
+     La luz es una caja ABSOLUTA mas ancha que el aro, y
      [data-pace-home-body] es un contenedor de scroll: sin recortar, ese
      desborde se vuelve SCROLLABLE. Paso en s158 y la suite NO lo caza —el valor
      se medía en la sonda desde s156 y no lo asertaba nadie—; se descubrio
@@ -217,12 +209,9 @@ test.describe('geometria de la home · la luz del Pomodoro', () => {
      «hay rampa» a solas pasaria con luz derramandose por debajo.
 
 
-  /* UNA SOLA FUENTE DE COLOR PARA TODAS LAS CAPAS. Este es el defecto de s157
-     convertido en red: alli la corona viajaba con la hora pero la luz de suelo
-     —la capa de MAYOR superficie— llevaba su ambar escrito a fuego, y de ahi
-     salio «el color siempre parece el mismo». El aserto no mira ningun tono:
-     mueve la hora y exige que las DOS capas se enteren. */
-  test('las dos capas beben de la misma fuente de color', async ({ page, context }) => {
+  /* LA LUZ SIGUE LA HORA. Con el tono escrito a fuego, «el color siempre parece el mismo» (s157). El
+     aserto no mira ningun tono: mueve la hora y exige que la luz se entere. */
+  test('la luz toma su color de la hora del bloque', async ({ page, context }) => {
     await sembrar(context);
     await irAlArtefacto(page);
     const r = await page.evaluate(() => {
@@ -233,13 +222,11 @@ test.describe('geometria de la home · la luz del Pomodoro', () => {
       const w = document.querySelector('[data-pace-home-body]');
       const s = document.querySelector('[data-pace-sun]');
       if (!w || !s) return null;
-      /* El grano es un data URI enorme e identico en las dos capas: fuera, o la
-         comparacion se ahoga en el. */
+      /* El grano es un data URI enorme y siempre igual: fuera. */
       const sinGrano = t => t.replace(/url\("data:[^"]*"\)/g, 'GRANO');
       const lee = () => ({
         luz: getComputedStyle(s).getPropertyValue('--pace-luz').trim(),
-        limbo: sinGrano(getComputedStyle(s, '::before').backgroundImage),
-        bloom: sinGrano(getComputedStyle(s, '::after').backgroundImage),
+        fondo: sinGrano(getComputedStyle(s, '::after').backgroundImage),
       });
       w.style.setProperty('--pace-k', '0');
       const amanecer = lee();
@@ -250,22 +237,17 @@ test.describe('geometria de la home · la luz del Pomodoro', () => {
     });
     expect(r, 'GUARD: falta el sol o el contenedor que publica la hora').not.toBeNull();
 
-    // GUARD: si la hora no mueve el color, las dos comprobaciones de abajo pasarian por vacio.
+    // GUARD: si la hora no mueve el color, lo de abajo pasaria por vacio.
     expect(r.amanecer.luz, 'la hora no cambia --pace-luz: el aserto no probaria nada')
       .not.toBe(r.mediodia.luz);
-    expect(r.mediodia.limbo, 'el limbo no sigue la hora: lleva un tono propio')
-      .not.toBe(r.amanecer.limbo);
-    expect(r.mediodia.bloom, 'el bloom no sigue la hora: lleva un tono propio')
-      .not.toBe(r.amanecer.bloom);
-    // Y la siguen consumiendo LA MISMA variable, no dos parecidas.
-    expect(r.mediodia.limbo.indexOf(r.mediodia.luz) >= 0, 'el limbo no consume --pace-luz').toBe(true);
-    expect(r.mediodia.bloom.indexOf(r.mediodia.luz) >= 0, 'el bloom no consume --pace-luz').toBe(true);
+    expect(r.mediodia.fondo, 'la luz no sigue la hora: lleva un tono propio').not.toBe(r.amanecer.fondo);
+    expect(r.mediodia.fondo.indexOf(r.mediodia.luz) >= 0, 'la luz no consume --pace-luz').toBe(true);
   });
 
   /* La luz vive FUERA del elemento recortado, y esa es toda la diferencia.
      Metida dentro (s156) el clip-path la cortaba con una arista de 54-68
      unidades en 1 px, que es lo que el usuario leyo como «limite tecnico». */
-  test('el sol vive fuera del recorte y se dimensiona con el aro', async ({ page, context }) => {
+  test('la luz vive fuera del recorte, detras del paisaje, y acaba en el horizonte', async ({ page, context }) => {
     await sembrar(context);
     await irAlArtefacto(page);
     await asentar(page);
@@ -277,14 +259,21 @@ test.describe('geometria de la home · la luz del Pomodoro', () => {
       if (!s) return null;
       const d = document.querySelector('[data-pace-dial-fit]');
       const cs = getComputedStyle(s);
-      const limbo = getComputedStyle(s, '::before');
+      const luz = getComputedStyle(s, '::after');
+      const main = document.querySelector('[data-pace-main-content]');
+      const caja = s.getBoundingClientRect();
+      const D = d.getBoundingClientRect();
       return {
         ancho: Math.round(s.getBoundingClientRect().width),
         aro: Math.round(d.getBoundingClientRect().width),
         recorte: cs.clipPath,
         dentroDelMarco: d.contains(s),
-        limboW: Math.round(parseFloat(limbo.width)),
-        limboH: Math.round(parseFloat(limbo.height)),
+        luzAncho: parseFloat(luz.width),
+        luzPie: caja.top + parseFloat(luz.top) + parseFloat(luz.height),
+        corte: D.bottom - parseFloat(getComputedStyle(d).getPropertyValue('--pace-corte')),
+        z: Number(cs.zIndex),
+        zPaisaje: Number(getComputedStyle(main, '::before').zIndex),
+        contexto: getComputedStyle(main).isolation,
       };
     });
     expect(sol, 'GUARD: no existe el nodo del sol').not.toBeNull();
@@ -293,10 +282,13 @@ test.describe('geometria de la home · la luz del Pomodoro', () => {
     /* El ancla mide EXACTAMENTE el aro. Midio 2 D y era ella la que desbordaba
        el contenedor de scroll por 12 px; sus dos capas se dimensionan solas. */
     expect(Math.abs(sol.ancho - sol.aro), 'el ancla del sol no se dimensiona con --pace-dial-d').toBeLessThanOrEqual(2);
-    /* EL HALO ES CIRCULAR, y eso es un requisito de producto, no un detalle: la
-       caja del limbo tiene que ser CUADRADA o el radial saldria elipse. */
-    expect(Math.abs(sol.limboW - sol.limboH), 'la caja del limbo no es cuadrada: el halo dejaria de ser un circulo').toBeLessThanOrEqual(1);
-    expect(sol.limboW, 'la caja del limbo no se deriva del aro').toBeGreaterThan(sol.aro);
+    expect(sol.luzAncho, 'la caja de la luz no se deriva del aro').toBeGreaterThan(sol.aro);
+    /* DETRAS DEL DIBUJO (Ez, opcion A del 23 dic. 2026): encima, tapaba la tinta. Y main-content tiene
+       que ser el contexto de apilado, o un z-index negativo se iria detras del papel. */
+    expect(sol.z, 'la luz pinta encima del paisaje').toBeLessThan(sol.zPaisaje);
+    expect(sol.contexto, 'la luz puede acabar detras del papel').toBe('isolate');
+    /* La caja ACABA en el horizonte: por debajo mancharia las tarjetas y haria scroll. */
+    expect(Math.abs(sol.luzPie - sol.corte), 'la caja de la luz no acaba en el horizonte').toBeLessThanOrEqual(2);
   });
 
   test.describe('reduced-motion', () => {

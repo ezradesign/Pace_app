@@ -34,6 +34,7 @@ var VH_REGISTRADOS = {
   'app/tweaks/TweaksPanel.support.jsx': 2, // Ajustes como hoja de móvil (max-width: 640px)
   'app/shell/Sidebar.hoja.jsx': 2,       // el cajón de la barra lateral en el móvil
   'app/move/MoveSessionV1.css.jsx': 2,   // las medidas del runner en el móvil (max-width: 640px)
+  'app/focus/FocusTimer.mini.paisaje.jsx': 4, // la miniventana: su ventana es otra y mide 300 × 104; el lienzo no la toca
 };
 var SIN_LIENZO = ['app/main/_lienzo.js'];
 

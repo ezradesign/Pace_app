@@ -151,6 +151,7 @@
   var ro = null;
   var mo = null;
   var reintentos = 0;   // ver «NUNCA ENCOGER A CIEGAS» en compute()
+  var solape = 0;       // el último publicado
   var rootStyle = document.documentElement.style;
 
   function setVar(name, val) {
@@ -214,7 +215,7 @@
     /* Con el horario abierto el panel no tiene rótulo encima: su canto corta donde lo
        cortan las actividades (home-geometry.horario.js). */
     if (horario) overlap = Math.min(maxOverlap, Math.round(D * PACE_ARO_CANTO_HORARIO) + banda);
-    setVar('--pace-activities-overlap', overlap + 'px');
+    solape = overlap; setVar('--pace-activities-overlap', overlap + 'px');
     /* SE PUBLICA EL CORTE YA RESUELTO, no la banda, y eso NO es comodidad: un
        custom property SIN REGISTRAR no se computa -- `getPropertyValue` devuelve
        el TEXTO. Dejando la resta en CSS, el token valia literalmente
@@ -288,9 +289,11 @@
     // Camino más alta con el eyebrow s122…), así que se mide el desbordamiento
     // real y se corrige — robusto ante idioma/contenido.
     var D = Math.min(widthCap * w, D_MAX);
-    /* Con el horario abierto, el tamaño que tenía con las actividades: abrirlo no mueve el aro. */
-    var clave = paceAroCartaClave(body);
-    if (horario && paceAroCartaRecordado(clave)) D = Math.min(D, paceAroCartaRecordado(clave));
+    /* Con el horario abierto o la jornada, el tamaño que tenía con las actividades: el aro no se mueve. */
+    var clave = paceAroCartaClave(body), jornada = isDesktop && !horario && paceAroJornadaVisible();
+    var fijo = horario || jornada ? paceAroCartaRecordado(clave) : null;
+    if (fijo) D = Math.min(D, fijo);
+    var falta = jornada && !fijo ? paceAroJornadaFalta(sq) : 0;   // sin recuerdo, se encoge como si las hubiera
     if (D < dFloor) D = dFloor;
     D = Math.round(D);
     applyD(D, dial, horario);
@@ -324,16 +327,14 @@
       var b = paceCaja(body);
       return Math.round(paceCaja(wrapFit).top + body.scrollTop + wrapFit.scrollHeight - (b.top + body.clientHeight));
     };
-    var medirOver = function () {
-      var stackOver = stackFit
-        ? stackFit.offsetHeight - body.clientHeight
-        : body.scrollHeight - body.clientHeight;
-      return Math.max(stackOver, luzOver());
+    var medirOver = function (mas) {
+      var alto = stackFit ? stackFit.offsetHeight : body.scrollHeight;
+      return Math.max(alto - body.clientHeight + Math.max(0, mas || 0), luzOver());
     };
     var overPrevio = null;
     var dPrevio = D;
     for (var i = 0; i < MAX_FIT_PASSES; i++) {
-      var over = medirOver();
+      var over = medirOver(falta && falta - Math.round(D * OVERLAP_TARGET) + solape);
       if (over <= 0 || D <= piso) { reintentos = 0; break; }   // sin tolerancia: 1 px ya saca barra de scroll en Windows
       /* NUNCA ENCOGER A CIEGAS (s156). Si la pasada anterior redujo D y el
          desbordamiento no mejoró, la medida no está respondiendo al cambio y

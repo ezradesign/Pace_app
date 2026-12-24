@@ -1,7 +1,7 @@
 /* PACE · _responsive.luz.js — EL COLOR DE LA LUZ DE LA HOME
    ======================================================
    La primera parte de `_responsive.atmosfera.js` (las cuatro horas, la cadena de color-mix en OKLAB,
-   el borde frío y el registro de --pace-luz y compañía con @property), movida tal cual al tocar
+   y el registro de --pace-luz y compañía con @property), movida tal cual al tocar
    aquel las 500 líneas de §1 (auditoría del 24 nov. 2026, H8A de Ez). Publica en
    `window.paceAtmosferaLuz` las piezas que `_responsive.atmosfera.js` sigue usando; lo demás
    (HORAS, TRAMOS, `cadena`) se queda dentro. Carga ANTES que `_responsive.atmosfera.js`. Usa
@@ -16,14 +16,13 @@
   const grano = (typeof window.paceGrainUrl === 'function') ? window.paceGrainUrl() : 'none';
 
   /* LAS CUATRO HORAS. --pace-k viaja 0 -> 1 con el avance de la sesión y el
-     tono se interpola en OKLAB, que es donde una mezcla azul->ámbar pasa por
-     tonos creíbles en vez de por el gris muerto de sRGB.
+     tono se interpola en OKLAB, que es donde la mezcla pasa por tonos creíbles.
 
        k = 0.00  amanecer    k = 0.38  mediodía
        k = 0.72  atardecer   k = 1.00  noche
 
-     Los extremos son los DOS fríos del día y son tokens distintos: el frío del
-     amanecer es azul con un punto rosa, el de la noche azul profundo. */
+     Las cuatro son de la paleta tierra, de la miel a la terracota: los azules y los rosas de antes no
+     casaban con los paisajes a tinta (Ez, 23 dic. 2026). */
   const HORAS = [
     { core: 'var(--sun-dawn-core)', body: 'var(--sun-dawn-body)' },
     { core: 'var(--sun-noon-core)', body: 'var(--sun-noon-body)' },
@@ -58,15 +57,6 @@
      ni pinta un color imposible. Atardecer, que es el más cercano a la paleta. */
   const LUZ = puedeK ? cadena('body') : HORAS[2].body;
   const NUCLEO = puedeK ? cadena('core') : HORAS[2].core;
-  /* EL BORDE FRÍO. El aire dispersa el azul, así que el último tramo de la luz
-     se enfría antes de morir: es lo que separa un degradado de un fenómeno
-     atmosférico. NO son cuatro tokens más — el cuerpo se mezcla hacia un único
-     tono frío, así que el borde sigue la hora por construcción y al anochecer,
-     con la luz ya azul, la mezcla no hace nada. Que es justo lo correcto. */
-  const BORDE = puedeMezclar
-    ? 'color-mix(in oklab, ' + LUZ + ' 58%, var(--sun-rim))'
-    : LUZ;
-
   /* Las paradas consumen --pace-luz y --pace-nucleo, REGISTRADOS con @property
      como <color>. Sin registrar, un custom property se sustituye como TEXTO y
      la cadena anidada de color-mix se vuelve a resolver en CADA parada de CADA
@@ -77,7 +67,6 @@
     try {
       CSS.registerProperty({ name: '--pace-luz', syntax: '<color>', inherits: true, initialValue: 'transparent' });
       CSS.registerProperty({ name: '--pace-nucleo', syntax: '<color>', inherits: true, initialValue: 'transparent' });
-      CSS.registerProperty({ name: '--pace-borde', syntax: '<color>', inherits: true, initialValue: 'transparent' });
       /* --pace-on se registra como <number> para poder TRANSICIONARLO: un custom
          property sin registrar salta de golpe, y con el salto el horizonte del
          aro se abriría en un frame. Registrado, la apertura viaja con la luz en
@@ -97,5 +86,5 @@
     } catch (e) { /* ya registrados */ }
   }
 
-  window.paceAtmosferaLuz = { puedeMezclar, puedeK, grano, LUZ, NUCLEO, BORDE };
+  window.paceAtmosferaLuz = { puedeMezclar, puedeK, grano, LUZ, NUCLEO };
 })();

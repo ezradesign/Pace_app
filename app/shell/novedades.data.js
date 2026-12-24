@@ -15,6 +15,18 @@
 
 const PACE_NOVEDADES = [
   {
+    id: 'miniventana-paisaje',
+    desde: '2026-12-24',
+    es: [
+      'En el ordenador, la miniventana del Foco lleva ahora el paisaje de la hora, y su luz avanza con el bloque.',
+      'Acerca el ratón para pausar y toca la hora para volver a PACE.',
+    ],
+    en: [
+      'On your computer, the Focus mini window now shows the landscape of the hour, and its light moves along with the block.',
+      'Hover to pause, and click the time to go back to PACE.',
+    ],
+  },
+  {
     id: 'paisajes-a-tinta',
     desde: '2026-12-23',
     es: [

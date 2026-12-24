@@ -15,8 +15,8 @@
    color se registra con `@property` —lo que hace falta para que se FUNDA al
    cambiar de paleta— su valor computado pasa a la forma CANONICA,
    `rgb(201, 122, 93)`, y aquel parser devolvia **NaN**: el arco salia
-   `rgb(NaN, NaN, NaN)`, `--pace-arco` quedaba invalido y **el degradado entero
-   del bloom del sol caia a `background-image: none`**. Registrar un color de
+   `rgb(NaN, NaN, NaN)`, y la luz de la home, que entonces mezclaba el tono del
+   arco, **caia entera a `background-image: none`**. Registrar un color de
    modulo apagaba la atmosfera del Pomodoro. Se publico y lo cazo la suite.
 
    `aRgb` acepta las dos formas y, si no reconoce ninguna, **devuelve el
