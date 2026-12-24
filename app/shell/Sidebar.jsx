@@ -13,6 +13,7 @@
      · `Sidebar.support.jsx`   → `sidebarStyles` (viaja por window: leer su cabecera)
      · `Sidebar.selectors.js`  → los selectores PUROS y las palabras del cuaderno
      · `Sidebar.parts.jsx`     → las piezas de UI
+     · `Sidebar.logo.jsx`      → el logo y la vuelta a la portada
 
    Lo retirado, por si alguien lo echa de menos: la rejilla de cuatro casillas de Hoy
    (decía «0 min» cuatro veces y parecía un panel de control), la tarjeta con caja de
@@ -285,18 +286,10 @@ function Sidebar() {
           ese minimo en cuanto la pantalla apretara. */}
       <div data-pace-sidebar-lente>
       <div data-pace-sidebar-escala ref={escalaRef}>
-      {/* LOGO · el área sigue siendo clicable para el easter egg
-          "vaca feliz" (10 clicks → secret.cow.click). El recorte del margen
-          transparente lo hace la hoja; ver su cabecera. */}
+      {/* LOGO · en la web lleva a la portada, y diez clics siguen siendo la «vaca feliz»
+          (Sidebar.logo.jsx). El recorte del margen transparente lo hace la hoja. */}
       <div style={sidebarStyles.logoBar} data-pace-sidebar-logobar>
-        <div
-          style={{ ...sidebarStyles.logo, cursor: 'pointer' }}
-          data-pace-sidebar-logo
-          onClick={() => window.dispatchEvent(new CustomEvent('pace:cow-click'))}
-          title={t('sidebar.logo.title')}
-        >
-          <PaceWordmark variant={state.logoVariant} color="var(--ink)" />
-        </div>
+        <SidebarLogo />
       </div>
 
       {secciones.map((sec, i) => (

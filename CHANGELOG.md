@@ -6,6 +6,7 @@ El changelog largo, hasta v0.135.0, está en
 
 | Versión | Fecha | Qué cambia |
 |---|---|---|
+| v0.229.0 | 2026-12-24 | El logo de la barra lateral lleva a la portada en la web, y antes pregunta (Ez, 23 dic.): dice si el Foco o la pausa siguen contando o se pierden, y «Abrir PACE», o Atrás, devuelve a la app donde estaba. En Android, en el iPhone y en PACE instalada el logo sigue igual, y diez clics seguidos siguen dando la «Vaca feliz». |
 | v0.228.0 | 2026-12-24 | El pomodoro del ordenador mide siempre lo mismo (Ez, 24 dic.: «el círculo tiene que ser siempre del mismo tamaño si es posible y me gusta que cada actividad tenga descripción»): por libre, con la jornada, con muchos bloques y con la jornada cerrada. Las descripciones de cada pausa van en un alto fijo: en una fila si caben y, en los días cargados, más compactas en dos. |
 | v0.227.0 | 2026-12-24 | La miniventana del Foco es un paisaje (Ez, 24 dic.: «que vaya cambiando dependiendo del momento del día»): el dibujo de la home a esa hora, una luz de la miel a la terracota que cambia de color con el día y cruza el campo mientras avanza el bloque, y la hora más grande. «Pausar» sale al acercar el ratón, y tocando la hora se vuelve a PACE sin cerrarla. Con su novedad en el sobre. |
 | v0.226.0 | 2026-12-23 | El halo del pomodoro pasa a ser una luz detrás del dibujo (Ez, opción A del 23 dic.: «respecto al halo podemos probar a implementar la A»): ilumina el paisaje por debajo de la tinta, va de la miel a la terracota en claro y en oscuro, también en Pausa y Larga, y se apaga antes de las tarjetas. |

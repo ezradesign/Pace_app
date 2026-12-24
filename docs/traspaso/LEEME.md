@@ -35,7 +35,7 @@ que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se ac
   el #24 (las fotos) y el #25 (el relevo de antes). Hará «correcciones para afinarla más tarde»: van en `premium/index.html`.
 - **La web cobra desde la 0.224.0, con la venta apagada**: `PACE_TIENDA_WEB.enlaces.vida` y `ENLACE_VIDA` de `/premium` están en
   `null`. Se encienden a la vez, con el mismo enlace.
-- **PR #26 (el logo lleva a la portada):** nació como 0.225.0; al entrar después, lleva otro número.
+- **El logo lleva a la portada en la web, y antes pregunta** (0.229.0, PR #26, que nació como 0.225.0): juntado el 24 dic. con su «júntalo».
 
 - **PR #21 (avisos cada 50 min):** aparte, a Ez no le convence. Ni juntar ni cerrar. **#19 y #20:** dependencias, sin revisar;
   en rojo solo porque el autor del commit no es Ez.
