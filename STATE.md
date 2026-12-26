@@ -30,7 +30,7 @@ prueba funciona entero.
 ## Lo siguiente
 
 **Para vender en la web** (paso a paso, en `docs/traspaso/LEEME.md`): el código de compra por
-correo ya funciona (26 dic.). Falta: 1) probar `/desistir`; 2) que Ez diga si se abre la lista «Avísame», y con qué nombre; 3) el modo real de Stripe. El día que se pegue su enlace en `PACE_TIENDA_WEB.enlaces.vida` y en `ENLACE_VIDA` de
+correo y `/desistir` ya funcionan (26 dic.). Falta: 1) que Ez diga si se abre la lista «Avísame», y con qué nombre; 2) el modo real de Stripe. El día que se pegue su enlace en `PACE_TIENDA_WEB.enlaces.vida` y en `ENLACE_VIDA` de
 /premium, la web se cierra sola y quien ya la usaba recibe su semana. Android e iPhone siguen abiertos (Ez, 9 dic.).
 
 **Lo de abajo, hasta v1, va detrás.** El orden hasta v1 está en `ROADMAP.md` («Lo que queda hasta v1.0», al día el 23 nov.). El tramo de código está hecho: **la
@@ -46,7 +46,6 @@ fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han e
 ## Espera a Ez
 
 - **Quitar algún dibujo de la barra lateral**, si alguno no le gusta: por su nombre, en `SIDEBAR_TURNO` (`app/shell/Sidebar.lamina.jsx`).
-- **Probar `/desistir`** con su nombre y su correo: tienen que llegarle dos correos.
 - **Decir si se abre la lista y la venta.** Su gestor (26 dic.): los datos legales, con la primera venta efectiva; `docs/launch/legal-web.md` los pide antes de cobrar.
 - **Afinar la página de venta** cuando la vea con calma (24 dic.).
 - **La «A»**: elegir las reglas de los avisos (R1-R6) antes de montar nada.

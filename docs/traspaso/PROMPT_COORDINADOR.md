@@ -15,7 +15,7 @@ Dónde estamos:
 - El código de compra llega por correo en producción (Resend), probado con una compra de prueba. La lista y la venta, cerradas.
 - PR 21, aparte. PR 19 y 20, sin revisar.
 
-Siguiente paso: probar /desistir (docs/launch/correos-relevo.md). Guíame paso a paso.
+/desistir también funciona, probado. Siguiente paso: que yo decida si se abre la lista y la venta (docs/launch/correos-relevo.md).
 
 Reglas:
 - Nada en main sin mi «júntalo» para ese PR y con las pruebas en verde.

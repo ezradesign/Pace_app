@@ -60,7 +60,7 @@ El 26 dic. entraron sin versión nueva, con el «Juntalos» de Ez: el #29 (el c�
 **Lo siguiente, en orden** (el detalle, en `docs/launch/correos-relevo.md`):
 
 1. **Hecho el 26 dic.:** el código de la compra llega por correo en Producción (Resend, dominio verificado, clave puesta; probado con
-   una compra de prueba) y `/desistir` está abierto. Falta probar `/desistir`: tienen que llegar dos correos.
+   una compra de prueba) y `/desistir` está abierto y probado: salen sus dos correos.
 2. **Lo que dijo el gestor (Ez, 26 dic.):** los datos legales se ponen todos cuando haya una primera venta efectiva; antes no compensa
    comprometer su dirección ni alquilar otra. Es lo que Ez ya había decidido el 5 nov. (`DECISIONES_PRODUCTO.md`). Ojo:
    `docs/launch/legal-web.md` dice que la ley pide el nombre y la dirección de quien vende **antes** de la compra. Ez aún no ha dicho que se

@@ -11,14 +11,13 @@ Las guías: `cobro-web.md` §6 (el correo con el código), `desistir.md` (Resend
 - **Resend**: cuenta de Ez, dominio `pacegrass.app` verificado (Irlanda, sin seguimiento de clics ni de aperturas) y llave
   «PACE web», de solo envío, guardada como secreto `RESEND_CLAVE` en Cloudflare › `paceweb` › Producción. En el DNS de Cloudflare
   hay cuatro registros suyos, sin proxy, que no se borran: CNAME `rsend` y `send`, y TXT `resend._domainkey` y `_dmarc`.
-- **`/desistir`, abierto** con esa misma llave, y enlazado desde el pie de `/premium`. Falta probar que manda sus dos correos.
+- **`/desistir`, abierto** con esa misma llave, y enlazado desde el pie de `/premium`. **Probado por Ez el 26 dic.:** el aviso y el
+  acuse, entregados.
 - **El almacén de la lista en Cloudflare** (cuenta Pace-App): KV `pace-avisame`, con los datos en la UE. Conectado como
   `AVISAME` al proyecto `paceweb` **solo en vista previa (Preview)**, no en Producción. Probado: guarda bien.
   Dentro hay una dirección inventada, `prueba@example.com`: se borra antes de abrir la lista, con el sí de Ez (ya preguntado).
 
-## Falta
-
-1. **Probar `/desistir`** con los datos de Ez: llegan dos correos, uno a Ez y otro a quien desiste.
+## Al probar otra vez
 
 Para otra compra de prueba (tarjeta 4242), poner **un correo propio**: la del 23 dic. llevaba uno inventado de un dominio que
 existe, y el código le habría llegado a un desconocido.
