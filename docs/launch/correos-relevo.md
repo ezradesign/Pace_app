@@ -13,9 +13,9 @@ Las guías: `cobro-web.md` §6 (el correo con el código), `desistir.md` (Resend
 
 ## Falta, en este orden
 
-1. **La cuenta de Resend, hecha** (Ez, 26 dic.). Falta que Ez entre en ella desde el navegador interno de Claude.
-2. **El dominio `pacegrass.app` en Resend**, región de Irlanda, y sus registros en Cloudflare (`desistir.md`, pasos 2 y 3).
-   Dar permiso a Resend en Cloudflare lo hace o lo aprueba Ez. Sin seguimiento de clics ni de aperturas.
+1. **La cuenta de Resend, hecha** (Ez, 26 dic.).
+2. **El dominio `pacegrass.app`, verificado** el 26 dic.: Irlanda, sin seguimiento de clics ni de aperturas. En Cloudflare hay
+   cuatro registros nuevos, sin proxy: CNAME `rsend` y `send`, y TXT `resend._domainkey` y `_dmarc`. No se borran.
 3. **Ez: la llave** «PACE web», de solo envío, pegada como secreto `RESEND_CLAVE` en Cloudflare › `paceweb` › Producción.
    Al ponerla se abre también `/desistir`, y su enlace sale en el pie de `/premium`.
 4. **Claude:** volver a desplegar Producción, pedir a Stripe (modo de prueba) que reenvíe el
