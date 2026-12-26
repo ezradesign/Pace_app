@@ -8,12 +8,12 @@ romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 La web, muy atractiva y útil, para venderla. El escritorio, un icono en la bandeja que solo avisa cuando hace falta, con un
 panel pequeño como el de una extensión del navegador y las estadísticas a mano para quien las quiera (`ROADMAP.md`; diseño, en
 `feat/desktop`). **Los avisos que saltan solos (PR #21) quedan aparte**: no convencen a Ez
-(23 dic.); el PR sigue abierto. El orden de «Lo siguiente» es el de antes de este giro.
+(23 dic.); el PR sigue abierto.
 Lo guardado en etiquetas `archive/*-25nov` está en `docs/archive/LEEME_TRASPASO_HASTA_9DIC.md`.
 
 **Este mes (Ez, 23 dic.):** vender en la web a 9,99 € de por vida y abrir la lista de correo, sin funciones nuevas. Windows, solo
-si hay señales; Android e iPhone, detrás. **Lo primero:** Resend y la lista de correo (`docs/launch/desistir.md`
-y `avisame.md`), y después el modo real de Stripe. La página de venta nueva (`/premium`) ya está, con la venta apagada, y el cobro de prueba funciona entero.
+si hay señales; Android e iPhone, detrás. La página de venta nueva (`/premium`) ya está, con la venta apagada, y el cobro de
+prueba funciona entero.
 
 ## Dónde estamos
 
@@ -29,9 +29,12 @@ y `avisame.md`), y después el modo real de Stripe. La página de venta nueva (`
 
 ## Lo siguiente
 
-**Decisión de Ez (9 dic.):** Android e iPhone siguen con PACE completo abierto; la web cobra cuanto antes y es el campo de pruebas. Montado en la 0.224.0: el día que Ez pegue el enlace de Stripe en `PACE_TIENDA_WEB.enlaces.vida` (y `ENLACE_VIDA` de /premium), la web se cierra sola y quien ya la usaba recibe su semana.
+**Para vender en la web** (paso a paso, en `docs/traspaso/LEEME.md`): 1) la cuenta de Resend, de Ez, y su «júntalo» al PR #29, el código
+de compra por correo; 2) la clave de Resend en Cloudflare y probar el correo y `/desistir`; 3) lo que diga el gestor; 4) abrir la
+lista «Avísame»; 5) el modo real de Stripe. El día que se pegue su enlace en `PACE_TIENDA_WEB.enlaces.vida` y en `ENLACE_VIDA` de
+/premium, la web se cierra sola y quien ya la usaba recibe su semana. Android e iPhone siguen abiertos (Ez, 9 dic.).
 
-El orden hasta v1 está en `ROADMAP.md` («Lo que queda hasta v1.0», al día el 23 nov.). El tramo de código está hecho: **la
+**Lo de abajo, hasta v1, va detrás.** El orden hasta v1 está en `ROADMAP.md` («Lo que queda hasta v1.0», al día el 23 nov.). El tramo de código está hecho: **la
 fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han empezado, y las altas de Ez para cobrar.**
 
 1. Subir la 0.220.0 de prueba a Play y a TestFlight. Las
@@ -45,8 +48,8 @@ fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han e
 ## Espera a Ez
 
 - **Quitar algún dibujo de la barra lateral**, si alguno no le gusta: por su nombre, en `SIDEBAR_TURNO` (`app/shell/Sidebar.lamina.jsx`).
-- **Afinar la página de venta** cuando la vea con calma (24 dic.), y pegar la clave de Resend en Cloudflare. El detalle, en
-  `docs/traspaso/LEEME.md`.
+- **Crear la cuenta de Resend** (https://resend.com/signup) y decir «júntalo» al PR #29. Después, pegar su clave en Cloudflare.
+- **Afinar la página de venta** cuando la vea con calma (24 dic.).
 - **La «A»**: elegir las reglas de los avisos (R1-R6) antes de montar nada.
 - **Subir la 0.220.0** a la prueba interna de Play (y de ahí a la cerrada) y a TestFlight, con las notas de `SUBIDAS.md`.
   «Escríbenos» ya escribe a `hola.ezradesign@gmail.com` (Ez, 24 nov.).
@@ -55,12 +58,12 @@ fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han e
 - **Play Console**, al subir la siguiente beta: volver a pegar el párrafo «A tu ritmo» de `docs/launch/google-play/ficha.md`
   (es y en). **TestFlight**: dar la versión al grupo «Testers iPhone».
 - **Stripe** (`docs/launch/cobro-web.md`): la compra de prueba funciona entera (23 dic.); para vender el de por vida en la web
-  faltan Resend, lo legal y el modo real, que lleva otro secreto de aviso y el `plink_` del enlace nuevo. El mensual llega con v1.
+  faltan Resend, lo legal y el modo real. El mensual llega con v1.
 - **Sin decidir**: S3, el código portable. **Sin empezar**: la revisión de un fisioterapeuta que pide `CONTENT.md`; los
   dibujos de dos logros (Año nuevo, que se repite, y Vaca feliz).
 - **Cuentas**: la verificación en dos pasos en GitHub, Cloudflare, Stripe, Google y Apple; mandar a cada tester su enlace
   de `codigos-tester.csv`; una segunda copia de las llaves privadas fuera de casa (dónde están, lo sabe Ez). «Avísame»: el
-  nombre que firma su privacidad, el KV `pace-avisame` y el token de Web Analytics solo para /premium.
+  nombre que firma su privacidad, conectar `pace-avisame` (ya creado) en Producción y el token de Web Analytics solo para /premium.
 
 La lista por orden y sin jerga, en `docs/traspaso/hoja-de-ruta-20oct.html` (al día el 24 nov.), que se publica como la hoja de pasos de cada cuenta (https://claude.ai/artifact/5iWBfHE7kD3dUVocdskmb6 y
 https://claude.ai/artifact/EcLj6io4wM9pGjtQ5wd1CT) y la de solo lo pendiente (UkETeVK2Ee97N8kSvupwC8 y LtUEUn4yjYXjyq4AqJEtqV).
