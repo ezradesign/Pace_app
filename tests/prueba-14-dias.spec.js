@@ -7,6 +7,7 @@
  * QUÉ DEFIENDE:
  *  · la prueba empieza al acabar la primera pausa y no antes, dura 14 días, y una segunda pausa ni la
  *    reinicia ni repite la tarjeta;
+ *  · sin ninguna pausa empiezan igual a los tres días, con PACE delante, y lo dice el sobre;
  *  · el resumen cuenta solo lo de esos días y no pinta lo que no llega a su umbral; se compra desde ahí;
  *  · una copia importada no la alarga ni la quita, y suma las de pago de quien ya usaba PACE;
  *  · en las apps no hay prueba propia, y con la web vendiendo no se pide además «Da de pastar a la vaca».
@@ -159,6 +160,34 @@ test('importar una copia no alarga ni quita los 14 días, y suma las de pago de 
   expect(r.otraEspera).toEqual(r.mio);
   expect(r.vieja).toEqual(Object.assign({}, r.mio, { rutinas: ['extra.hang.bar'] }));
   expect(r.esperando).toEqual(r.mio);
+});
+
+test('sin ninguna pausa empiezan solos a los tres días, con PACE delante, y lo dice el sobre', async ({ page, context }) => {
+  await vendiendo(context);
+  await page.clock.install({ time: MEDIODIA });
+  await sembrar(context, { pasoV1: { at: AHORA, previo: false, prueba: 'espera' } });
+  await irAlArtefacto(page);
+  const sobre = page.locator('[data-pace-sobre]').filter({ visible: true });
+  await page.clock.fastForward(2 * DIA);
+  await page.clock.runFor(61000);
+  expect((await paso(page)).prueba, 'a los dos días todavía espera').toBe('espera');
+
+  /* Fuera de la pestaña no empiezan: quien vuelve al mes tiene sus 14 días enteros. */
+  await page.evaluate(() => Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }));
+  await page.clock.fastForward(20 * DIA);
+  await page.clock.runFor(61000);
+  expect((await paso(page)).prueba, 'empezaron sin PACE delante').toBe('espera');
+  await page.evaluate(() => { delete document.hidden; });
+  await page.clock.runFor(61000);
+  const r = await paso(page);
+  expect([r.prueba, r.sola, r.previo, r.hasta - r.at]).toEqual(['empezada', true, false, 14 * DIA]);
+  expect(r.at, 'cuentan desde que vuelve').toBeGreaterThan(AHORA + 22 * DIA);
+
+  await sobre.first().click();
+  const nota = page.locator('[data-pace-sobre-item="prueba"]');
+  await expect(nota).toContainText('Tienes PACE completo 14 días');
+  await expect(nota).toContainText(/Duran hasta el \d+ de \p{L}+, sin tarjeta/u);
+  expect((await paso(page)).avisado, 'abrir el sobre la da por leída').toBe(true);
 });
 
 test('en una app no hay prueba propia; con la web vendiendo no se pide para la vaca', async ({ page, context }) => {

@@ -53,7 +53,9 @@ pregunte a su gestor si se puede vender sin publicar nombre, domicilio y NIF (LS
 | 0.229.0 | El logo lleva a la portada en la web, y antes pregunta | #26 |
 | 0.230.0 | La barra lateral con un paisaje arriba, uno distinto cada día (la «D arriba» de ocho dibujos) | #32 |
 
-La siguiente versión libre es la **0.232.0**.
+**0.232.0, los arreglos de la auditoría** (Ez, 26 dic.: «Sí, los arreglos y el reparto»), en `claude/arreglos-auditoria-26dic`, encima de la de los 14 días:
+empiezan también sin pausa, /premium los cuenta y las herramientas de compilar quedan sin avisos (sobran los PR #19 y #20). Espera su
+«júntalo». El reparto gratis/PACE completo no cambia. La siguiente versión libre es la **0.233.0**.
 
 El 26 dic. entraron sin versión nueva, con el «Juntalos» de Ez: el #29 (el código de la compra, también por correo), el #33 (el relevo y la prueba de los lunes) y el #34 (la prueba de la voz).
 

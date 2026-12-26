@@ -1,6 +1,6 @@
 # PACE · Estado
 
-**Versión:** v0.231.0 · 26 dic. 2026 (los 14 días de PACE completo, que se ven cuando la web venda). La 0.230.0, del 24 dic. (la barra lateral con un paisaje arriba, uno distinto cada día; la «D arriba» de Ez). El mismo día entraron la 0.229.0 (el logo lleva a la portada en la web), la 0.228.0 (el pomodoro mide siempre lo mismo) y la 0.227.0 (la miniventana, con el paisaje de la hora). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
+**Versión:** v0.232.0 · 26 dic. 2026 (los arreglos de la auditoría: los 14 días empiezan también sin pausa y /premium los cuenta). La 0.231.0, del mismo día, trajo los 14 días de PACE completo, que se ven cuando la web venda. La 0.230.0, del 24 dic. (la barra lateral con un paisaje arriba, uno distinto cada día; la «D arriba» de Ez). El mismo día entraron la 0.229.0 (el logo lleva a la portada en la web), la 0.228.0 (el pomodoro mide siempre lo mismo) y la 0.227.0 (la miniventana, con el paisaje de la hora). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
 romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 
 ## Dirección (Ez, 22 dic.): escritorio y web
@@ -30,7 +30,7 @@ prueba funciona entero.
 ## Lo siguiente
 
 **Los 14 días de prueba están montados** (0.231.0, rama `claude/prueba-14-dias`): esperan el «júntalo» de Ez. No se notan hasta que la web venda.
-Quedan sin decidir la carta de ejemplo en /premium y decir allí que hay 14 días de prueba.
+La 0.232.0 (rama `claude/arreglos-auditoria-26dic`, encima de esa) los empieza también sin pausa a los tres días y los cuenta en /premium: espera su «júntalo». El reparto gratis/PACE completo se queda como está (Ez, 26 dic.).
 
 **Para vender en la web** (paso a paso, en `docs/traspaso/LEEME.md`): el código de compra por
 correo y `/desistir` ya funcionan (26 dic.). Falta: 1) que Ez diga si se abre la lista «Avísame», y con qué nombre; 2) el modo real de Stripe. El día que se pegue su enlace en `PACE_TIENDA_WEB.enlaces.vida` y en `ENLACE_VIDA` de

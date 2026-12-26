@@ -4173,6 +4173,7 @@ Object.assign(window.PACE_STRINGS.es, {
   'premium.tras.abierto.texto': 'Mientras PACE está en pruebas, las rutinas más profundas, las tuyas propias y una semana a tu medida están abiertas para ti.',
   'premium.prueba.titulo': 'Tienes PACE completo 14 días',
   'premium.prueba.texto': 'Empiezan hoy, sin tarjeta y sin hacer nada. PACE irá aprendiendo tu semana. Después, lo gratis sigue gratis.',
+  'premium.prueba.sola': 'Duran hasta el {fecha}, sin tarjeta y sin hacer nada. PACE irá aprendiendo tu semana. Después, lo gratis sigue gratis.',
   'premium.inc.routines': 'Las rutinas más profundas',
   'premium.inc.routines.d': 'Respira, Mueve, Estira',
   'premium.inc.custom': 'Tus propias rutinas',
@@ -4324,6 +4325,7 @@ Object.assign(window.PACE_STRINGS.en, {
   'premium.tras.abierto.texto': 'While PACE is in testing, the deeper routines, your own routines and a week made for you are open to you.',
   'premium.prueba.titulo': 'You have PACE Complete for 14 days',
   'premium.prueba.texto': 'They start today, with no card and nothing to do. PACE will be learning your week. After that, what is free stays free.',
+  'premium.prueba.sola': 'They last until {fecha}, with no card and nothing to do. PACE will be learning your week. After that, what is free stays free.',
   'premium.inc.routines': 'More in-depth routines',
   'premium.inc.routines.d': 'Breathe, Move, Stretch',
   'premium.inc.custom': 'Your own routines',
@@ -8039,7 +8041,7 @@ const LS_KEY = 'pace.state.v2';
 
 
 
-const PACE_VERSION = 'v0.231.0';
+const PACE_VERSION = 'v0.232.0';
 
 
 
@@ -18794,6 +18796,10 @@ Object.assign(window, {
    primera pausa entera, con la tarjeta que lo dice (`pacePruebaV1Empezar`, ui/PremiumTrasPausa.jsx):
    { at: ahora, previo: false, prueba: 'empezada', hasta: at + 14 días }. Lo que se hace en esos días
    no se queda después: las que se conservan son de quien ya usaba PACE.
+   SIN NINGUNA PAUSA TAMBIÉN EMPIEZAN (Ez, 26 dic. 2026): quien solo usa el Foco lo tenía todo abierto
+   para siempre. Pasados tres días desde que llegó, empiezan la siguiente vez que tiene PACE delante
+   (`pacePruebaV1Mirar`), nunca mientras no está: quien vuelve al mes tiene sus 14 enteros. Como no hay
+   tarjeta que lo diga, lleva `sola: true` y lo dice el sobre (shell/Sobre.prueba.js).
 
    LO QUE ABRE: durante la prueba, lo mismo que abría `PREMIUM_ABIERTO_HASTA_V1`
    (`paceAbiertoAhora`, state-entitlement.jsx); después, solo las rutinas de la lista
@@ -18811,6 +18817,8 @@ Object.assign(window, {
 
 
 var PACE_PASO_V1_DIAS = 14;
+
+var PACE_PRUEBA_V1_ESPERA_DIAS = 3;
 
 var _pacePasoV1 = { calculando: false, promesa: null };
 
@@ -18922,11 +18930,23 @@ function pacePruebaV1Espera() {
 }
 
 
-function pacePruebaV1Empezar() {
+function pacePruebaV1Empezar(sola) {
   if (!pacePruebaV1Espera() || window.hasPremiumEntitlement && window.hasPremiumEntitlement()) return false;
   var at = Date.now();
-  setState({ pasoV1: Object.assign({}, pacePasoV1Leer(), { at: at, prueba: 'empezada', hasta: at + PACE_PASO_V1_DIAS * 86400000 }) });
+  setState({ pasoV1: Object.assign({}, pacePasoV1Leer(), { at: at, prueba: 'empezada', hasta: at + PACE_PASO_V1_DIAS * 86400000 },
+    sola === true ? { sola: true } : null) });
   return true;
+}
+
+
+
+function pacePruebaV1Mirar() {
+  try {
+    if (!pacePruebaV1Espera() || document.hidden || window.PACE_CARA === 'landing') return false;
+    if (Date.now() - pacePasoV1Leer().at < PACE_PRUEBA_V1_ESPERA_DIAS * 86400000) return false;
+    if (document.querySelector('[data-pace-session-root]')) return false;
+    return pacePruebaV1Empezar(true);
+  } catch (e) {return false;}
 }
 
 
@@ -19017,12 +19037,15 @@ function pacePasoV1Conservar(actual, entrante) {
 
 try {pacePasoV1();} catch (e) {}
 
+
+setInterval(pacePruebaV1Mirar, 60 * 1000);
+
 Object.assign(window, {
-  PACE_PASO_V1_DIAS, pacePasoV1, pacePasoV1Leer, pacePasoV1Rutinas, pacePruebaV1Espera, pacePruebaV1Empezar, pacePruebaV1Vigente, pacePruebaV1Hasta, pacePasoV1Conserva,
+  PACE_PASO_V1_DIAS, pacePasoV1, pacePasoV1Leer, pacePasoV1Rutinas, pacePruebaV1Espera, pacePruebaV1Empezar, pacePruebaV1Mirar, pacePruebaV1Vigente, pacePruebaV1Hasta, pacePasoV1Conserva,
   pacePasoV1PorAvisar, pacePasoV1Avisado, pacePasoV1Conservar,
   PACE_FIN_PRUEBA_EN_SOBRE, pacePasoV1Acabada, pacePasoV1FinPorVer, pacePasoV1FinVisto
 });
-;Object.assign(window, { PACE_PASO_V1_DIAS, _pacePasoV1, pacePasoV1Leer, pacePasoV1UsabaPace, pacePasoV1EsDePago, pacePasoV1Rutinas, pacePasoV1Acabadas, pacePasoV1Sesiones, pacePasoV1Catalogo, pacePasoV1, pacePruebaV1Espera, pacePruebaV1Empezar, pacePruebaV1Vigente, pacePruebaV1Hasta, pacePasoV1Conserva, pacePasoV1PorAvisar, pacePasoV1Avisado, PACE_FIN_PRUEBA_EN_SOBRE, pacePasoV1Acabada, pacePasoV1FinPorVer, pacePasoV1FinVisto, pacePasoV1Conservar });
+;Object.assign(window, { PACE_PASO_V1_DIAS, PACE_PRUEBA_V1_ESPERA_DIAS, _pacePasoV1, pacePasoV1Leer, pacePasoV1UsabaPace, pacePasoV1EsDePago, pacePasoV1Rutinas, pacePasoV1Acabadas, pacePasoV1Sesiones, pacePasoV1Catalogo, pacePasoV1, pacePruebaV1Espera, pacePruebaV1Empezar, pacePruebaV1Mirar, pacePruebaV1Vigente, pacePruebaV1Hasta, pacePasoV1Conserva, pacePasoV1PorAvisar, pacePasoV1Avisado, PACE_FIN_PRUEBA_EN_SOBRE, pacePasoV1Acabada, pacePasoV1FinPorVer, pacePasoV1FinVisto, pacePasoV1Conservar });
 })();
 </script>
   <!-- El resumen del día de «A tu ritmo» (ritmo.day.closed): el primer paso del motor de
@@ -31954,6 +31977,37 @@ paceSobreApuntar({ clave: 'novedades', de: (s, t, tn, lang) => {
 
 Object.assign(window, { paceNovedadActual });
 ;Object.assign(window, { paceNovedadActual });
+})();
+</script>
+  <script>
+;(function () {
+/* PACE · Foco · Cuerpo
+   Copyright © 2026 ezradesign
+   Licensed under the Elastic License 2.0 — see LICENSE
+
+   EL SOBRE: LOS 14 DÍAS QUE HAN EMPEZADO SIN PAUSA (Ez, 26 dic. 2026)
+   ==================================================================
+   A quien hace una pausa se lo dice la tarjeta del final (ui/PremiumTrasPausa.jsx). A quien a los
+   tres días no ha hecho ninguna le empiezan solos (`pacePruebaV1Mirar`, state-paso-v1.js, con
+   `sola: true`) y se lo dice el sobre: cerrado hasta que lo lee, y ahí se queda mientras duran. No
+   salta nada encima de su Foco. Leído usa `avisado`, la misma marca que la hoja del día de v1. */
+
+if (typeof paceSobreApuntar === 'function') {
+  paceSobreApuntar({ clave: 'prueba', de: (s, t, tn, lang) => {
+      const r = window.pacePasoV1Leer ? window.pacePasoV1Leer() : null;
+      if (!r || r.sola !== true || !window.pacePruebaV1Hasta()) return null;
+      if (window.hasPremiumEntitlement && window.hasPremiumEntitlement()) return null;
+      const fecha = toISODate(new Date(r.at));
+      return {
+        sinLeer: !r.avisado, titulo: t('premium.prueba.titulo'), fecha: fecha, tipo: t('premium.name'),
+        cuando: paceFechaCorta(fecha, lang, { weekday: 'long', day: 'numeric', month: 'short' }),
+        tituloHoja: t('premium.prueba.titulo'),
+        lineas: [tn('premium.prueba.sola', { fecha: paceFechaCorta(toISODate(new Date(r.hasta)), lang, { day: 'numeric', month: 'long' }) })],
+        leer: () => {if (window.pacePasoV1Avisado) window.pacePasoV1Avisado();},
+        abrir: () => paceAbrirPremium({}), enlace: t('premium.tras.ver')
+      };
+    } });
+}
 })();
 </script>
   <script>
