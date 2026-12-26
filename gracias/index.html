@@ -20,7 +20,8 @@
      LO IMPORTANTE ES QUE NO PIERDA SU CÓDIGO: no hay cuentas, y el código es lo que abre PACE
      completo en otro navegador. «Abrir PACE con tu código» lo deja puesto en este (el enlace
      /#codigo=…, que la app lee y quita de la barra); debajo, tres formas de guardarlo, y
-     «Mandármelo» abre el correo de la persona con el código dentro, sin pasar por nosotros.
+     «Mandármelo» abre el correo de la persona con el código dentro, sin pasar por nosotros. Además
+     se lo manda /api/stripe al correo de la compra (cobro/correo.js); la página solo lo dice si es así.
 
      Con la letra, los colores y el cambio de idioma de /premium. No entra en la app ni en el
      APK (scripts/web-dist.js la publica solo en la web) y no cuenta visitas. -->
@@ -103,6 +104,7 @@
       <a class="boton hueco" href="mailto:" data-gracias-correo data-en="Email myself">Mandármelo</a>
     </div>
     <p class="nota" role="status" data-gracias-hecho hidden></p>
+    <p class="nota" data-gracias-enviado hidden data-en="We also email it to the address you paid with. If you can’t see it, check your spam folder.">También te lo mandamos al correo con el que pagaste. Si no lo ves, mira en la carpeta de spam.</p>
     <p class="nota" data-en="Save your code to activate PACE Complete in another browser or on another computer. “Email myself” opens a draft in your email app. You send it yourself; we don’t send the email.">Guárdalo: con él se abre en otro navegador o en otro ordenador. «Mandármelo» abre tu correo con el código dentro; no pasa por nosotros.</p>
     <div class="caja">
       <h2 data-en="If you lose it">Si lo pierdes</h2>
@@ -213,7 +215,7 @@
     fetch('/api/codigo?sesion=' + encodeURIComponent(sesion), { headers: { Accept: 'application/json' } })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { r: r, d: d }; }); })
       .then(function (x) {
-        if (x.r.ok && x.d && x.d.codigo) { codigo = x.d.codigo; datos = leer(codigo); return mostrar(); }
+        if (x.r.ok && x.d && x.d.codigo) { codigo = x.d.codigo; datos = leer(codigo); $('[data-gracias-enviado]').hidden = x.d.correo !== true; return mostrar(); }
         if (x.r.status !== 404) return faltar();
         if (++intentos < RAPIDOS) return setTimeout(preguntar, 2000);
         /* Sin código al minuto, la compra está pero el pago aún no: se está confirmando. */

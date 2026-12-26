@@ -93,6 +93,19 @@ Cloudflare (como en el paso 2.1), otro secreto: nombre `STRIPE_LECTURA`, valor e
 Y en Stripe › Configuración › Facturación › Facturas, deja la numeración **por cliente** (la que viene):
 con la numeración seguida de toda la cuenta, los números de factura se adivinan.
 
+## 6. El código, también por correo
+
+Con la misma llave de Resend que `/desistir` (`RESEND_CLAVE`, pasos en `desistir.md`), la web manda el código al
+correo con el que se pagó, desde `codigo@pacegrass.app` (`cobro/correo.js`). Sin ella, la venta funciona igual y el
+código sale solo en la página de gracias.
+
+- **En Resend, no enciendas el seguimiento de clics ni de aperturas**: el de clics cambia el enlace, que lleva el código.
+- El idioma sale del enlace de pago: con `?locale=es` o `?locale=en` al final, el correo va en ese; sin él, en los dos.
+- **Si Resend falla**, nadie se queda sin código: está en /gracias. Stripe repite el aviso durante tres días y el correo
+  sale en cuanto Resend vuelva. En Stripe se ve como un aviso con error 502 y el motivo `correo`.
+- **Probarlo sin pagar otra vez**: en Stripe, abre el aviso `checkout.session.completed` de una compra de prueba y
+  reenvíalo. Solo en los tres días siguientes a la compra: después su código ya no vale y no se manda nada.
+
 ## Cómo saber que funciona
 
 Con Stripe en modo de prueba, compra con la tarjeta `4242 4242 4242 4242`: la página de gracias tiene

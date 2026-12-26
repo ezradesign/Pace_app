@@ -180,11 +180,14 @@ test.describe('las fuentes llegan tarde', () => {
      cada una y cuánto dicen, no el alto. */
   test.use({ viewport: { width: 1366, height: 704 } });
   test('las etiquetas se recolocan cuando llega la fuente de verdad', async ({ page, context }) => {
-    /* Las fuentes, 2,5 s tarde: la primera colocación es con la de reserva. Y tan tarde a
+    /* Las fuentes esperan a que la prueba las suelte: la primera colocación es con la de reserva. Con
+       una espera fija de 2,5 s, un CI lento abría la app cuando ya habían llegado. Y tan tarde a
        propósito: medido, en un contexto frío la home vuelve a renderizar hacia los 1,4 s y
        eso recolocaba por casualidad (la pasada de control contra HEAD salió VERDE con 900 ms).
        Con las fuentes detrás de ese re-render, solo la recolocación por fonts.ready cuenta. */
-    await context.route('**/*.woff2', async (route) => { await new Promise((r) => setTimeout(r, 2500)); await route.continue(); });
+    let soltarFuentes;
+    const sueltas = new Promise((r) => { soltarFuentes = r; });
+    await context.route('**/*.woff2', async (route) => { await sueltas; await route.continue(); });
     await sembrar(context, { ritmo: { dia: { fecha: '2026-10-21', opcion: 'jornada', desde: 540, cicloBase: 0, cambios: {} } } });
     await page.clock.install({ time: new Date('2026-10-21T09:00:00+02:00') });
     await irAlArtefacto(page);
@@ -195,6 +198,7 @@ test.describe('las fuentes llegan tarde', () => {
     });
     const conReserva = await sitios();
     expect(conReserva.fuentes, 'GUARD: las fuentes ya habían llegado; la prueba no ejercita el cambio').toBe('loading');
+    soltarFuentes();
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
     const enDom = await sitios();
