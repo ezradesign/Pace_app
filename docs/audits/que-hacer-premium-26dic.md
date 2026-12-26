@@ -63,3 +63,7 @@ Los 9,99 € valen como lanzamiento: hoy es solo web y sin reseñas. Con Windows
 - [Flow](https://apps.apple.com/app/flow-focus-pomodoro-timer/id1423210932) y [Wakeout](https://apps.apple.com/us/app/wakeout-1-min-moves-anywhere/id1242116567), App Store
 - [Stretchly](https://github.com/hovancik/stretchly)
 - [RevenueCat, State of Subscription Apps 2026](https://www.revenuecat.com/state-of-subscription-apps/)
+
+## Lo que eligió Ez
+
+- 26 dic., 21:03: «Sí, con maqueta antes» a los 14 días de prueba. Las maquetas (empezar, invitación, final y la línea de los lunes) están en los archivos del proyecto, en `prueba-14-dias-26dic/`. Falta que elija entre A y B.
