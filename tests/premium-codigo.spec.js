@@ -41,7 +41,7 @@ test('la tarjeta cerrada lleva candado, no dice «Pronto» y al tocarla abre la 
   const tarjeta = page.locator('[data-pace-lib-card="extra.hang.bar"]').first();
   await expect(tarjeta).toHaveAttribute('data-locked', '1');
   await expect(tarjeta.locator('[data-pace-candado]')).toHaveCount(1);
-  await expect(tarjeta).toContainText('Premium');
+  await expect(tarjeta).toContainText('PACE completo');
   await expect(tarjeta).not.toContainText('Pronto');
   /* Las abiertas no llevan candado. */
   await expect(page.locator('[data-pace-lib-card="extra.desk.pushups"] [data-pace-candado]')).toHaveCount(0);

@@ -65,8 +65,11 @@ function supportCopy() {
    Store dejan que una app lleve a pagar fuera de su sistema de cobro, y Buy Me
    a Coffee es eso. Ni la pill, ni el modal, ni el aviso de los 7 dias; en la
    web todo sigue igual. Es la unica pregunta, y la hacen tambien el pie de la
-   sidebar y el modal. */
+   sidebar y el modal. Y en la web, tampoco desde que su tienda vende: PACE completo es la manera
+   de apoyarlo, y pedir las dos cosas a la vez confunde (Ez, 26 dic. 2026). */
 function paceApoyoVisible() {
+  const web = window.paceTiendaWeb;
+  if (web && web.listo && web.listo()) return false;
   return !(typeof paceEsNativo === 'function' && paceEsNativo());
 }
 

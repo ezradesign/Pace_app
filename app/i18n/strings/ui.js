@@ -189,7 +189,7 @@ Object.assign(window.PACE_STRINGS.es, {
     'guardar.entendido':             'Entendido',
 
     // Premium (gating de contenido · bloque Contenido+Premium F3)
-    'premium.seal':                  'Premium',
+    'premium.seal':                  'PACE completo',
 });
 
 Object.assign(window.PACE_STRINGS.en, {
@@ -359,5 +359,5 @@ Object.assign(window.PACE_STRINGS.en, {
     'guardar.entendido':             'Got it',
 
     // Premium (content gating · Content+Premium block F3)
-    'premium.seal':                  'Premium',
+    'premium.seal':                  'PACE Complete',
 });

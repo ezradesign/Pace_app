@@ -18,6 +18,11 @@
    tienes («Ahora tienes PACE completo»); cuando ese canal vende, «Esto es PACE gratis» y lo que añade.
    Lo elige `paceTextoV1`, que sabe si el canal está abierto.
 
+   LOS 14 DÍAS (Ez, 26 dic. 2026, «A en las dos»): a quien llega nuevo a la web que vende, esta misma
+   tarjeta le dice que ya tiene PACE completo 14 días, y al montarse los empieza
+   (`pacePruebaV1Empezar`, state-paso-v1.js). «Entendido» la quita y «Ver qué incluye» abre la
+   invitación. Mientras dura la prueba de quien ya usaba PACE no sale: «Esto es PACE gratis» no sería verdad.
+
    A QUIÉN: a quien acaba la bienvenida desde esta versión (`premiumTrasPausa: 'pendiente'`, lo pone
    Onboarding.jsx), y solo si PACE completo no es suyo ya (`paceBienvenidaCompleto`). Quien ya usaba
    PACE vio los precios en su bienvenida y no la ve. Se apunta 'vista' al montarse: una pausa más y
@@ -25,8 +30,16 @@
 
 const { useState: useStatePTP, useEffect: useEffectPTP } = React;
 
+/* ¿Le tocan los 14 días al acabar esta pausa? */
+function premiumTrasPausaPrueba() {
+  return !!(window.pacePruebaV1Espera && window.pacePruebaV1Espera())
+    && !(window.hasPremiumEntitlement && window.hasPremiumEntitlement());
+}
+
 function premiumTrasPausaToca(s) {
+  if (premiumTrasPausaPrueba()) return true;
   if (!s || s.premiumTrasPausa !== 'pendiente') return false;
+  if (window.pacePruebaV1Hasta && window.pacePruebaV1Hasta()) return false;
   return typeof paceBienvenidaCompleto === 'function' && !!paceBienvenidaCompleto();
 }
 
@@ -34,20 +47,22 @@ function PremiumTrasPausa() {
   const { t } = useT();
   /* Se decide al montarse, como «¿Te ayudó?»: apuntarla como vista no debe quitarla de delante. */
   const [toca] = useStatePTP(() => { try { return premiumTrasPausaToca(getState()); } catch (e) { return false; } });
+  const [prueba] = useStatePTP(() => { try { return premiumTrasPausaPrueba(); } catch (e) { return false; } });
   const [cerrada, setCerrada] = useStatePTP(false);
   useEffectPTP(() => {
-    if (toca) { try { setState({ premiumTrasPausa: 'vista' }); } catch (e) {} }
+    if (!toca) return;
+    try { setState({ premiumTrasPausa: 'vista' }); if (prueba) window.pacePruebaV1Empezar(); } catch (e) {}
   }, [toca]);
   if (!toca || cerrada) return null;
   return (
-    <div data-pace-premium-tras-pausa style={premiumTrasPausaStyles.caja}>
-      <div style={premiumTrasPausaStyles.titulo}>{t(paceTextoV1('premium.tras.abierto.titulo'))}</div>
-      <p style={premiumTrasPausaStyles.texto}>{t(paceTextoV1('premium.tras.abierto.texto'))}</p>
+    <div data-pace-premium-tras-pausa={prueba ? 'prueba' : ''} style={premiumTrasPausaStyles.caja}>
+      <div style={premiumTrasPausaStyles.titulo}>{t(prueba ? 'premium.prueba.titulo' : paceTextoV1('premium.tras.abierto.titulo'))}</div>
+      <p style={premiumTrasPausaStyles.texto}>{t(prueba ? 'premium.prueba.texto' : paceTextoV1('premium.tras.abierto.texto'))}</p>
       <div style={premiumTrasPausaStyles.fila}>
         <button type="button" data-pace-premium-tras-ahora-no onClick={() => setCerrada(true)} style={premiumTrasPausaStyles.ahoraNo}>
-          {t('premium.tras.ahoraNo')}
+          {t(prueba ? 'premium.pasov1.vale' : 'premium.tras.ahoraNo')}
         </button>
-        <button type="button" data-pace-premium-tras-ver onClick={() => { setCerrada(true); paceAbrirCompleto(); }} style={premiumTrasPausaStyles.ver}>
+        <button type="button" data-pace-premium-tras-ver onClick={() => { setCerrada(true); if (prueba) paceAbrirPremium({}); else paceAbrirCompleto(); }} style={premiumTrasPausaStyles.ver}>
           {t('premium.tras.ver')}
         </button>
       </div>

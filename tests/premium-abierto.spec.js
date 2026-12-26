@@ -19,14 +19,14 @@ const { sembrar, irAlArtefacto, overlaySuperior, capturarErrores } = require('./
 
 test.beforeEach(async ({ context }) => { await sembrar(context); });
 
-test('una rutina premium de Estira sale abierta, con su «Premium» y sin «Pronto», y se empieza', async ({ page }) => {
+test('una rutina premium de Estira sale abierta, con su «PACE completo» y sin «Pronto», y se empieza', async ({ page }) => {
   const errores = capturarErrores(page);
   await irAlArtefacto(page);
   await page.getByRole('button', { name: /^Estira/ }).click();
   const tarjeta = page.locator('[data-pace-lib-card="move.spine.waves"]');
   await expect(tarjeta).toBeVisible();
   await expect(tarjeta).not.toHaveAttribute('data-locked', '1');
-  await expect(tarjeta).toContainText('Premium');
+  await expect(tarjeta).toContainText('PACE completo');
   await expect(tarjeta).not.toContainText('Pronto');
   /* En toda la biblioteca de Estira no queda ninguna bloqueada. */
   await expect(page.locator('[data-pace-lib-card][data-locked="1"]')).toHaveCount(0);

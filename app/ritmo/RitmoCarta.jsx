@@ -295,4 +295,5 @@ function RitmoAprendido({ state }) {
   );
 }
 
-Object.assign(window, { ritmoCartaStyles, RitmoCartaLeida, RitmoCartaVentana, ritmoCartaAbrir, RitmoCartaRaiz, RitmoAprendido });
+Object.assign(window, { ritmoCartaStyles, RitmoCartaLeida, RitmoCartaVentana, ritmoCartaAbrir, RitmoCartaRaiz, RitmoAprendido,
+  RitmoCartaCambio, ritmoCartaRutina, ritmoCartaDiasPlural });

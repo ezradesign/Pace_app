@@ -1,6 +1,6 @@
 # PACE · Estado
 
-**Versión:** v0.230.0 · 24 dic. 2026 (la barra lateral con un paisaje arriba, uno distinto cada día; la «D arriba» de Ez). El mismo día entraron la 0.229.0 (el logo lleva a la portada en la web), la 0.228.0 (el pomodoro mide siempre lo mismo) y la 0.227.0 (la miniventana, con el paisaje de la hora). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
+**Versión:** v0.231.0 · 26 dic. 2026 (los 14 días de PACE completo, que se ven cuando la web venda). La 0.230.0, del 24 dic. (la barra lateral con un paisaje arriba, uno distinto cada día; la «D arriba» de Ez). El mismo día entraron la 0.229.0 (el logo lleva a la portada en la web), la 0.228.0 (el pomodoro mide siempre lo mismo) y la 0.227.0 (la miniventana, con el paisaje de la hora). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
 romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 
 ## Dirección (Ez, 22 dic.): escritorio y web
@@ -29,10 +29,12 @@ prueba funciona entero.
 
 ## Lo siguiente
 
-**Para vender en la web** (paso a paso, en `docs/traspaso/LEEME.md`): 1) la cuenta de Resend, de Ez, y su «júntalo» al PR #29, el código
-de compra por correo; 2) la clave de Resend en Cloudflare y probar el correo y `/desistir`; 3) lo que diga el gestor; 4) abrir la
-lista «Avísame»; 5) el modo real de Stripe. El día que se pegue su enlace en `PACE_TIENDA_WEB.enlaces.vida` y en `ENLACE_VIDA` de
-/premium, la web se cierra sola y quien ya la usaba recibe su semana. Android e iPhone siguen abiertos (Ez, 9 dic.).
+**Los 14 días de prueba están montados** (0.231.0, rama `claude/prueba-14-dias`): esperan el «júntalo» de Ez. No se notan hasta que la web venda.
+Quedan sin decidir la carta de ejemplo en /premium y decir allí que hay 14 días de prueba.
+
+**Para vender en la web** (paso a paso, en `docs/traspaso/LEEME.md`): el código de compra por
+correo y `/desistir` ya funcionan (26 dic.). Falta: 1) que Ez diga si se abre la lista «Avísame», y con qué nombre; 2) el modo real de Stripe. El día que se pegue su enlace en `PACE_TIENDA_WEB.enlaces.vida` y en `ENLACE_VIDA` de
+/premium, la web se cierra sola y todos tienen sus 14 días. Android e iPhone siguen abiertos (Ez, 9 dic.).
 
 **Lo de abajo, hasta v1, va detrás.** El orden hasta v1 está en `ROADMAP.md` («Lo que queda hasta v1.0», al día el 23 nov.). El tramo de código está hecho: **la
 fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han empezado, y las altas de Ez para cobrar.**
@@ -41,14 +43,13 @@ fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han e
    notas y el «Qué probar» de la 0.218.0 (`docs/launch/google-play/SUBIDAS.md`) siguen siendo ciertas en la 0.220.0.
 2. Los testers: 12 durante 14 días seguidos (hay 5 o 6; `/beta` y el grupo, listos: `testers.md`).
 3. Las altas: perfil de pagos de Play; acuerdo de apps de pago de Apple (banco, W-8BEN, programa para pequeñas empresas y
-   una dirección visible en la UE); los datos del aviso legal (nombre, NIF y contacto), la revisión profesional y Resend
-   (`/desistir`); Google y Microsoft para el calendario de la web (v1 sale con él «en pruebas», Ez, 16 nov.).
+   una dirección visible en la UE); los datos del aviso legal (nombre, NIF y contacto), la revisión profesional; Google y Microsoft para el calendario de la web (v1 sale con él «en pruebas», Ez, 16 nov.).
 4. El día de v1: apagar `PREMIUM_ABIERTO_HASTA_V1`, quitar «Da de pastar a la vaca» y probar comprar, restaurar y cancelar.
 
 ## Espera a Ez
 
 - **Quitar algún dibujo de la barra lateral**, si alguno no le gusta: por su nombre, en `SIDEBAR_TURNO` (`app/shell/Sidebar.lamina.jsx`).
-- **Crear la cuenta de Resend** (https://resend.com/signup) y decir «júntalo» al PR #29. Después, pegar su clave en Cloudflare.
+- **Decir si se abre la lista y la venta.** Su gestor (26 dic.): los datos legales, con la primera venta efectiva; `docs/launch/legal-web.md` los pide antes de cobrar.
 - **Afinar la página de venta** cuando la vea con calma (24 dic.).
 - **La «A»**: elegir las reglas de los avisos (R1-R6) antes de montar nada.
 - **Subir la 0.220.0** a la prueba interna de Play (y de ahí a la cerrada) y a TestFlight, con las notas de `SUBIDAS.md`.
@@ -58,7 +59,7 @@ fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han e
 - **Play Console**, al subir la siguiente beta: volver a pegar el párrafo «A tu ritmo» de `docs/launch/google-play/ficha.md`
   (es y en). **TestFlight**: dar la versión al grupo «Testers iPhone».
 - **Stripe** (`docs/launch/cobro-web.md`): la compra de prueba funciona entera (23 dic.); para vender el de por vida en la web
-  faltan Resend, lo legal y el modo real. El mensual llega con v1.
+  faltan lo legal y el modo real. El mensual llega con v1.
 - **Sin decidir**: S3, el código portable. **Sin empezar**: la revisión de un fisioterapeuta que pide `CONTENT.md`; los
   dibujos de dos logros (Año nuevo, que se repite, y Vaca feliz).
 - **Cuentas**: la verificación en dos pasos en GitHub, Cloudflare, Stripe, Google y Apple; mandar a cada tester su enlace

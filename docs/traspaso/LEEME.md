@@ -2,7 +2,7 @@
 
 Este archivo es para un Claude que empieza de cero, en esta cuenta o en otra, y tiene que retomar PACE sin preguntarle a Ez lo
 que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se actualiza en cada hito (regla en `CLAUDE.md`).
-Última actualización: 24 dic. 2026, por la tarde. Los relevos anteriores, en `docs/archive/LEEME_TRASPASO_HASTA_24DIC.md` y los
+Última actualización: 26 dic. 2026. Los relevos anteriores, en `docs/archive/LEEME_TRASPASO_HASTA_24DIC.md` y los
 que ese nombra: son historia y solo se abren si hace falta.
 
 ## El arranque, en una pantalla
@@ -28,14 +28,19 @@ que ese nombra: son historia y solo se abren si hace falta.
 - **Lo visual se enseña antes**, con opciones con letra y una recomendación, y Ez elige. Conservar la esencia: zen, sin recargar y
   **sin inventar nada que la app no tenga**; sus glifos y sus paisajes. Todo en español y en inglés.
 - En cada hilo, optimizar el esfuerzo para la mejor calidad de producto.
-- **Dos cuentas de Claude.** Al 85 % de uso, «wip» y push de cada rama, el relevo en GitHub y un prompt para Ez; al 90 % se cambia
+- **Dos cuentas de Claude.** Al 91 % de uso (Ez, 26 dic.; antes 85 %), «wip» y push de cada rama, el relevo en GitHub y un prompt para Ez; entonces se cambia
   (`docs/WORKFLOW.md` §10). Al cambiar, se archivan los hilos viejos. El repo es la única memoria compartida: los artefactos y los
   archivos de la otra cuenta pueden no abrirse, y no hacen falta para seguir.
 
-## AL RELEVO (24 dic., tarde): manda sobre todo lo demás
+## AL RELEVO (26 dic., noche): manda sobre todo lo demás
 
 **El rumbo (Ez, un mes):** vender en la web a 9,99 € de por vida y abrir la lista de correo, sin funciones nuevas. Windows, solo si
 hay señales; Android e iPhone, detrás.
+
+**Los 14 días de prueba, montados (0.231.0, 26 dic.).** «A en las dos» de Ez, en la rama `claude/prueba-14-dias`, que lleva dentro el
+PR #36. Espera su «júntalo». Con la venta apagada no se nota: empiezan el día que se ponga el enlace de Stripe. Cómo funciona, en la primera
+fila de `docs/product/decisiones/cobro.md`; lo que se pidió, en `docs/proposals/prueba-14-dias-26dic/LEEME.md`. **El siguiente paso:** que Ez
+pregunte a su gestor si se puede vender sin publicar nombre, domicilio y NIF (LSSI, artículo 10); hasta entonces, lista y venta cerradas.
 
 **`main` = 0.230.0**, publicada, con la venta apagada. Entró el 24 dic., todo con el sí de Ez y sin nada a medias:
 
@@ -48,32 +53,29 @@ hay señales; Android e iPhone, detrás.
 | 0.229.0 | El logo lleva a la portada en la web, y antes pregunta | #26 |
 | 0.230.0 | La barra lateral con un paisaje arriba, uno distinto cada día (la «D arriba» de ocho dibujos) | #32 |
 
-La siguiente versión libre es la **0.231.0**.
+La siguiente versión libre es la **0.232.0**.
+
+El 26 dic. entraron sin versión nueva, con el «Juntalos» de Ez: el #29 (el código de la compra, también por correo), el #33 (el relevo y la prueba de los lunes) y el #34 (la prueba de la voz).
 
 **Abierto:**
 
-- **PR #29** (`claude/project-thread-fl6byj`, sin versión nueva): el código de la compra llega también por correo. Apagado hasta que
-  haya clave de Resend, así que juntarlo no manda nada. **Espera el «júntalo» de Ez.**
-- **PR #33** (`claude/project-thread-xj10vi`, sin versión): este relevo y el arreglo de `tests/lunes.spec.js`, que a veces caía sin motivo
-  («scroll: 140»). **Espera el «júntalo» de Ez.**
-- **PR #34** (`claude/project-thread-yag707`, sin versión): arregla `tests/sw-voz-actualiza.spec.js`, que falla alguna vez con carga; si cae
-  en otro PR, es eso. **Espera el «júntalo» de Ez.**
+- **PR #35** (relevo de los correos) y **PR #36** (este relevo, la auditoría y la maqueta; lleva dentro el #35): solo documentos. Esperan el
+  «júntalo» de Ez. Si se junta el #36, el #35 sobra.
 - **PR #21** (avisos cada 50 min): aparte, a Ez no le convence. Ni juntar ni cerrar. Choca con `main`.
 - **#19 y #20**: dependencias, sin revisar; en rojo solo porque el autor del commit no es Ez.
 
-**Lo siguiente, en orden** (el detalle, en `docs/launch/correos-relevo.md`, que llega con el PR #29):
+**Lo siguiente, en orden** (el detalle, en `docs/launch/correos-relevo.md`):
 
-1. **Ez: crear la cuenta de Resend** (https://resend.com/signup). No consta que la tenga. Y su «júntalo» al #29.
-2. El dominio `pacegrass.app` en Resend, con sus registros en Cloudflare, y Ez pega `RESEND_CLAVE` en `paceweb`, Producción
-   (`docs/launch/desistir.md`). Eso abre también `/desistir`.
-3. Desplegar y pedir a Stripe que reenvíe el aviso de la compra de prueba: tiene que llegar el correo con el código. La compra del
-   23 dic. **sirve hasta el 26 dic.**; después hace falta otra compra de prueba, que no cobra. Y probar `/desistir`.
-4. **Ez pregunta a su gestor** si aplazar los datos legales era solo por el alta o también por lo que se publica en la web.
-   **Recordárselo antes de abrir la lista o la venta real.**
-5. La lista «Avísame» (`docs/launch/avisame.md`): el almacén `pace-avisame` **ya está creado** (KV, datos en la UE), conectado como
+1. **Hecho el 26 dic.:** el código de la compra llega por correo en Producción (Resend, dominio verificado, clave puesta; probado con
+   una compra de prueba) y `/desistir` está abierto y probado: salen sus dos correos.
+2. **Lo que dijo el gestor (Ez, 26 dic.):** los datos legales se ponen todos cuando haya una primera venta efectiva; antes no compensa
+   comprometer su dirección ni alquilar otra. Es lo que Ez ya había decidido el 5 nov. (`DECISIONES_PRODUCTO.md`). Ojo:
+   `docs/launch/legal-web.md` dice que la ley pide el nombre y la dirección de quien vende **antes** de la compra. Ez aún no ha dicho que se
+   abra ni la lista ni la venta.
+3. La lista «Avísame» (`docs/launch/avisame.md`): el almacén `pace-avisame` **ya está creado** (KV, datos en la UE), conectado como
    `AVISAME` **solo en vista previa**. Conectarlo en Producción y desplegar **la abre al público**. Antes: el nombre del responsable
    en `privacy.html` (comentario `RESPONSABLE`) y borrar `prueba@example.com`, inventada, con el sí de Ez.
-6. El modo real de Stripe (`docs/launch/cobro-web.md`): su aviso tiene otro secreto y en `PACE_ENLACES_STRIPE` va solo el `plink_`
+4. El modo real de Stripe (`docs/launch/cobro-web.md`): su aviso tiene otro secreto y en `PACE_ENLACES_STRIPE` va solo el `plink_`
    del enlace nuevo. La venta se enciende poniendo ese enlace a la vez en `PACE_TIENDA_WEB.enlaces.vida` y en `ENLACE_VIDA` de
    `/premium`, que hoy están en `null`.
 

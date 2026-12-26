@@ -58,7 +58,8 @@ pasa de 392 a 426 px a 1917×857 y de 305 a 332 a 1536×710.
   la parte premium». Hasta v1 PACE completo está abierto: quien pagara cada mes pagaría por algo gratis. El mensual llega con v1, y
   antes hay que juntar un arreglo del cobro mensual que espera revisión.
 - **Sus datos legales, al registrar la primera venta real; la revisión profesional, en un mes**, hablado con el gestor. Ez lo decide
-  sabiendo que `docs/launch/legal-web.md` pide esos datos antes de cobrar.
+  sabiendo que `docs/launch/legal-web.md` pide esos datos antes de cobrar. El gestor se lo confirma el 26 dic.: todo, cuando haya
+  una primera venta efectiva; antes no compensa comprometer su dirección ni alquilar otra.
 
 ## Lo legal para vender en la web: 1A 2A 3A 4A 5A (Ez, 30 oct. 2026)
 
