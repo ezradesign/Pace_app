@@ -11,8 +11,8 @@ los correos (el responsable, con su nombre y un contacto). Ez dice con qué nomb
 (hay un comentario `RESPONSABLE` en el sitio) y sale con una versión. Hasta entonces, no se conecta el
 almacén.
 
-Y antes, Ez aclara con su gestor si aplazar los datos legales valía solo para el alta o también para lo que se publica en
-la web (se lo pidió recordar el 23 dic. 2026).
+El gestor (Ez, 26 dic. 2026) dice que los datos legales, todos, cuando haya una primera venta efectiva. Lo del responsable de
+la lista es otra cosa y sigue pendiente: la lista guarda correos de gente desde el primer día, haya venta o no.
 
 **Conectar el almacén en Producción abre la lista al público** en el despliegue siguiente. Para probarla sin abrirla, se
 conecta solo en el entorno de vista previa (Preview) y se mira en la dirección de una rama.
