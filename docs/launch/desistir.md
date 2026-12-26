@@ -47,6 +47,7 @@ Hazlo cuando vayas a encender la venta: en cuanto la llave esté puesta, el enla
 3. **Conectarlo con Cloudflare.** En la página del dominio, pulsa **«Sign in to Cloudflare»**, entra con tu
    cuenta de Cloudflare y acepta. Resend pone solo sus registros, que no tocan la web: van en
    `send.pacegrass.app` y en `resend._domainkey`. En unos minutos el dominio sale **Verified**.
+   *Hecho a mano el 26 dic. 2026, sin dar permiso a Resend en Cloudflare: el dominio está verificado, y la llave, puesta en Producción.*
    *Si no sale ese botón:* copia cada registro que te enseña Resend en Cloudflare › tu dominio › **DNS** ›
    **Añadir registro**, con el proxy en **«Solo DNS»** (la nube gris).
 4. **La llave**, una para los dos envíos (el desistimiento y el código de la compra, `cobro-web.md` §6). En Resend ›
