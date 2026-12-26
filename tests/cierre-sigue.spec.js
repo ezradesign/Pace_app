@@ -46,13 +46,14 @@ async function cierreLibre(page, context) {
 }
 
 /* Con jornada: el bloque 1 acaba, «Hacer la pausa», y el plato se acaba con la pausa contando. */
-async function cierreJornada(page, context) {
+async function cierreJornada(page, context, tarde = 0) {
   await sembrar(context, { ritmo: { dia: JORNADA } });
   await page.clock.install({ time: new Date(HOY + 'T09:00:00+02:00') });
   await irAlArtefacto(page);
   await vis(page, 'button').filter({ hasText: /^Empezar jornada$/ }).first().click();
   await page.clock.runFor(500);
   await terminarBloque(page);
+  if (tarde) await page.clock.runFor(tarde * 60000);   // la ventana de la pausa, abierta mientras se le pasa el tiempo
   await overlaySuperior(page).getByRole('button', { name: 'Hacer la pausa', exact: true }).click();
   await empezarPreview(page);
   await hastaElCierre(page);
@@ -116,6 +117,22 @@ test('con jornada: «Volver» vuelve a la home con la pausa corriendo', async ({
   await page.locator(SIGUE + ' button').first().click();
   await expect(page.locator('[data-pace-session-root]')).toHaveCount(0);
   await expect(vis(page, '[data-pace-dial-label]')).toHaveText('Pausa corta');
+});
+
+/* Auditoría del 26 dic. 2026: quien abría la pausa con su tiempo ya pasado solo leía «Volver al inicio». */
+test('con jornada y la pausa abierta tarde: «Empezar el bloque 2» lo arranca y «Volver al inicio» queda debajo', async ({ page, context }) => {
+  const errores = capturarErrores(page);
+  await cierreJornada(page, context, 9);
+  expect(await page.evaluate(() => !!ritmoPausaCuenta(getState())), 'GUARD: la pausa ya no cuenta').toBe(false);
+  const caja = page.locator(SIGUE);
+  await expect(caja).toHaveAttribute('data-pace-cierre-sigue', 'tarde');
+  await expect(caja.locator('[data-pace-cierre-otra]')).toHaveText('Volver al inicio');
+  await expect(caja.locator('button').first()).toHaveText('Empezar el bloque 2');
+  await caja.locator('button').first().click();
+  await expect(page.locator('[data-pace-session-root]')).toHaveCount(0);
+  await expect(vis(page, '[data-pace-dial-label]')).toHaveText('Bloque 2 de 9');
+  await expect(cta(page)).toHaveText('Pausar foco');
+  expect(errores).toEqual([]);
 });
 
 test('cuando no venía de una pausa, como antes: solo «Volver al inicio»', async ({ page, context }) => {

@@ -23871,6 +23871,8 @@ Object.assign(window, {
 
 
 
+
+
 const { useState: useStateSDS, useEffect: useEffectSDS } = React;
 
 
@@ -23881,8 +23883,10 @@ function paceCierreSigue() {
     if (p) {
       if (p.cierre) return null;
       const ms = p.hasta - Date.now();
-      return ms > 0 ? { tipo: 'jornada', min: Math.max(1, Math.ceil(ms / 60000)), n: p.n } : null;
+      if (ms > 0) return { tipo: 'jornada', min: Math.max(1, Math.ceil(ms / 60000)), n: p.n };
     }
+    const tarde = paceCierrePausaTarde(s);
+    if (tarde) return tarde;
     const puerta = typeof paceUltimaPuertaLeer === 'function' ? paceUltimaPuertaLeer() : null;
     if (!puerta || puerta.origin !== 'pausa') return null;
     if (typeof ritmoPlan === 'function' && ritmoPlan(s)) return null;
@@ -23891,6 +23895,16 @@ function paceCierreSigue() {
   } catch (e) {
     return null;
   }
+}
+
+
+
+function paceCierrePausaTarde(s) {
+  const a = typeof ritmoPausaAbierta === 'function' ? ritmoPausaAbierta(s) : null;
+  if (!a || a.it.tipo !== 'pausa' || !a.platos.every((x) => a.hechos.indexOf(x.id) !== -1)) return null;
+  const contando = typeof ritmoPausaCuenta === 'function' && ritmoPausaCuenta(s);
+  if (!contando && (s.focusMode !== 'foco' || localStorage.getItem('pace.timer.v1'))) return null;
+  return { tipo: 'tarde', n: a.p.hechos + 1 };
 }
 
 
@@ -23912,7 +23926,7 @@ function SessionDoneSigue(_ref) {let { sigue, onExit, estilo } = _ref;
   const { t, tn } = useT();
   const arrancar = () => {onExit('done');try {window.dispatchEvent(new CustomEvent('pace:ritmo-seguir'));} catch (e) {}};
   const volver = () => onExit('done');
-  const libre = sigue.tipo === 'libre';
+  const libre = sigue.tipo !== 'jornada';
   const cta = libre ? tn('session.sigue.ciclo', { n: sigue.n }) :
   tn(sigue.min === 1 ? 'session.sigue.pausa.uno' : 'session.sigue.pausa', { min: sigue.min });
   const otra = libre ? t('session.backToHome') : tn('ritmo.pausa.ya', { n: sigue.n });
@@ -23936,7 +23950,7 @@ const sessionDoneSigueStyles = {
 };
 
 Object.assign(window, { paceCierreSigue, usePaceCierreSigue, SessionDoneSigue });
-;Object.assign(window, { paceCierreSigue, usePaceCierreSigue, SessionDoneSigue });
+;Object.assign(window, { paceCierreSigue, paceCierrePausaTarde, usePaceCierreSigue, SessionDoneSigue });
 })();
 </script>
   <script>
@@ -55884,6 +55898,10 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
        que el motor escribe y con el kill de reduced-motion se volvia TRANSICION.
        Medido: 381 con reduced-motion contra 379 sin el, cazado por la tolerancia
        de 1 px que dejo s162. Misma familia que sus 14 px y los 11 de s156. */
+    /* Y EL INTERIOR ENTERO (auditoria del 26 dic. 2026): lleva un transform con --pace-dial-d
+       y el CICLO va dentro. Al elegir el dia con reduced-motion se media en su sitio anterior,
+       el aro se quedaba en 446 en vez de 431 y la tarjeta tapaba «Empezar jornada». */
+    [data-pace-dial-fit] [data-pace-dial-interior],
     [data-pace-timer-wrap],
     [data-pace-dial-fit] [data-pace-dial-label],
     [data-pace-dial-fit] [data-pace-dial-number],
