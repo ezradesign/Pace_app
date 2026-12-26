@@ -50,8 +50,7 @@ hay señales; Android e iPhone, detrás.
 
 La siguiente versión libre es la **0.231.0**.
 
-El 26 dic. entraron sin versión nueva, con el «Juntalos» de Ez: el #29 (el código de la compra, también por correo; apagado hasta que
-haya clave de Resend), el #33 (el relevo y la prueba de los lunes) y el #34 (la prueba de la voz).
+El 26 dic. entraron sin versión nueva, con el «Juntalos» de Ez: el #29 (el código de la compra, también por correo), el #33 (el relevo y la prueba de los lunes) y el #34 (la prueba de la voz).
 
 **Abierto:**
 
@@ -60,17 +59,16 @@ haya clave de Resend), el #33 (el relevo y la prueba de los lunes) y el #34 (la 
 
 **Lo siguiente, en orden** (el detalle, en `docs/launch/correos-relevo.md`):
 
-1. La cuenta de Resend **ya está creada** (Ez, 26 dic.). Para seguir, Ez entra en ella desde el navegador interno de Claude.
-2. El dominio `pacegrass.app` en Resend, con sus registros en Cloudflare, y Ez pega `RESEND_CLAVE` en `paceweb`, Producción
-   (`docs/launch/desistir.md`). Eso abre también `/desistir`.
-3. Desplegar y pedir a Stripe que reenvíe el aviso de la compra de prueba: tiene que llegar el correo con el código. La compra del
-   23 dic. **sirve hasta el 26 dic.**; después hace falta otra compra de prueba, que no cobra. Y probar `/desistir`.
-4. **Ez pregunta a su gestor** si aplazar los datos legales era solo por el alta o también por lo que se publica en la web.
-   **Recordárselo antes de abrir la lista o la venta real.**
-5. La lista «Avísame» (`docs/launch/avisame.md`): el almacén `pace-avisame` **ya está creado** (KV, datos en la UE), conectado como
+1. **Hecho el 26 dic.:** el código de la compra llega por correo en Producción (Resend, dominio verificado, clave puesta; probado con
+   una compra de prueba) y `/desistir` está abierto. Falta probar `/desistir`: tienen que llegar dos correos.
+2. **Lo que dijo el gestor (Ez, 26 dic.):** los datos legales se ponen todos cuando haya una primera venta efectiva; antes no compensa
+   comprometer su dirección ni alquilar otra. Es lo que Ez ya había decidido el 5 nov. (`DECISIONES_PRODUCTO.md`). Ojo:
+   `docs/launch/legal-web.md` dice que la ley pide el nombre y la dirección de quien vende **antes** de la compra. Ez aún no ha dicho que se
+   abra ni la lista ni la venta.
+3. La lista «Avísame» (`docs/launch/avisame.md`): el almacén `pace-avisame` **ya está creado** (KV, datos en la UE), conectado como
    `AVISAME` **solo en vista previa**. Conectarlo en Producción y desplegar **la abre al público**. Antes: el nombre del responsable
    en `privacy.html` (comentario `RESPONSABLE`) y borrar `prueba@example.com`, inventada, con el sí de Ez.
-6. El modo real de Stripe (`docs/launch/cobro-web.md`): su aviso tiene otro secreto y en `PACE_ENLACES_STRIPE` va solo el `plink_`
+4. El modo real de Stripe (`docs/launch/cobro-web.md`): su aviso tiene otro secreto y en `PACE_ENLACES_STRIPE` va solo el `plink_`
    del enlace nuevo. La venta se enciende poniendo ese enlace a la vez en `PACE_TIENDA_WEB.enlaces.vida` y en `ENLACE_VIDA` de
    `/premium`, que hoy están en `null`.
 
