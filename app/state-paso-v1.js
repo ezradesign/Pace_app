@@ -5,7 +5,7 @@
    state-paso-v1.js — EL DÍA DE v1, NADIE PIERDE LO QUE YA USABA
    ============================================================
    Ez, 15 oct. 2026 («Cómo se vende PACE completo», punto 1): quien usaba PACE antes de v1
-   recibe su semana de prueba con un aviso y, además, las rutinas de pago que ya hizo alguna
+   recibe sus 14 días de prueba con un aviso y, además, las rutinas de pago que ya hizo alguna
    vez se le quedan abiertas para siempre; las demás se cierran al acabar la prueba. La lista
    sale de lo guardado en su equipo y se fija una sola vez, al pasar a v1. Lo que más castigan
    las reseñas es que se quite lo que ya se tenía.
@@ -13,8 +13,9 @@
    «PASAR A v1» ES EL PRIMER ARRANQUE SIN TODO ABIERTO (`paceAbiertoHastaV1()` en false: en la web,
    el primero con su tienda vendiendo; en las apps, el de `PREMIUM_ABIERTO_HASTA_V1` en false). Ese arranque
    apunta `pasoV1` en el estado, una sola vez y para siempre (va en la copia de «Tus datos»):
-     · quien aún no tenía nada (instala ya en v1): { at, previo: false };
-     · quien ya usaba PACE: { at, previo: true, hasta: at + 7 días, rutinas: [...], avisado }.
+     · quien ya usaba PACE: { at, previo: true, hasta: at + 14 días, rutinas: [...], avisado };
+     · quien llega nuevo a la web: { at, previo: false, prueba: 'espera' };
+     · quien instala ya en v1 una app: { at, previo: false }. Allí la prueba es la de su tienda.
    Con `pasoV1` puesto no se vuelve a calcular. Antes de v1 no se apunta nada.
 
    ¿USABA PACE? Si al arrancar el estado ya guarda la bienvenida acabada (`firstSeen`) o algo
@@ -30,7 +31,13 @@
    iPhone escribe el registro como la web y Android (`selectEventsAdapter`). Las propias del constructor no
    entran: el constructor es una superficie de pago, y quedan guardadas y cerradas.
 
-   LO QUE ABRE: durante la semana, lo mismo que abría `PREMIUM_ABIERTO_HASTA_V1`
+   LOS 14 DÍAS DE QUIEN LLEGA NUEVO (Ez, 26 dic. 2026, «A en las dos»): en la web, sin tarjeta y sin
+   pedirlos. Mientras esperan (`prueba: 'espera'`) todo está abierto; empiezan solos al acabar la
+   primera pausa entera, con la tarjeta que lo dice (`pacePruebaV1Empezar`, ui/PremiumTrasPausa.jsx):
+   { at: ahora, previo: false, prueba: 'empezada', hasta: at + 14 días }. Lo que se hace en esos días
+   no se queda después: las que se conservan son de quien ya usaba PACE.
+
+   LO QUE ABRE: durante la prueba, lo mismo que abría `PREMIUM_ABIERTO_HASTA_V1`
    (`paceAbiertoAhora`, state-entitlement.jsx); después, solo las rutinas de la lista
    (`pacePasoV1Conserva`). Quien tiene un código o una compra ya lo tiene todo y no recibe
    aviso. Mientras se lee el registro, que es asíncrono, todo sigue abierto: el primer
@@ -44,7 +51,8 @@
    del registro de eventos y del guard, y arranca al evaluarse.
    ============================================================ */
 
-var PACE_PASO_V1_DIAS = 7;
+/* El saneador (state-core.sanea.js) carga antes y lleva el mismo 14 escrito. */
+var PACE_PASO_V1_DIAS = 14;
 /* `promesa`: la del cálculo en marcha, para quien llegue mientras se hace (la hoja del aviso). */
 var _pacePasoV1 = { calculando: false, promesa: null };
 
@@ -127,7 +135,8 @@ function pacePasoV1() {
     if ((window.paceAbiertoHastaV1 ? window.paceAbiertoHastaV1() : window.PREMIUM_ABIERTO_HASTA_V1 === true) || pacePasoV1Leer()) return Promise.resolve(pacePasoV1Leer());
     var at = Date.now();
     if (!pacePasoV1UsabaPace(getState())) {
-      setState({ pasoV1: { at: at, previo: false } });
+      var web = !window.paceTiendaCanal || window.paceTiendaCanal() === 'web';
+      setState({ pasoV1: web ? { at: at, previo: false, prueba: 'espera' } : { at: at, previo: false } });
       return Promise.resolve(pacePasoV1Leer());
     }
     _pacePasoV1.calculando = true;
@@ -146,23 +155,38 @@ function pacePasoV1() {
   }
 }
 
-/* ¿Dura la semana de prueba del paso a v1? */
-function pacePruebaV1Vigente() {
-  if (_pacePasoV1.calculando) return true;
+/* ¿Esperan los 14 días a la primera pausa entera? Solo en la web: una copia suya traída a una app
+   no abre nada allí. */
+function pacePruebaV1Espera() {
   var r = pacePasoV1Leer();
-  return !!(r && r.previo && typeof r.hasta === 'number' && Date.now() < r.hasta);
+  return !!(r && r.prueba === 'espera' && typeof r.hasta !== 'number'
+    && (!window.paceTiendaCanal || window.paceTiendaCanal() === 'web'));
 }
 
-/* Cuándo acaba la semana de prueba (ms), solo mientras dura; si no, null. Lo cuenta Ajustes. */
+/* La primera pausa entera los empieza. Con un código o una compra no hay nada que probar. */
+function pacePruebaV1Empezar() {
+  if (!pacePruebaV1Espera() || (window.hasPremiumEntitlement && window.hasPremiumEntitlement())) return false;
+  var at = Date.now();
+  setState({ pasoV1: Object.assign({}, pacePasoV1Leer(), { at: at, prueba: 'empezada', hasta: at + PACE_PASO_V1_DIAS * 86400000 }) });
+  return true;
+}
+
+/* ¿Dura la prueba? También mientras espera a empezar. */
+function pacePruebaV1Vigente() {
+  if (_pacePasoV1.calculando || pacePruebaV1Espera()) return true;
+  return pacePruebaV1Hasta() !== null;
+}
+
+/* Cuándo acaba la prueba (ms), solo mientras dura y ya empezada; si no, null. Lo cuenta Ajustes. */
 function pacePruebaV1Hasta() {
   var r = pacePasoV1Leer();
-  return r && r.previo && typeof r.hasta === 'number' && Date.now() < r.hasta ? r.hasta : null;
+  return r && typeof r.hasta === 'number' && Date.now() < r.hasta ? r.hasta : null;
 }
 
 /* ¿Es esta una de las rutinas de pago que se le quedan? */
 function pacePasoV1Conserva(routineId) {
   var r = pacePasoV1Leer();
-  return !!(r && r.previo && Array.isArray(r.rutinas) && r.rutinas.indexOf(routineId) !== -1);
+  return !!(r && Array.isArray(r.rutinas) && r.rutinas.indexOf(routineId) !== -1);
 }
 
 /* El registro, si toca contarle su semana: quien ya usaba PACE, sin código ni compra, dentro de
@@ -180,7 +204,7 @@ function pacePasoV1Avisado() {
   if (r && !r.avisado) setState({ pasoV1: Object.assign({}, r, { avisado: true }) });
 }
 
-/* CUANDO ACABA LA SEMANA (Ez, 2 A+B+C del 16 nov. 2026; auditoría fable-9nov, fila 18): nadie se
+/* CUANDO ACABA LA PRUEBA (Ez, 2 A+B+C del 16 nov. 2026; auditoría fable-9nov, fila 18): nadie se
    encuentra lo de pago cerrado sin aviso. La nota sale en tres sitios y NO se repite: una hoja al
    abrir PACE, una sola vez (PremiumInvitacion); en el sobre de arriba (Sobre.finPrueba.js); y una
    línea en la biblioteca (LibraryShell). Los tres miran la misma marca, `pasoV1.finVisto` (cuándo
@@ -190,10 +214,10 @@ function pacePasoV1Avisado() {
    no recibe nota. */
 var PACE_FIN_PRUEBA_EN_SOBRE = 7 * 86400000;
 
-/* El registro si la semana de quien ya usaba PACE acabó y no tiene PACE completo; si no, null. */
+/* El registro si la prueba acabó y no tiene PACE completo; si no, null. */
 function pacePasoV1Acabada() {
   var r = pacePasoV1Leer();
-  if (!r || !r.previo || typeof r.hasta !== 'number' || Date.now() < r.hasta) return null;
+  if (!r || typeof r.hasta !== 'number' || Date.now() < r.hasta) return null;
   if (window.hasPremiumEntitlement && window.hasPremiumEntitlement()) return null;
   return r;
 }
@@ -209,32 +233,34 @@ function pacePasoV1FinVisto() {
   if (r && typeof r.finVisto !== 'number') setState({ pasoV1: Object.assign({}, r, { finVisto: Date.now() }) });
 }
 
-/* AL IMPORTAR UNA COPIA, EL PASO A v1 DE AHORA SE QUEDA. Quien ya usaba PACE tiene su semana y
-   su lista fijadas; la copia que entra lo pisa todo, y una de antes de v1 no trae `pasoV1`: el
-   arranque siguiente lo calculaba otra vez y daba otra semana entera, una por cada vez que se
-   importara (caza del 7 nov.). Con el paso de ahora de quien ya usaba PACE:
+/* AL IMPORTAR UNA COPIA, EL PASO A v1 DE AHORA SE QUEDA. Quien ya usaba PACE tiene sus 14 días y
+   su lista fijados; la copia que entra lo pisa todo, y una de antes de v1 no trae `pasoV1`: el
+   arranque siguiente lo calculaba otra vez y daba otra prueba entera, una por cada vez que se
+   importara (caza del 7 nov.). Con el paso de ahora de quien ya usaba PACE, o con los 14 días de
+   quien llegó nuevo ya empezados:
      · se quedan sus fechas y su aviso, traiga lo que traiga la copia;
      · a su lista se suman las de pago que trae la copia: las de su `pasoV1` si es de quien ya
        usaba PACE, o, si es de antes de v1, las que hizo según sus contadores (lo de antes de v1
        es justo lo que se queda).
-   Sin paso de ahora, o con el de quien instaló ya en v1 (también tras «Borrar todo»), entra la
+   Sin paso de ahora, o con uno sin fechas (instaló ya en v1, o acaba de «Borrar todo»), entra la
    copia como venga: así se recupera con ella. Puro: devuelve el estado que debe escribirse. */
 function pacePasoV1Conservar(actual, entrante) {
   var forma = function (r) { return r && typeof r === 'object' && !Array.isArray(r) && typeof r.at === 'number' ? r : null; };
   var ahora = forma(actual && actual.pasoV1);
-  if (!ahora || !ahora.previo || !entrante) return entrante;
+  if (!ahora || (!ahora.previo && typeof ahora.hasta !== 'number') || !entrante) return entrante;
   var trae = forma(entrante.pasoV1);
-  var suyas = trae ? (trae.previo && Array.isArray(trae.rutinas) ? trae.rutinas : []) : pacePasoV1Rutinas(entrante, {});
+  var suyas = trae ? (Array.isArray(trae.rutinas) ? trae.rutinas : []) : pacePasoV1Rutinas(entrante, {});
   var juntas = (Array.isArray(ahora.rutinas) ? ahora.rutinas : [])
     .concat(suyas.filter(function (id) { return typeof id === 'string' && pacePasoV1EsDePago(id); }));
   var rutinas = juntas.filter(function (id, i) { return juntas.indexOf(id) === i; }).sort();
-  return Object.assign({}, entrante, { pasoV1: Object.assign({}, ahora, { rutinas: rutinas }) });
+  /* A quien llegó nuevo, sin ninguna que sumar, no se le escribe una lista vacía. */
+  return Object.assign({}, entrante, { pasoV1: Object.assign({}, ahora, ahora.previo || rutinas.length ? { rutinas: rutinas } : null) });
 }
 
 try { pacePasoV1(); } catch (e) {}
 
 Object.assign(window, {
-  PACE_PASO_V1_DIAS, pacePasoV1, pacePasoV1Leer, pacePasoV1Rutinas, pacePruebaV1Vigente, pacePruebaV1Hasta, pacePasoV1Conserva,
+  PACE_PASO_V1_DIAS, pacePasoV1, pacePasoV1Leer, pacePasoV1Rutinas, pacePruebaV1Espera, pacePruebaV1Empezar, pacePruebaV1Vigente, pacePruebaV1Hasta, pacePasoV1Conserva,
   pacePasoV1PorAvisar, pacePasoV1Avisado, pacePasoV1Conservar,
   PACE_FIN_PRUEBA_EN_SOBRE, pacePasoV1Acabada, pacePasoV1FinPorVer, pacePasoV1FinVisto,
 });

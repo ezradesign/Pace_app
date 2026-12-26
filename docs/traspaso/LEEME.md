@@ -37,10 +37,10 @@ que ese nombra: son historia y solo se abren si hace falta.
 **El rumbo (Ez, un mes):** vender en la web a 9,99 € de por vida y abrir la lista de correo, sin funciones nuevas. Windows, solo si
 hay señales; Android e iPhone, detrás.
 
-**El siguiente paso exacto: montar los 14 días de prueba.** Ez cambió el rumbo en esto el 26 dic.: antes de abrir la venta, 14 días de PACE
-completo sin tarjeta para todos. Vio la maqueta y eligió **«A en las dos»**: empiezan solos tras la primera pausa entera, y la invitación
-enseña una carta de ejemplo. **No hay código escrito.** Lo elegido, cómo montarlo y la maqueta: `docs/proposals/prueba-14-dias-26dic/LEEME.md`;
-el porqué: `docs/audits/que-hacer-premium-26dic.md`. Rama `claude/project-thread-diij6j`, que ya lleva dentro el relevo del PR #35.
+**Los 14 días de prueba, montados (0.231.0, 26 dic.).** «A en las dos» de Ez, en la rama `claude/prueba-14-dias`, que lleva dentro el
+PR #36. Espera su «júntalo». Con la venta apagada no se nota: empiezan el día que se ponga el enlace de Stripe. Cómo funciona, en la primera
+fila de `docs/product/decisiones/cobro.md`; lo que se pidió, en `docs/proposals/prueba-14-dias-26dic/LEEME.md`. **El siguiente paso:** que Ez
+pregunte a su gestor si se puede vender sin publicar nombre, domicilio y NIF (LSSI, artículo 10); hasta entonces, lista y venta cerradas.
 
 **`main` = 0.230.0**, publicada, con la venta apagada. Entró el 24 dic., todo con el sí de Ez y sin nada a medias:
 
@@ -53,7 +53,7 @@ el porqué: `docs/audits/que-hacer-premium-26dic.md`. Rama `claude/project-threa
 | 0.229.0 | El logo lleva a la portada en la web, y antes pregunta | #26 |
 | 0.230.0 | La barra lateral con un paisaje arriba, uno distinto cada día (la «D arriba» de ocho dibujos) | #32 |
 
-La siguiente versión libre es la **0.231.0**.
+La siguiente versión libre es la **0.232.0**.
 
 El 26 dic. entraron sin versión nueva, con el «Juntalos» de Ez: el #29 (el código de la compra, también por correo), el #33 (el relevo y la prueba de los lunes) y el #34 (la prueba de la voz).
 

@@ -88,7 +88,7 @@ test('con la tienda cerrada no hay nada que comprar: la bienvenida no habla de P
   await expect(hoja.getByRole('heading', { name: 'PACE es gratis.' })).toBeVisible();
   await expect(hoja).toContainText('Y mientras está en pruebas, PACE completo también está abierto para todos:');
   await expect(hoja.locator('[data-pace-onb-precios]')).toHaveText('Después, 9,99 € una vez, a precio de lanzamiento.');
-  await expect(hoja.locator('[data-pace-onb-v1]')).toHaveText('Cuando salga a la venta tendrás tu semana de prueba, y las rutinas que ya hayas hecho se te quedan.');
+  await expect(hoja.locator('[data-pace-onb-v1]')).toHaveText('Cuando salga a la venta tendrás 14 días de prueba, y las rutinas que ya hayas hecho se te quedan.');
   /* Un solo botón: no hay nada que comprar, y no empieza nada. */
   await expect(hoja.locator('[data-pace-onb-comenzar]')).toHaveText('Entendido');
   await expect(hoja.locator('[data-pace-onb-probar], [data-pace-onb-ahora], [data-pace-onb-vida]')).toHaveCount(0);

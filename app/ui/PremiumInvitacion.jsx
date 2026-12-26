@@ -5,6 +5,10 @@
    igual de visible. Nada salta solo: solo se abre con un gesto. Sin cuenta atrás
    ni «oferta» (MONETIZATION.md, «Qué NO hacemos»).
 
+   DESDE EL 26 DIC. 2026 ENSEÑA UNA CARTA DEL LUNES DE EJEMPLO (Ez, «A en las dos»; PremiumCarta.jsx) en
+   vez de la lista, con una línea para lo demás. La lista se queda donde se pone el código, que quien
+   lo tiene ya sabe lo que quiere, y en la hoja de tras la primera pausa mientras todo está abierto.
+
    SE ABRE con `paceAbrirPremium({ nombre, modo })`, que lanza `pace:open-premium`:
    `nombre` es lo que se tocó (una rutina, «Tus rutinas») y `modo: 'codigo'` la
    abre ya con el campo del código (lo usa la fila de Ajustes).
@@ -41,7 +45,7 @@
 
    LA HOJA DEL DÍA DE v1 (Ez, 1A del 28 oct. 2026) es la otra que se abre sola: a
    quien ya usaba PACE, una vez, al abrir PACE ese día y sin nada delante
-   (`pacePasoV1PorAvisar`, state-paso-v1.js). Cuenta sus siete días con la fecha,
+   (`pacePasoV1PorAvisar`, state-paso-v1.js). Cuenta sus 14 días con la fecha,
    las rutinas de pago que se le quedan con su módulo y que lo gratis sigue
    gratis, con un solo «Entendido»: no vende nada. A quien tiene rutinas propias le
    dice además que se quedan guardadas y que desde ese día se abren con PACE
@@ -199,10 +203,11 @@ function PremiumInvitacion() {
 
   if (modo === 'prueba') return <PremiumAvisoPrueba datos={abierta.prueba} cerrar={cerrar} />;
   if (modo === 'pasov1') return <PremiumPasoV1 datos={abierta.pasoV1} cerrar={cerrar} />;
-  if (modo === 'fin') return <PremiumFinPrueba datos={abierta.fin} cerrar={cerrar} />;
+  if (modo === 'fin') return <PremiumFinPrueba datos={abierta.fin} cerrar={cerrar} comprar={() => comprar('vida')} comprando={comprobando} error={error} />;
   if (modo === 'pendiente') return <PremiumPendiente cerrar={cerrar} />;
 
-  const titulo = modo === 'ok' ? t(mensual ? 'premium.ok.title.monthly' : 'premium.ok.title') : (abierta.nombre || t('premium.name'));
+  const titulo = modo === 'ok' ? t(mensual ? 'premium.ok.title.monthly' : 'premium.ok.title')
+    : (abierta.nombre || t(modo === 'codigo' ? 'premium.name' : 'premium.inv.titulo'));
   const tienda = modo === 'invita' && !!(window.paceTiendaAbierta && window.paceTiendaAbierta());
   const planes = tienda ? paceTiendaPlanes(lang) : [];
   const mes = planes.find((p) => p.plan === 'mes') || null;
@@ -228,7 +233,7 @@ function PremiumInvitacion() {
     <Modal open onClose={cerrar} maxWidth={440} ariaLabel={titulo}>
       <div data-pace-premium-hoja={modo}>
         {modo !== 'ok' && <PremiumSeal />}
-        <h2 style={premiumInvitacionStyles.titulo}>{titulo}</h2>
+        <h2 style={{ ...premiumInvitacionStyles.titulo, ...(modo === 'invita' && !abierta.nombre ? { marginBottom: 6 } : null) }}>{titulo}</h2>
 
         {modo === 'ok' ? (
           <React.Fragment>
@@ -242,14 +247,20 @@ function PremiumInvitacion() {
             {/* «Es parte de PACE completo.» solo bajo lo que se tocó (una rutina, «Tus rutinas»): con el
                 título «PACE completo» se repetía (Ez, 6A de la caza del móvil, 22 nov.). */}
             {abierta.nombre && <p data-pace-premium-parte style={premiumInvitacionStyles.sub}>{t('premium.part')}</p>}
-            <ul style={premiumInvitacionStyles.lista}>
+            {modo === 'invita' ? (
+              <React.Fragment>
+                {!abierta.nombre && <p style={premiumInvitacionStyles.texto}>{t('premium.inv.texto')}</p>}
+                <PremiumCartaEjemplo />
+                <p data-pace-premium-mas style={{ ...premiumInvitacionStyles.texto, fontSize: 13 }}>{t('premium.inv.mas')}</p>
+              </React.Fragment>
+            ) : <ul style={premiumInvitacionStyles.lista}>
               {PREMIUM_INCLUYE.map((k) => (
                 <li key={k} style={premiumInvitacionStyles.item}>
                   <span>{t('premium.inc.' + k)}</span>
                   <span style={premiumInvitacionStyles.detalle}>{t('premium.inc.' + k + '.d')}</span>
                 </li>
               ))}
-            </ul>
+            </ul>}
 
             {modo === 'codigo' ? (
               <form onSubmit={(e) => { e.preventDefault(); canjear(); }}>
@@ -280,7 +291,7 @@ function PremiumInvitacion() {
                   <p data-pace-premium-precios style={premiumInvitacionStyles.v1}>{tn(dias ? 'premium.onb.precios' : 'premium.onb.precios.sin', { vida: vida.precio, mes: mes.precio, dias })}</p>
                 )}
                 {soloVida && (
-                  <p data-pace-premium-precios style={premiumInvitacionStyles.v1}>{tn('premium.onb.vida.sola', { vida: vida.precio })}</p>
+                  <p data-pace-premium-precios style={premiumInvitacionStyles.v1}>{tn('premium.inv.precio', { vida: vida.precio })}</p>
                 )}
                 {(error === 'compra' || error === 'fallo') && (
                   <p role="alert" data-pace-premium-error={error} style={premiumInvitacionStyles.error}>{t(error === 'fallo' ? 'premium.compra.fallo' : 'premium.compra.error')}</p>
@@ -326,6 +337,7 @@ function PremiumInvitacion() {
 
 const premiumInvitacionStyles = {
   sub: { ...displayItalic, fontSize: 17, color: 'var(--ink-2)', margin: '0 0 14px' },
+  texto: { fontSize: 14, lineHeight: 1.5, color: 'var(--ink-2)', margin: '0 0 14px' },
   lista: { listStyle: 'none', padding: 0, margin: '0 0 16px', fontSize: 14, color: 'var(--ink-2)' },
   item: { display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderBottom: '1px dashed var(--line)' },
   detalle: { color: 'var(--ink-3)', fontSize: 13, textAlign: 'right' },
@@ -367,7 +379,7 @@ function premiumPasoV1Rutina(id) {
   return c ? { id, routine: c.routine, mod: c.source } : null;
 }
 
-/* La hoja del día de v1: los siete días, lo que se queda y lo que sigue gratis. */
+/* La hoja del día de v1: los 14 días, lo que se queda y lo que sigue gratis. */
 function PremiumPasoV1({ datos, cerrar }) {
   const { t, tn, lang } = useT();
   const loc = lang === 'en' ? 'en-GB' : 'es-ES';

@@ -18,7 +18,7 @@ pegar un código cada mes: la app lo renueva sola con la función.
 
 **Lo que se promete y cómo se pasa a v1 (Ez, 15 oct. 2026, tras leer las reseñas de la competencia):**
 lo que hoy es gratis sigue gratis, lo que compras no se quita y, si un día sube el precio, el de
-quien ya paga no. El día de v1, quien ya usaba PACE recibe su semana de prueba y se queda para
+quien ya paga no. El día de v1, quien ya usaba PACE recibe sus 14 días de prueba y se queda para
 siempre las rutinas premium que ya hizo. La app avisa dos días antes de que acabe la prueba y se
 cancela en dos toques. Detalle en `docs/product/DECISIONES_PRODUCTO.md` («Cómo se vende PACE
 completo»).

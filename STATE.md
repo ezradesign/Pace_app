@@ -1,6 +1,6 @@
 # PACE · Estado
 
-**Versión:** v0.230.0 · 24 dic. 2026 (la barra lateral con un paisaje arriba, uno distinto cada día; la «D arriba» de Ez). El mismo día entraron la 0.229.0 (el logo lleva a la portada en la web), la 0.228.0 (el pomodoro mide siempre lo mismo) y la 0.227.0 (la miniventana, con el paisaje de la hora). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
+**Versión:** v0.231.0 · 26 dic. 2026 (los 14 días de PACE completo, que se ven cuando la web venda). La 0.230.0, del 24 dic. (la barra lateral con un paisaje arriba, uno distinto cada día; la «D arriba» de Ez). El mismo día entraron la 0.229.0 (el logo lleva a la portada en la web), la 0.228.0 (el pomodoro mide siempre lo mismo) y la 0.227.0 (la miniventana, con el paisaje de la hora). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
 romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 
 ## Dirección (Ez, 22 dic.): escritorio y web
@@ -29,12 +29,12 @@ prueba funciona entero.
 
 ## Lo siguiente
 
-**Primero, montar los 14 días de prueba** (Ez, 26 dic.: «A en las dos»): elegido con maqueta y sin código aún. Cómo, en
-`docs/proposals/prueba-14-dias-26dic/LEEME.md`.
+**Los 14 días de prueba están montados** (0.231.0, rama `claude/prueba-14-dias`): esperan el «júntalo» de Ez. No se notan hasta que la web venda.
+Quedan sin decidir la carta de ejemplo en /premium y decir allí que hay 14 días de prueba.
 
 **Para vender en la web** (paso a paso, en `docs/traspaso/LEEME.md`): el código de compra por
 correo y `/desistir` ya funcionan (26 dic.). Falta: 1) que Ez diga si se abre la lista «Avísame», y con qué nombre; 2) el modo real de Stripe. El día que se pegue su enlace en `PACE_TIENDA_WEB.enlaces.vida` y en `ENLACE_VIDA` de
-/premium, la web se cierra sola y quien ya la usaba recibe su semana. Android e iPhone siguen abiertos (Ez, 9 dic.).
+/premium, la web se cierra sola y todos tienen sus 14 días. Android e iPhone siguen abiertos (Ez, 9 dic.).
 
 **Lo de abajo, hasta v1, va detrás.** El orden hasta v1 está en `ROADMAP.md` («Lo que queda hasta v1.0», al día el 23 nov.). El tramo de código está hecho: **la
 fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han empezado, y las altas de Ez para cobrar.**

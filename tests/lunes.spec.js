@@ -1,14 +1,14 @@
 /* PACE · E2E · LA LÍNEA DE LOS LUNES (Ez: 3A de la auditoría del 10 nov.; el móvil, el 11 nov.)
  * ============================================================================================
  * Los lunes, desde v1 y sin PACE completo, «Los lunes, PACE completo te escribe tu semana ›» abre la
- * invitación (app/ritmo/ritmo.lunes.jsx). En el ordenador, en la fila del resumen del día; en el
+ * invitación (app/ritmo/ritmo.lunes.jsx). En el ordenador, bajo el título del día (Ez, 26 dic.); en el
  * móvil, en el sobre de arriba Y en una fila del cajón bajo «Tus rutinas» («Linea 2 en el sobre + 3
  * en la side bar»).
  *
  * QUE DEFIENDE:
  *  · El móvil: el sobre sale cerrado, su hoja lleva la carta del lunes y «Ver PACE completo» abre la
  *    invitación; al volver, el sobre está abierto. El cajón lleva la fila y tampoco desliza.
- *  · El ordenador: la línea en la fila del resumen, dentro del panel; ni sobre ni fila en la barra.
+ *  · El ordenador: la línea bajo el título, entera (el texto, no solo su caja) y sin pisar los botones; ni sobre ni fila en la barra.
  *  · Un martes, o antes de v1, nada.
  * Sin ritmo.lunes.jsx caen las tres primeras (no hay sobre, ni fila, ni línea).
  */
@@ -84,8 +84,8 @@ test.describe('la línea de los lunes', () => {
     await expect(page.getByText('Es parte de PACE completo.')).toBeVisible();
   });
 
-  test('en el ordenador, un lunes: la línea en la fila del resumen, sin sobre ni fila en la barra', async ({ page, context }) => {
-    for (const [ancho, alto] of [[1536, 710], [1920, 860], [1280, 720]]) {
+  test('en el ordenador, un lunes: la línea bajo el título del día, sin sobre ni fila en la barra', async ({ page, context }) => {
+    for (const [ancho, alto] of [[1536, 710], [1920, 860], [1366, 768], [1280, 720]]) {
       await page.setViewportSize({ width: ancho, height: alto });
       if (ancho === 1536) await abrir(page, context, { ancho, alto, hora: LUNES, extra: dia(HOY_L) });
       await page.clock.runFor(500);
@@ -94,13 +94,18 @@ test.describe('la línea de los lunes', () => {
       /* El aviso del cambio de ventana llega un fotograma después: hasta entonces la home
          sigue con el alto de antes (860 en 720 son 140 de más). Se espera a que se asiente. */
       const medir = () => page.evaluate(() => {
-        const l = document.querySelector('[data-pace-lunes-linea]').getBoundingClientRect();
+        /* El texto y no la caja: con `contain: inline-size` la caja cabía y el texto se salía (26 dic.). */
+        const linea = document.querySelector('[data-pace-lunes-linea]');
+        const rango = document.createRange(); rango.selectNodeContents(linea);
+        const l = rango.getBoundingClientRect();
         const p = document.querySelector('.pace-rt-esc').getBoundingClientRect();
-        const resumen = document.querySelector('[data-pace-ritmo-resumen]').getBoundingClientRect();
-        return { dentro: l.left >= p.left && l.right <= p.right, enLaFila: l.top >= resumen.top - 1 && l.bottom <= resumen.bottom + 1,
+        const botones = document.querySelector('.pace-rt-der-col').getBoundingClientRect();
+        const titulo = document.querySelector('.pace-rt-esc .pace-rt-titulo').getBoundingClientRect();
+        return { dentro: l.left >= p.left && l.right <= p.right, sinPisar: l.right <= botones.left, bajoElTitulo: l.top >= titulo.top + 10 && Math.abs(l.left - titulo.left) < 2,
+          desborda: linea.scrollWidth - linea.clientWidth,
           scroll: document.scrollingElement.scrollHeight - innerHeight };
       });
-      await expect.poll(medir, { message: ancho + ' px', timeout: 5000 }).toEqual({ dentro: true, enLaFila: true, scroll: 0 });
+      await expect.poll(medir, { message: ancho + ' px', timeout: 5000 }).toEqual({ dentro: true, sinPisar: true, bajoElTitulo: true, desborda: 0, scroll: 0 });
       await expect(page.locator('[data-pace-lunes-fila]')).toHaveCount(0);
       await expect(sobreBoton(page)).toHaveCount(0);
     }

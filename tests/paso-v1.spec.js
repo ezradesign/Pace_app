@@ -12,13 +12,13 @@
  *
  * QUE DEFIENDE:
  *  · Antes de v1 no se apunta nada.
- *  · El día de v1, quien ya usaba PACE: siete días con todo abierto y la lista de las de pago que
+ *  · El día de v1, quien ya usaba PACE: 14 días con todo abierto y la lista de las de pago que
  *    hizo (las del registro de eventos, terminadas o no, y las de los contadores del estado), sin
  *    las gratis. Pasada la semana, solo esas.
  *  · Se fija una sola vez: lo que se hace después no entra, y recargar no la vuelve a calcular.
- *  · Quien instala ya en v1 no recibe semana ni lista.
+ *  · Quien llega nuevo a la web espera a su primera pausa con todo abierto y sin lista (lo demás, en prueba-14-dias.spec.js).
  *  · La hoja del día de v1 (Ez, 1A del 28 oct.): una vez al abrir PACE y sin una sesión delante,
- *    con los siete días y su fecha, las que se quedan con su módulo, «Lo gratis sigue gratis» y
+ *    con los 14 días y su fecha, las que se quedan con su módulo, «Lo gratis sigue gratis» y
  *    solo «Entendido»; con muchas, cinco y «Y n más». Y en Ajustes, «Prueba hasta el …» mientras
  *    dura la semana.
  * Contra v0.184.0 caen todas menos la primera (el control): no hay `pasoV1`.
@@ -91,7 +91,7 @@ test.describe('el paso a v1', () => {
 
     const r = await page.evaluate(() => window.getState().pasoV1);
     expect(r.previo).toBe(true);
-    expect(r.hasta - r.at).toBe(7 * DIA);
+    expect(r.hasta - r.at).toBe(14 * DIA);
     expect(r.avisado).toBe(false);
     expect(r.rutinas.slice().sort()).toEqual(['breathe.rounds.full', 'extra.hang.bar', 'move.couch.stretch']);
 
@@ -104,7 +104,7 @@ test.describe('el paso a v1', () => {
     expect(semana).toEqual({ otra: true, crear: true, aprender: true, variar: true, calendario: true, comprado: false, abierto: true });
 
     /* Pasada la semana: solo las suyas. */
-    await page.clock.fastForward(7 * DIA + 60000);
+    await page.clock.fastForward(14 * DIA + 60000);
     const despues = await page.evaluate(() => ({
       suyas: ['breathe.rounds.full', 'extra.hang.bar', 'move.couch.stretch'].map((id) => window.canAccessRoutine(id)),
       otras: ['breathe.rounds.long', 'extra.core.plank', 'move.hamstrings'].map((id) => window.canAccessRoutine(id)),
@@ -126,7 +126,7 @@ test.describe('el paso a v1', () => {
     await pasarAV1(page);
     const r = await page.evaluate(() => window.getState().pasoV1);
     expect(r.rutinas.slice().sort()).toEqual(['breathe.rounds.full', 'extra.hang.bar', 'move.couch.stretch']);
-    await page.clock.fastForward(7 * DIA + 60000);
+    await page.clock.fastForward(14 * DIA + 60000);
     expect(await page.evaluate(() => ['breathe.rounds.long', 'extra.core.plank', 'breathe.rounds.full'].map((id) => window.canAccessRoutine(id))))
       .toEqual([false, false, true]);
   });
@@ -152,7 +152,7 @@ test.describe('el paso a v1', () => {
     expect(sin(await page.evaluate(() => window.getState().pasoV1))).toEqual(sin(antes));
   });
 
-  test('quien instala ya en v1 no recibe semana ni lista', async ({ page, context }) => {
+  test('quien llega nuevo a la web espera sus 14 días, sin lista', async ({ page, context }) => {
     /* Antes que `comoEnV1`: los guiones de arranque corren en el orden en que se ponen. */
     await context.addInitScript(() => localStorage.setItem('prueba.v1', '1'));
     await comoEnV1(context);
@@ -160,9 +160,11 @@ test.describe('el paso a v1', () => {
     await esperarEnPagina(page, () => !!(window.getState && window.getState().pasoV1), null, { timeout: 8000 });
     const r = await page.evaluate(() => window.getState().pasoV1);
     expect(r.previo).toBe(false);
+    expect(r.prueba).toBe('espera');
+    expect(r.hasta).toBeUndefined();
     expect(r.rutinas).toBeUndefined();
     expect(await page.evaluate(() => [window.canAccessRoutine('breathe.rounds.long'), window.puedeCrearRutinas(), window.paceAbiertoAhora()]))
-      .toEqual([false, false, false]);
+      .toEqual([true, true, true]);
   });
 
   test('con un código ya lo tiene todo: no hay aviso que dar', async ({ page, context }) => {
@@ -183,7 +185,7 @@ test.describe('el paso a v1', () => {
 });
 
 test.describe('la hoja del día de v1 (1A)', () => {
-  test('sale una vez al abrir PACE: los siete días, las que se quedan con su módulo y solo «Entendido»; Ajustes dice hasta cuándo', async ({ page, context }) => {
+  test('sale una vez al abrir PACE: los 14 días, las que se quedan con su módulo y solo «Entendido»; Ajustes dice hasta cuándo', async ({ page, context }) => {
     await page.clock.install({ time: MEDIODIA });
     await comoEnV1(context);
     await sembrar(context, USABA);
@@ -199,7 +201,7 @@ test.describe('la hoja del día de v1 (1A)', () => {
       larga: new Date(h).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }),
       corta: new Date(h).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }),
     }), r.hasta);
-    await expect(hoja.getByRole('heading')).toHaveText('Siete días de PACE completo');
+    await expect(hoja.getByRole('heading')).toHaveText('14 días de PACE completo');
     await expect(hoja).toContainText('Como ya usabas PACE, lo tienes entero hasta el ' + fechas.larga + ', sin tarjeta y sin pagar nada.');
     await expect(hoja).toContainText('Y estas se quedan tuyas para siempre, porque ya las hiciste:');
     /* Por módulo: Respira, Mueve y Estira. Los ids de Mueve son `extra.*` y los de Estira, `move.*`. */
@@ -226,11 +228,11 @@ test.describe('la hoja del día de v1 (1A)', () => {
     await expect(hoja).toHaveCount(0);
 
     /* Pasada la semana, la fila vuelve a la de siempre. */
-    await page.clock.fastForward(7 * DIA + 60000);
+    await page.clock.fastForward(14 * DIA + 60000);
     /* Al acabar la semana sale una vez su nota (2B, fin-prueba.spec.js); se cierra antes de Ajustes. */
     const fin = page.locator('[data-pace-premium-hoja="fin"]');
     await expect(fin).toBeVisible({ timeout: 8000 });
-    await fin.getByRole('button', { name: 'Entendido' }).click();
+    await fin.getByRole('button', { name: 'Seguir gratis' }).click();
     await expect(fin).toHaveCount(0);
     await page.getByRole('button', { name: 'Abrir ajustes' }).click();
     await abrirTusDatos(page);
@@ -276,7 +278,7 @@ test.describe('la hoja del día de v1 (1A)', () => {
 
     const hoja = page.locator(HOJA);
     await expect(hoja).toBeVisible({ timeout: 8000 });
-    await expect(hoja.getByRole('heading')).toHaveText('Seven days of PACE Complete');
+    await expect(hoja.getByRole('heading')).toHaveText('14 days of PACE Complete');
     await expect(hoja).toContainText('As an existing PACE user, you can keep using all its features until ');
     await expect(hoja.locator('[data-pace-pasov1-rutina]')).toHaveCount(5);
     await expect(hoja.locator('[data-pace-pasov1-rutina]').first()).toContainText('Move');

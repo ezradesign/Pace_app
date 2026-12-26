@@ -27,8 +27,8 @@ const USABA = {
   totalFocusMin: 300, moveSessionsTotal: 2,
   routineCounts: { 'rutina.extra.hang.bar': 2, 'rutina.breathe.rounds.full': 1 },
 };
-/* Su semana acabó ayer a esta hora (una sola lectura del reloj, por el tope de siete días). */
-const ACABADA = Object.assign({}, USABA, { pasoV1: { at: AHORA - 8 * DIA, previo: true, hasta: AHORA - DIA, rutinas: SUYAS, avisado: true } });
+/* Su semana acabó ayer a esta hora (una sola lectura del reloj, por el tope de 14 días). */
+const ACABADA = Object.assign({}, USABA, { pasoV1: { at: AHORA - 15 * DIA, previo: true, hasta: AHORA - DIA, rutinas: SUYAS, avisado: true } });
 
 async function abrirPace(page, context, estado, { parado } = {}) {
   await context.addInitScript(() => {
@@ -56,12 +56,14 @@ test('B · la hoja sale al abrir, una vez; luego el sobre la guarda leída y la 
   await page.clock.runFor(2500);
   const hoja = page.locator(HOJA);
   await expect(hoja).toBeVisible();
-  await expect(hoja.locator('h2')).toHaveText('Acabó tu semana de prueba');
-  await expect(hoja).toContainText('Desde hoy, lo que lleva candado es de PACE completo.');
-  await expect(hoja.locator('[data-pace-fin-rutina]')).toHaveCount(2);
-  await expect(hoja.locator('[data-pace-fin-rutina="extra.hang.bar"]')).toContainText('Mueve');
+  await expect(hoja.locator('h2')).toHaveText('Tus 14 días con PACE completo');
+  await expect(hoja).toHaveAttribute('data-pace-fin-version', 'corta');
+  await expect(hoja).toContainText('Aún es pronto para que PACE te conozca.');
+  await expect(hoja.locator('[data-pace-fin-tuyas]')).toHaveText('Se quedan tuyas para siempre «Respiración en rondas» y «Colgarse», porque ya las hiciste.');
+  /* Sin tienda, nada que comprar. */
+  await expect(hoja.locator('[data-pace-fin-comprar]')).toHaveCount(0);
   expect(typeof (await paso(page)).finVisto, 'la hoja no apuntó que se vio').toBe('number');
-  await hoja.getByRole('button', { name: 'Entendido' }).click();
+  await hoja.getByRole('button', { name: 'Seguir gratis' }).click();
   await expect(hoja).toHaveCount(0);
 
   /* El sobre la tiene, ya leída. */
@@ -88,7 +90,7 @@ test('C · con la biblioteca abierta antes, la línea sale allí y la hoja ya no
   await abrirEstira(page);
   const linea = page.locator('[data-pace-fin-linea]');
   await expect(linea).toBeVisible();
-  await expect(linea).toContainText('Tu semana de prueba acabó el');
+  await expect(linea).toContainText('Tus 14 días de prueba acabaron el');
   await expect(linea).toContainText('lo que lleva candado ya es de PACE completo.');
   /* Se queda mientras la biblioteca sigue abierta, aunque ya esté apuntada como vista. */
   await page.clock.runFor(2500);
@@ -106,7 +108,7 @@ test('A · leída primero en el sobre, ni la hoja ni la línea vuelven', async (
   await expect(sobre(page)).toHaveAttribute('data-pace-sobre', 'cerrado');
   await sobre(page).click();
   const item = page.locator('[data-pace-sobre-item="finPrueba"]');
-  await expect(item).toContainText('Acabó tu semana de prueba');
+  await expect(item).toContainText('Acabaron tus 14 días de prueba');
   await expect(item).toContainText('Lo gratis sigue gratis.');
   await expect(item).toContainText('Se quedan tuyas para siempre «Respiración en rondas» y «Colgarse», porque ya las hiciste.');
   await expect(item.locator('[data-pace-sobre-abrir="finPrueba"]')).toContainText('Ver PACE completo');
@@ -138,6 +140,6 @@ test('en inglés, el sobre con sus comillas y su «and»', async ({ page, contex
   await abrirPace(page, context, Object.assign({ lang: 'en' }, ACABADA), { parado: true });
   await sobre(page).click();
   const item = page.locator('[data-pace-sobre-item="finPrueba"]');
-  await expect(item).toContainText('Your trial week has ended');
+  await expect(item).toContainText('Your 14-day trial has ended');
   await expect(item).toContainText('“Full Round Breathing” and “Hanging” stay yours for good, because you have already done them.');
 });

@@ -70,7 +70,6 @@ function RitmoSobre() {
     <div className="pace-rt-sobre" data-pace-ritmo-resumen>
       <button className="pace-rt-enlace" onClick={ritmoPreguntar}>{t('ritmo.cambiar')}</button>
       <RitmoAlCalendario />
-      {typeof RitmoLunes === 'function' ? <RitmoLunes /> : null}
     </div>
   );
 }
@@ -274,6 +273,7 @@ function RitmoEscritorio({ state, plan }) {
           <span className="pace-rt-sub" style={{ display: 'inline' }}>
             {'· '}<RitmoFraseMenu plan={plan} horario={R.horario} plantilla="ritmo.frase.menu" />
           </span>
+          {typeof RitmoLunes === 'function' ? <RitmoLunes /> : null}
         </div>
         <div className="pace-rt-der-col">
           <RitmoSobre />

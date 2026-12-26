@@ -216,7 +216,7 @@ test.describe('la invitación con solo el de por vida', () => {
 
     const hoja = page.locator(HOJA);
     await expect(hoja).toHaveAttribute('data-pace-premium-hoja', 'invita');
-    await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('Precio de lanzamiento: un solo pago de 9,99 €, para siempre.');
+    await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('Un solo pago de 9,99 €, para siempre.');
     await expect(hoja).not.toContainText('Llega cuando salga a la venta.');
     await expect(hoja).not.toContainText(/días gratis|al mes|prueba|Te avisamos|Prefiero/i);
     await expect(hoja.locator('[data-pace-premium-vida]')).toHaveCount(1);
@@ -276,7 +276,7 @@ test.describe('la invitación con solo el de por vida, en un móvil en inglés',
     await comoEnV1(page, SOLO_VIDA);
     await invitar(page);
     const hoja = page.locator(HOJA);
-    await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('Launch price: one payment of €9.99 for lifetime access.');
+    await expect(hoja.locator('[data-pace-premium-precios]')).toHaveText('One payment of €9.99, yours for good.');
     await quieta(page);
     const [a, b] = await hoja.evaluate((h) => ['Buy for €9.99', 'Not now'].map((n) => {
       const x = [...h.querySelectorAll('button')].find((e) => e.textContent.replace(/\s/g, ' ').trim() === n);

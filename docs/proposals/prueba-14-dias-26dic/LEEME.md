@@ -1,7 +1,7 @@
 # Los 14 días de prueba (26 dic. 2026)
 
 **Ez eligió el 26 dic.: sí a los 14 días («con maqueta antes») y, vista la maqueta, «A en las dos».** El porqué, en
-`docs/audits/que-hacer-premium-26dic.md`. **De la app no hay nada montado todavía.**
+`docs/audits/que-hacer-premium-26dic.md`. **Montado en la 0.231.0** (rama `claude/prueba-14-dias`); lo de abajo es lo que se pidió.
 
 Las maquetas se vuelven a sacar así (la app de verdad con las hojas cambiadas; salen en `/tmp/m/`):
 `python3 -m http.server 8130` en la raíz del repo y, en otra terminal, `node docs/proposals/prueba-14-dias-26dic/maqueta.js`.
