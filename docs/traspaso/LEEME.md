@@ -2,7 +2,7 @@
 
 Este archivo es para un Claude que empieza de cero, en esta cuenta o en otra, y tiene que retomar PACE sin preguntarle a Ez lo
 que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se actualiza en cada hito (regla en `CLAUDE.md`).
-Última actualización: 24 dic. 2026, por la tarde. Los relevos anteriores, en `docs/archive/LEEME_TRASPASO_HASTA_24DIC.md` y los
+Última actualización: 26 dic. 2026. Los relevos anteriores, en `docs/archive/LEEME_TRASPASO_HASTA_24DIC.md` y los
 que ese nombra: son historia y solo se abren si hace falta.
 
 ## El arranque, en una pantalla
@@ -50,20 +50,17 @@ hay señales; Android e iPhone, detrás.
 
 La siguiente versión libre es la **0.231.0**.
 
+El 26 dic. entraron sin versión nueva, con el «Juntalos» de Ez: el #29 (el código de la compra, también por correo; apagado hasta que
+haya clave de Resend), el #33 (el relevo y la prueba de los lunes) y el #34 (la prueba de la voz).
+
 **Abierto:**
 
-- **PR #29** (`claude/project-thread-fl6byj`, sin versión nueva): el código de la compra llega también por correo. Apagado hasta que
-  haya clave de Resend, así que juntarlo no manda nada. **Espera el «júntalo» de Ez.**
-- **PR #33** (`claude/project-thread-xj10vi`, sin versión): este relevo y el arreglo de `tests/lunes.spec.js`, que a veces caía sin motivo
-  («scroll: 140»). **Espera el «júntalo» de Ez.**
-- **PR #34** (`claude/project-thread-yag707`, sin versión): arregla `tests/sw-voz-actualiza.spec.js`, que falla alguna vez con carga; si cae
-  en otro PR, es eso. **Espera el «júntalo» de Ez.**
 - **PR #21** (avisos cada 50 min): aparte, a Ez no le convence. Ni juntar ni cerrar. Choca con `main`.
 - **#19 y #20**: dependencias, sin revisar; en rojo solo porque el autor del commit no es Ez.
 
-**Lo siguiente, en orden** (el detalle, en `docs/launch/correos-relevo.md`, que llega con el PR #29):
+**Lo siguiente, en orden** (el detalle, en `docs/launch/correos-relevo.md`):
 
-1. **Ez: crear la cuenta de Resend** (https://resend.com/signup). No consta que la tenga. Y su «júntalo» al #29.
+1. La cuenta de Resend **ya está creada** (Ez, 26 dic.). Para seguir, Ez entra en ella desde el navegador interno de Claude.
 2. El dominio `pacegrass.app` en Resend, con sus registros en Cloudflare, y Ez pega `RESEND_CLAVE` en `paceweb`, Producción
    (`docs/launch/desistir.md`). Eso abre también `/desistir`.
 3. Desplegar y pedir a Stripe que reenvíe el aviso de la compra de prueba: tiene que llegar el correo con el código. La compra del

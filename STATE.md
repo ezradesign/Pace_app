@@ -29,8 +29,8 @@ prueba funciona entero.
 
 ## Lo siguiente
 
-**Para vender en la web** (paso a paso, en `docs/traspaso/LEEME.md`): 1) la cuenta de Resend, de Ez, y su «júntalo» al PR #29, el código
-de compra por correo; 2) la clave de Resend en Cloudflare y probar el correo y `/desistir`; 3) lo que diga el gestor; 4) abrir la
+**Para vender en la web** (paso a paso, en `docs/traspaso/LEEME.md`): 1) el dominio en Resend (la cuenta y el
+código de compra por correo, ya están); 2) la clave de Resend en Cloudflare y probar el correo y `/desistir`; 3) lo que diga el gestor; 4) abrir la
 lista «Avísame»; 5) el modo real de Stripe. El día que se pegue su enlace en `PACE_TIENDA_WEB.enlaces.vida` y en `ENLACE_VIDA` de
 /premium, la web se cierra sola y quien ya la usaba recibe su semana. Android e iPhone siguen abiertos (Ez, 9 dic.).
 
@@ -48,7 +48,7 @@ fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han e
 ## Espera a Ez
 
 - **Quitar algún dibujo de la barra lateral**, si alguno no le gusta: por su nombre, en `SIDEBAR_TURNO` (`app/shell/Sidebar.lamina.jsx`).
-- **Crear la cuenta de Resend** (https://resend.com/signup) y decir «júntalo» al PR #29. Después, pegar su clave en Cloudflare.
+- **Entrar en Resend** desde el navegador interno de Claude y, con el dominio verificado, pegar su clave en Cloudflare.
 - **Afinar la página de venta** cuando la vea con calma (24 dic.).
 - **La «A»**: elegir las reglas de los avisos (R1-R6) antes de montar nada.
 - **Subir la 0.220.0** a la prueba interna de Play (y de ahí a la cerrada) y a TestFlight, con las notas de `SUBIDAS.md`.
