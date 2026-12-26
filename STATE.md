@@ -29,8 +29,8 @@ prueba funciona entero.
 
 ## Lo siguiente
 
-**Los 14 días de prueba están montados** (0.231.0, rama `claude/prueba-14-dias`): esperan el «júntalo» de Ez. No se notan hasta que la web venda.
-La 0.232.0 (rama `claude/arreglos-auditoria-26dic`, encima de esa) los empieza también sin pausa a los tres días y los cuenta en /premium: espera su «júntalo». El reparto gratis/PACE completo se queda como está (Ez, 26 dic.).
+**Los 14 días de prueba están en `main`** (0.231.0, PR #37, 26 dic.). No se notan hasta que la web venda.
+La 0.232.0 (PR #38, rama `claude/arreglos-auditoria-26dic`) los empieza también sin pausa a los tres días y los cuenta en /premium; lleva además dos fallos de la segunda auditoría (el botón tapado con «reducir movimiento» y la pausa abierta tarde). Espera su «júntalo». El reparto gratis/PACE completo se queda como está (Ez, 26 dic.).
 
 **Para vender en la web** (paso a paso, en `docs/traspaso/LEEME.md`): el código de compra por
 correo y `/desistir` ya funcionan (26 dic.). Falta: 1) que Ez diga si se abre la lista «Avísame», y con qué nombre; 2) el modo real de Stripe. El día que se pegue su enlace en `PACE_TIENDA_WEB.enlaces.vida` y en `ENLACE_VIDA` de
