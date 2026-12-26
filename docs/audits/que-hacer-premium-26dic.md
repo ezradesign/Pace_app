@@ -66,4 +66,4 @@ Los 9,99 € valen como lanzamiento: hoy es solo web y sin reseñas. Con Windows
 
 ## Lo que eligió Ez
 
-- 26 dic., 21:03: «Sí, con maqueta antes» a los 14 días de prueba. Las maquetas (empezar, invitación, final y la línea de los lunes) están en los archivos del proyecto, en `prueba-14-dias-26dic/`. Falta que elija entre A y B.
+- 26 dic., 21:03: «Sí, con maqueta antes» a los 14 días de prueba. Las maquetas (empezar, invitación, final y la línea de los lunes) están en los archivos del proyecto, en `prueba-14-dias-26dic/`. Eligió «A en las dos» (21:23). Cómo montarlo, en `docs/proposals/prueba-14-dias-26dic/LEEME.md`.

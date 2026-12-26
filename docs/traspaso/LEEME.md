@@ -28,14 +28,19 @@ que ese nombra: son historia y solo se abren si hace falta.
 - **Lo visual se enseña antes**, con opciones con letra y una recomendación, y Ez elige. Conservar la esencia: zen, sin recargar y
   **sin inventar nada que la app no tenga**; sus glifos y sus paisajes. Todo en español y en inglés.
 - En cada hilo, optimizar el esfuerzo para la mejor calidad de producto.
-- **Dos cuentas de Claude.** Al 85 % de uso, «wip» y push de cada rama, el relevo en GitHub y un prompt para Ez; al 90 % se cambia
+- **Dos cuentas de Claude.** Al 91 % de uso (Ez, 26 dic.; antes 85 %), «wip» y push de cada rama, el relevo en GitHub y un prompt para Ez; entonces se cambia
   (`docs/WORKFLOW.md` §10). Al cambiar, se archivan los hilos viejos. El repo es la única memoria compartida: los artefactos y los
   archivos de la otra cuenta pueden no abrirse, y no hacen falta para seguir.
 
-## AL RELEVO (24 dic., tarde): manda sobre todo lo demás
+## AL RELEVO (26 dic., noche): manda sobre todo lo demás
 
 **El rumbo (Ez, un mes):** vender en la web a 9,99 € de por vida y abrir la lista de correo, sin funciones nuevas. Windows, solo si
 hay señales; Android e iPhone, detrás.
+
+**El siguiente paso exacto: montar los 14 días de prueba.** Ez cambió el rumbo en esto el 26 dic.: antes de abrir la venta, 14 días de PACE
+completo sin tarjeta para todos. Vio la maqueta y eligió **«A en las dos»**: empiezan solos tras la primera pausa entera, y la invitación
+enseña una carta de ejemplo. **No hay código escrito.** Lo elegido, cómo montarlo y la maqueta: `docs/proposals/prueba-14-dias-26dic/LEEME.md`;
+el porqué: `docs/audits/que-hacer-premium-26dic.md`. Rama `claude/project-thread-diij6j`, que ya lleva dentro el relevo del PR #35.
 
 **`main` = 0.230.0**, publicada, con la venta apagada. Entró el 24 dic., todo con el sí de Ez y sin nada a medias:
 
@@ -54,6 +59,8 @@ El 26 dic. entraron sin versión nueva, con el «Juntalos» de Ez: el #29 (el c�
 
 **Abierto:**
 
+- **PR #35** (relevo de los correos) y **PR #36** (este relevo, la auditoría y la maqueta; lleva dentro el #35): solo documentos. Esperan el
+  «júntalo» de Ez. Si se junta el #36, el #35 sobra.
 - **PR #21** (avisos cada 50 min): aparte, a Ez no le convence. Ni juntar ni cerrar. Choca con `main`.
 - **#19 y #20**: dependencias, sin revisar; en rojo solo porque el autor del commit no es Ez.
 

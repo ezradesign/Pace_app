@@ -29,6 +29,9 @@ prueba funciona entero.
 
 ## Lo siguiente
 
+**Primero, montar los 14 días de prueba** (Ez, 26 dic.: «A en las dos»): elegido con maqueta y sin código aún. Cómo, en
+`docs/proposals/prueba-14-dias-26dic/LEEME.md`.
+
 **Para vender en la web** (paso a paso, en `docs/traspaso/LEEME.md`): el código de compra por
 correo y `/desistir` ya funcionan (26 dic.). Falta: 1) que Ez diga si se abre la lista «Avísame», y con qué nombre; 2) el modo real de Stripe. El día que se pegue su enlace en `PACE_TIENDA_WEB.enlaces.vida` y en `ENLACE_VIDA` de
 /premium, la web se cierra sola y quien ya la usaba recibe su semana. Android e iPhone siguen abiertos (Ez, 9 dic.).
