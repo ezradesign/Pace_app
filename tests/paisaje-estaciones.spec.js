@@ -57,14 +57,23 @@ for (const alto of [640, 740]) {
     await page.setViewportSize({ width: 360, height: alto });
     await irAlArtefacto(page);
     const r = await page.evaluate(() => {
-      document.documentElement.setAttribute('data-pace-escena', 'otono');
       const caja = document.querySelector('[data-pace-main-content]');
-      const fondo = getComputedStyle(caja, '::before').backgroundImage;
+      const nombres = Object.values({ ...window.PACE_ESCENAS, ...window.PACE_ESTACIONES }).flat();
       return {
-        tinta: parseFloat(fondo.match(/\) ([\d.]+)px/)[1]),
+        /* Los dieciséis van arriba, a los hombros del aro: apoyados abajo, siete quedaban detrás de él (27 dic. 2026). */
+        abajo: nombres.filter((n) => {
+          document.documentElement.setAttribute('data-pace-escena', n);
+          const cs = getComputedStyle(caja, '::before');
+          return cs.maskSize.split(' ')[0] !== '100%' || /bottom|100%|calc/.test(cs.maskPosition.split(' ').slice(1).join(' '));
+        }),
+        tinta: Math.min(...nombres.map((n) => {
+          document.documentElement.setAttribute('data-pace-escena', n);
+          return parseFloat(getComputedStyle(caja, '::before').backgroundImage.match(/\) ([\d.]+)px/)[1]);
+        })),
         minutos: document.querySelector('[data-pace-minutos]').getBoundingClientRect().bottom - caja.getBoundingClientRect().top,
       };
     });
+    expect(r.abajo).toEqual([]);
     expect(r.tinta).toBeGreaterThanOrEqual(r.minutos - 1);
   });
 }

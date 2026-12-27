@@ -19,6 +19,11 @@
 
 ---
 
+## El paisaje también en la pausa (Ez, 27 dic. 2026: «Los dos», paisajes y calendario de Google)
+
+La escena de la portada sigue detrás de Respira, Estira y Mueve, de la cuenta atrás al cierre: la misma, más clara y casi sin tinta en
+el centro. En el teléfono, los dieciséis dibujos asoman por los hombros del reloj. No hacen falta más fondos por ahora.
+
 ## La app con los paisajes: la luz, la miniventana, el aro y la barra (Ez, 24 dic. 2026)
 
 Cada cosa salió de láminas con opciones; lo descartado no se vuelve a proponer.
