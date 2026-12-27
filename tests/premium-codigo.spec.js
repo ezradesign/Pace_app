@@ -14,7 +14,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, SIN_PRUEBA, sembrarPisando, irAlArtefacto, overlaySuperior, capturarErrores, abrirTusDatos } = require('./helpers');
+const { sembrar, SIN_PRUEBA, conTiendaCerrada, sembrarPisando, irAlArtefacto, overlaySuperior, capturarErrores, abrirTusDatos } = require('./helpers');
 const { otra, b64url, firmar, conLlaveDePrueba } = require('./licencia.helpers');
 
 test.use({ serviceWorkers: 'block' });
@@ -32,8 +32,9 @@ const HOJA = '[data-pace-premium-hoja]';
 
 test.beforeEach(async ({ context }) => { await sembrar(context, { pasoV1: SIN_PRUEBA }); });
 
-test('la tarjeta cerrada lleva candado, no dice «Pronto» y al tocarla abre la invitación', async ({ page }) => {
+test('la tarjeta cerrada lleva candado, no dice «Pronto» y al tocarla abre la invitación', async ({ page, context }) => {
   const errores = capturarErrores(page);
+  await conTiendaCerrada(context);
   await irAlArtefacto(page);
   await cerrarPremium(page);
   await abrirMueve(page);

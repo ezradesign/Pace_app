@@ -49,7 +49,7 @@ test.describe('iPhone', () => {
     await irAlArtefacto(page);
     await page.locator('button[aria-label="Abrir ajustes"]').filter({ visible: true }).first().click();
     await page.getByRole('button', { name: /Copias, borrar/ }).click();
-    await page.getByRole('button', { name: /PACE completo/ }).click();
+    await page.getByRole('button', { name: /Tengo un código/ }).click();
     await expect(page.locator('[data-pace-premium-codigo]')).toBeFocused();
     const z = await zoomAlEnfocar(page);
     expect(z.amplia, `el campo tiene ${z.letra} px y el viewport dice «${z.vp}»`).toBe(false);

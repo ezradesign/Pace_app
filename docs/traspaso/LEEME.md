@@ -2,7 +2,7 @@
 
 Este archivo es para un Claude que empieza de cero, en esta cuenta o en otra, y tiene que retomar PACE sin preguntarle a Ez lo
 que ya se decidió. Junto con `CLAUDE.md` y `STATE.md`, basta para seguir. Se actualiza en cada hito (regla en `CLAUDE.md`).
-Última actualización: 27 dic. 2026, por la tarde. Los relevos anteriores, en `docs/archive/LEEME_TRASPASO_HASTA_24DIC.md` y los
+Última actualización: 27 dic. 2026, 20:20 (Madrid). Los relevos anteriores, en `docs/archive/LEEME_TRASPASO_HASTA_24DIC.md` y los
 que ese nombra: son historia y solo se abren si hace falta.
 
 ## El arranque, en una pantalla
@@ -32,42 +32,56 @@ que ese nombra: son historia y solo se abren si hace falta.
   (`docs/WORKFLOW.md` §10). Al cambiar, se archivan los hilos viejos. El repo es la única memoria compartida: los artefactos y los
   archivos de la otra cuenta pueden no abrirse, y no hacen falta para seguir.
 
-## AL RELEVO (27 dic., tarde): manda sobre todo lo demás
+## AL RELEVO (27 dic., noche): manda sobre todo lo demás
 
 **El rumbo (Ez, un mes):** vender en la web a 9,99 € de por vida y abrir la lista de correo. Windows, solo si hay señales; Android e
 iPhone, detrás.
 
-**`main` = 0.234.0**, publicada en pacegrass.app y con la batería en verde. **La venta sigue apagada.** El 26 y el 27 dic. entraron, con el sí de Ez:
-los 14 días de prueba (0.231.0, PR #37), los arreglos de la auditoría (0.232.0, #38) y la portada con el diseño de la página de venta
-(0.233.0, #39) y los paisajes en las pausas (0.234.0, #40). El reparto gratis/PACE completo se queda como está. #19 y #20 están cerrados. La siguiente versión libre es la **0.236.0**.
+**`main` = 0.235.0** (`87fa5e6`), publicada en pacegrass.app y con sus pruebas en verde. **La venta sigue apagada.** La 0.236.0 está
+cogida por el PR #43; la siguiente libre es la **0.237.0**.
 
-### 1. Enlace de pago: lo pidió Ez el 27 dic. («pon el enlace de pago»), y el gestor, después
+| Rama | Qué lleva | Estado |
+|---|---|---|
+| `claude/project-thread-dv1vee` (`056fac3`), PR #43 | La 0.236.0: el enlace de pago real. **Juntarlo abre la venta** | Borrador. Sus pruebas están en rojo |
+| `claude/project-thread-440zhe`, PR en borrador **sobre la rama del #43** | El arreglo de esas pruebas, este relevo y la auditoría | Borrador. No toca la app |
+| `claude/project-thread-aeo28z` (`78f41de`) | Solo el informe de la auditoría, que ya va también en la de arriba | Sin PR; no hace falta juntarla |
+| `claude/project-thread-l36wmm` (`8107c06`), PR #21 | Avisos cada 50 min | A Ez no le convence. Ni juntar ni cerrar |
 
-No hay nada hecho en modo real. En orden:
+Todo lo hecho está en GitHub: no queda nada en ninguna máquina.
 
-1. Ez entra en Stripe (cuenta `ezradesign`, no Mosaico) en el navegador interno de Claude, nunca en su Brave.
-2. Crear en modo **real** el enlace de 9,99 €, pago único, IVA incluido, igual que el de prueba, y con la misma vuelta
-   (`/gracias/?sesion={CHECKOUT_SESSION_ID}`). No sirven los dos reales antiguos, de 19,99 € y 2,99 €: ni usarlos ni tocarlos.
-3. Mirar si `STRIPE_AVISO_SECRETO` y `STRIPE_LECTURA`, en Cloudflare, son de **prueba**. Si lo son, quien compre de verdad **no
-   recibirá su código**: hay que crear el aviso y la llave de lectura en modo real, y los pega Ez.
-4. Ez añade el `plink_` real a `PACE_ENLACES_STRIPE` (Cloudflare, cuenta Pace-App, proyecto `paceweb`, Producción) y se vuelve a desplegar.
-5. Un PR que pone el enlace a la vez en `PACE_TIENDA_WEB.enlaces.vida` (`app/state-compra.js`) y en `ENLACE_VIDA` (`premium/index.html`), hoy
-   en `null`. **Al juntarlo se abre la venta** y empiezan los 14 días de todos: necesita su «júntalo».
+### 1. Abrir la venta: qué está hecho y qué falta
 
-**El enlace de prueba nunca va a `main`:** https://buy.stripe.com/test_3cI00kf83awSa9Q4kh6wE02 (`plink_1UpuV8JweaohZyG6sdwxxA6f`), solo para
-vistas previas. Con él la compra funciona entera desde el 23 dic. El correo con el código (Resend) y `/desistir` funcionan en
-Producción. No crear otra llave k2. La guía es `docs/launch/cobro-web.md`. Al devolver una compra, el código sigue valiendo hasta anularlo a
-mano en la versión siguiente.
+**Hecho y comprobado (27 dic.):**
 
-**El gestor:** sin respuesta sobre si se puede vender sin publicar nombre, domicilio y NIF (LSSI, artículo 10). El 26 dic. dijo que los datos
-legales van con la primera venta efectiva; `docs/launch/legal-web.md` dice que la ley los pide **antes** de la compra. Recordárselo a Ez antes
-de juntar el PR de la venta.
+- **Enlace real de 9,99 €** en Stripe, cuenta `ezradesign`: `plink_1UrLCWJweaohZyG6Owy7AFWf`. No crear otro ni compartirlo.
+- **Aviso de pago real.** En Stripe, «PACE venta web» (`we_1UrMPjJweaohZyG6cUQR8SwQ`, estilo «Resumen», cuatro eventos). El viejo, «PACE»
+  (estilo «Breve», que la web no entiende), está deshabilitado, no borrado.
+- **Cloudflare** (cuenta Pace-App, proyecto `paceweb`, Producción): el `plink_` real está en `PACE_ENLACES_STRIPE`, Ez pegó la clave del aviso
+  y se desplegó otra vez. Un aviso real sin pago dio **200 OK** y uno con firma falsa se rechaza. `STRIPE_LECTURA` ya es la real.
+- Con esto las compras de **prueba** ya no dan código en Producción.
 
-### 2. Los paisajes en las pausas
+**Falta, en este orden:**
 
-El PR #40 (0.234.0) está en `main` desde el 27 dic. («Juntalo aunque en el móvil no me convencen tanto»). De dos propuestas para el
-teléfono, Ez eligió la B: **sin paisaje en las pausas del móvil**. Va en la 0.235.0 (`claude/project-thread-dv1vee`), que lleva dentro
-también este relevo. Espera su «júntalo».
+1. **Las pruebas del PR #43 en verde.** Fallaban unas 265 y cuatro de los seis trozos se cortaban a los 25 minutos. No era un fallo de la
+   app: con la web vendiendo, quien ya usaba PACE ve una vez la hoja de «14 días de PACE completo» (lo decidió Ez), y esa hoja tapaba los
+   botones; otras pruebas daban por hecha la tienda cerrada. El arreglo (`tests/helpers.js`: `conPruebaVista`, `SIN_PRUEBA`,
+   `conTiendaCerrada`) deja en verde, en la nube, los 32 archivos de prueba que cambia. **Sin comprobar:** la batería entera con el arreglo (la corre GitHub en
+   el PR en borrador), los archivos desde `ritmo-pausa` en adelante y las de Safari (`ios-avisos.safari`, `ios-nativo.safari`), que fallaban
+   en el #43 sin que se haya mirado por qué. Si aún cae alguna, primero mirar si lo vería una persona: si es así, se arregla la app.
+2. **Pasar el arreglo a la rama del #43**: juntar el PR en borrador en ella, con el permiso de Ez. No llega a `main`.
+3. **El gestor.** Ez tiene el texto para preguntarle si puede vender sin publicar nombre, domicilio y NIF (LSSI, artículo 10). Falta la
+   respuesta. El 26 dic. dijo que los datos legales van con la primera venta; `docs/launch/legal-web.md` los pide **antes** de la compra.
+4. **El «júntalo» de Ez para el #43.** Al juntarlo se abre la venta y empiezan los 14 días de todos.
+5. **Mirar la primera venta de verdad**: que le llegue el código. Un pago real entero aún no se ha visto.
+
+El enlace de prueba nunca va a `main`. No crear otra llave k2. La guía es `docs/launch/cobro-web.md`. Al devolver una compra, el código sigue
+valiendo hasta anularlo a mano en la versión siguiente.
+
+### 2. La auditoría del 27 dic.: Ez no ha elegido
+
+Cinco mejoras, en `docs/audits/auditoria-mejoras-27dic.md`. La más importante: si no contestas a un aviso, la jornada se para y no vuelve a
+avisar. **Pregunta sin contestar:** qué maquetar primero, la 1 y la 2 juntas (recomendado), la 4, o nada hasta abrir la venta. No hay maqueta
+ni código empezado.
 
 ### 3. El calendario de Google en la web
 
@@ -79,7 +93,7 @@ hasta hoy solo se ha probado con respuestas simuladas, y pedir la revisión de G
 
 ### 4. Abierto y sin prisa
 
-- **PR #21** (avisos cada 50 min): a Ez no le convence. Ni juntar ni cerrar. Choca con `main`.
+- **PR #21**: choca con `main`.
 - **La lista «Avísame»** (`docs/launch/avisame.md`): el almacén `pace-avisame` está creado y conectado como `AVISAME` **solo en vista previa**.
   Conectarlo en Producción y desplegar **la abre al público**. Antes: el nombre del responsable en `privacy.html` (comentario
   `RESPONSABLE`) y borrar `prueba@example.com`, inventada, con el sí de Ez.
@@ -91,7 +105,8 @@ hasta hoy solo se ha probado con respuestas simuladas, y pedir la revisión de G
 - **Reddit está bloqueado para Claude**, en la búsqueda y en el navegador. No reintentar: que Ez pegue los hilos.
 - La batería entera corre en GitHub, unos 20 minutos por PR. En la nube, las pruebas sueltas necesitan
   `executablePath: '/opt/pw-browsers/chromium'` y su `PACE_E2E_PORT`. La suite no corre si `index.html` no es el build de las fuentes.
-- Desde la nube no se abre pacegrass.app ni las vistas previas; con el navegador interno de Claude, sí. `/#portada` enseña la portada y
+- Desde la nube se abre pacegrass.app, pero no las vistas previas. El navegador interno de Claude solo se alcanza desde la nube si Ez
+  acepta la tarjeta de conectar su ordenador, y ahí las sesiones de Stripe y Cloudflare las abre Ez. `/#portada` enseña la portada y
   `/?go=breathe`, la app.
 - El autor de los commits es Ez (`ezradesign`, su correo `noreply` de GitHub); si no, `verify` y los checks fallan.
 

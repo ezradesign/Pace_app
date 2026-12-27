@@ -63,6 +63,17 @@ function cerrarTienda() {
 }
 const conTiendaCerrada = (context) => context.addInitScript(cerrarTienda);
 
+/* /premium servida con otro enlace de pago (null: la venta apagada), sin tocar el archivo. */
+async function conEnlaceDePremium(page, enlace) {
+  await page.route(/\/premium\/(\?.*)?$/, async (route) => {
+    const r = await route.fetch();
+    const antes = await r.text();
+    const cuerpo = antes.replace(/var ENLACE_VIDA = [^;]+;/, () => 'var ENLACE_VIDA = ' + JSON.stringify(enlace) + ';');
+    if (cuerpo === antes) throw new Error('GUARD: /premium ya no tiene su ENLACE_VIDA');
+    await route.fulfill({ response: r, body: cuerpo });
+  });
+}
+
 function semilla(extra) {
   const estado = Object.assign({}, SEMILLA, extra || {});
   if (estado.pasoV1 === null) delete estado.pasoV1;
@@ -393,6 +404,7 @@ module.exports = {
   sembrar,
   conPruebaVista,
   conTiendaCerrada,
+  conEnlaceDePremium,
   cerrarTienda,
   sembrarPisando,
   capturarErrores,

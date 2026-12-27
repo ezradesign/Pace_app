@@ -20,7 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { sembrar, conTiendaCerrada, SIN_PRUEBA, irAlArtefacto, capturarErrores, RUTA_ARTEFACTO, CLAVE_ESTADO } = require('./helpers');
+const { sembrar, conTiendaCerrada, conEnlaceDePremium, SIN_PRUEBA, irAlArtefacto, capturarErrores, RUTA_ARTEFACTO, CLAVE_ESTADO } = require('./helpers');
 const { firmar, conLlaveDePrueba } = require('./licencia.helpers');
 
 test.use({ serviceWorkers: 'block' });
@@ -66,17 +66,6 @@ async function quieta(page) {
     const animaciones = c.getAnimations({ subtree: true });
     for (let e = c.parentElement; e; e = e.parentElement) animaciones.push(...e.getAnimations());
     return animaciones.every((a) => a.playState !== 'running');
-  });
-}
-
-/* /premium servida con otro enlace de pago (null: la venta apagada), sin tocar el archivo. */
-async function conEnlaceDePremium(page, enlace) {
-  await page.route(/\/premium\/(\?.*)?$/, async (route) => {
-    const r = await route.fetch();
-    const antes = await r.text();
-    const cuerpo = antes.replace(/var ENLACE_VIDA = [^;]+;/, () => 'var ENLACE_VIDA = ' + JSON.stringify(enlace) + ';');
-    if (cuerpo === antes) throw new Error('GUARD: /premium ya no tiene su ENLACE_VIDA');
-    await route.fulfill({ response: r, body: cuerpo });
   });
 }
 
