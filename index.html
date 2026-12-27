@@ -8186,7 +8186,7 @@ const LS_KEY = 'pace.state.v2';
 
 
 
-const PACE_VERSION = 'v0.233.0';
+const PACE_VERSION = 'v0.234.0';
 
 
 
@@ -56869,12 +56869,12 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
   --sh-hoja: inset 0 1px 0 rgba(255, 244, 218, .07), 0 1px 1px rgba(0, 0, 0, .3), 0 8px 18px -6px rgba(0, 0, 0, .5);
   --sh-hoja-alta: inset 0 1px 0 rgba(255, 244, 218, .1), 0 2px 3px rgba(0, 0, 0, .3), 0 16px 28px -8px rgba(0, 0, 0, .6);
 }
-[data-pace-escena="manana"]   { --escena: var(--lam-dawn); }
-[data-pace-escena="mediodia"] { --escena: var(--lam-midday); }
-[data-pace-escena="tarde"]    { --escena: var(--lam-afternoon); }
-[data-pace-escena="noche"]    { --escena: var(--lam-dusk); }
-[data-pace-escena="finde"]    { --escena: var(--lam-weekend); }
-[data-pace-escena="junco"]    { --escena: var(--lam-breath); }
+[data-pace-escena="manana"]   { --escena: var(--lam-dawn); --alto: 5vw; }
+[data-pace-escena="mediodia"] { --escena: var(--lam-midday); --alto: 4vw; }
+[data-pace-escena="tarde"]    { --escena: var(--lam-afternoon); --alto: 4vw; }
+[data-pace-escena="noche"]    { --escena: var(--lam-dusk); --alto: 6vw; }
+[data-pace-escena="finde"]    { --escena: var(--lam-weekend); --alto: 6vw; }
+[data-pace-escena="junco"]    { --escena: var(--lam-breath); --alto: 2vw; }
 [data-pace-escena="prado-vaca"] { --escena: var(--lam-prado-vaca); --alto: -6vw; }
 [data-pace-escena="invierno"] { --escena: var(--lam-invierno); }
 [data-pace-escena="pueblo-noche"] { --escena: var(--lam-pueblo-noche); }
@@ -56884,7 +56884,7 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
 [data-pace-escena="costa"] { --escena: var(--lam-costa); }
 [data-pace-escena="primavera"] { --escena: var(--lam-primavera); --alto: 2vw; }
 [data-pace-escena="otono"] { --escena: var(--lam-otono); --alto: 4vw; }
-[data-pace-escena="te"]       { --escena: var(--lam-tea); }
+[data-pace-escena="te"]       { --escena: var(--lam-tea); --alto: 1vw; }
 
 /* LA MESA */
 [data-pace-app-root], [data-pace-sidebar] { background-image: ${grano} !important; }
@@ -56914,13 +56914,12 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
   [data-pace-escena="te"] [data-pace-home-body] [data-pace-main-content]::before { --lam-pos: right 0 bottom 40px; }
   [data-pace-activitybar-chip] > span:has(> svg) { box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 15%, var(--hoja)), 0 0 0 6px color-mix(in srgb, currentColor 34%, var(--hoja)) !important; }
 }
-/* En el teléfono los doce dibujos del 23 dic. no caben a los lados del aro: asoman por sus dos hombros. La tinta
+/* En el teléfono los dibujos no caben a los lados del aro: asoman por sus dos hombros. La tinta
    empieza debajo de los minutos, que se tienen que leer, y se funde en el pie. --alto sube o baja cada uno para
    que su motivo quede entre los minutos y el aro. En vertical y más ancho (una tableta) van como en el escritorio. */
 @media (max-width: 600px) and (orientation: portrait) {
-  :is([data-pace-escena="prado-vaca"], [data-pace-escena="trigal"], [data-pace-escena="vinedo"], [data-pace-escena="pueblo-noche"], [data-pace-escena="lago"],
-      [data-pace-escena="invierno"], [data-pace-escena="primavera"], [data-pace-escena="costa"], [data-pace-escena="otono"]) [data-pace-home-body] [data-pace-main-content]::before {
-    --lam-pos: center top var(--alto, 0px);
+  [data-pace-escena][data-pace-escena] [data-pace-home-body] [data-pace-main-content]::before {
+    --lam: 100%; --lam-pos: center top var(--alto, 0px);
     background: linear-gradient(transparent 38px, var(--tinta) 66px, var(--tinta) calc(var(--alto, 0px) + 40vw), transparent calc(var(--alto, 0px) + 52vw));
   }
 }
@@ -56944,6 +56943,25 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
   -webkit-mask-image: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
   mask-image: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
 }
+
+/* EL MISMO PAISAJE, EN LA PAUSA (Ez, 27 dic. 2026): la escena de la home sigue detrás de la sesión, de la cuenta
+   atrás al cierre, más clara. El centro, donde se lee y se pulsa, casi no lleva tinta: el dibujo queda a los lados.
+   Se apoya en el pie; si la pantalla es más baja que él, empieza debajo del título y lo que se corta es el suelo
+   (el 100 % de un dibujo más alto que su caja es negativo: de ahí el max). El z-index -1 vale porque la sesión ya
+   es su propio plano: encima del papel y debajo de todo lo demás. */
+[data-pace-escena] [data-pace-session-root]::before {
+  --lado: color-mix(in srgb, var(--tinta-paisaje) calc(var(--tinta-fuerza) * 48%), transparent);
+  --medio: color-mix(in srgb, var(--tinta-paisaje) calc(var(--tinta-fuerza) * 9%), transparent);
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, var(--lado) calc(50% - 440px), var(--medio) calc(50% - 300px) calc(50% + 300px), var(--lado) calc(50% + 440px));
+  -webkit-mask: var(--escena) center max(100%, 76px) / 100% auto no-repeat; mask: var(--escena) center max(100%, 76px) / 100% auto no-repeat;
+}
+@media ${PACE_CORTE_MOVIL} {
+  [data-pace-escena] [data-pace-session-root]::before { background: color-mix(in srgb, var(--tinta-paisaje) calc(var(--tinta-fuerza) * 26%), transparent); }
+  /* El mando de Mueve y Estira cae justo encima del dibujo. */
+  [data-pace-escena] [data-pace-session-root]:has([data-pace-v1-raiz])::before { opacity: .5; }
+}
+@media (prefers-contrast: more) { [data-pace-escena] [data-pace-session-root]::before { content: none; } }
 
 /* LAS HOJAS: las tarjetas de la home */
 [data-pace-activitybar-chip] {
@@ -57010,15 +57028,17 @@ Object.assign(window, { RitmoHome, RitmoVuelta });
 .pace-lib[data-tone*="extra"]   { --lamina: var(--lam-sauce); --lam-y: 53%; }
 .pace-lib[data-tone*="move"]    { --lamina: var(--lam-puente); --lam-y: 72%; }
 @media ${PACE_CORTE_MOVIL} {
-  /* Solo ocupa el hueco disponible entre el título y el enlace a las rutinas. */
-  .pace-lib:is([data-tone*="move"], [data-tone*="extra"]) .pace-lib-hd-fila::after {
-    content: ''; order: 1; align-self: center; flex: 0 1 98px; height: 32px;
-    background: var(--tinta-paisaje); opacity: var(--tinta-fuerza);
-    -webkit-mask: var(--lamina) center var(--lam-y) / 100% auto no-repeat, linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(transparent, #000 25%, #000 75%, transparent);
-    mask: var(--lamina) center var(--lam-y) / 100% auto no-repeat, linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(transparent, #000 25%, #000 75%, transparent);
+  /* En el teléfono, a la derecha del título y más clara: por encima pasan la × y «Tus rutinas», que baja lo justo para
+     no tocarla. */
+  .pace-lib-hd { position: relative; z-index: 0; }
+  .pace-lib-hd::before {
+    content: ''; position: absolute; z-index: -1; top: -14px; right: -8px; width: 66%; height: 82px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tinta-paisaje) calc(var(--tinta-fuerza) * 34%), transparent) 45%);
+    -webkit-mask: var(--lamina) center var(--lam-y) / 100% auto no-repeat, linear-gradient(transparent, #000 26%, #000 62%, transparent);
+    mask: var(--lamina) center var(--lam-y) / 100% auto no-repeat, linear-gradient(transparent, #000 26%, #000 62%, transparent);
     -webkit-mask-composite: source-in; mask-composite: intersect;
   }
-  .pace-lib-link { order: 2; }
+  .pace-lib-link { position: relative; top: 5px; }
 }
 /* El contorno va en la sombra: el borde izquierdo es del color de módulo (library.css.jsx). */
 .pace-lib-card { background: var(--hoja); box-shadow: 0 0 0 1px var(--hoja-filo), var(--sh-hoja); }
