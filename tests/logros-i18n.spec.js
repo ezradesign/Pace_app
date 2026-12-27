@@ -27,7 +27,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, capturarErrores, irAlArtefacto } = require('./helpers');
+const { sembrar, capturarErrores, irAlArtefacto, conTiendaCerrada } = require('./helpers');
 
 /* Lee del ARTEFACTO las tres cosas que se comparan: el catalogo (castellano),
    el patch EN y lo que cada sello esta pintando de verdad. Una sola llamada.
@@ -87,6 +87,7 @@ function estadoTodoDesbloqueado(lang) {
 
 test('en INGLES los 96 logros se leen en ingles, y ni uno cae al castellano', async ({ page, context }) => {
   const errores = capturarErrores(page);
+  await conTiendaCerrada(context);   // vendiendo, el sello del apoyo sale del catálogo y serían 95
   await sembrar(context, estadoTodoDesbloqueado('en'));
   await irAlArtefacto(page);
   await page.evaluate(() => {
@@ -123,6 +124,7 @@ test('en INGLES los 96 logros se leen en ingles, y ni uno cae al castellano', as
 
 test('en ESPAÑOL siguen leyendose en castellano: el patch EN no se cuela', async ({ page, context }) => {
   const errores = capturarErrores(page);
+  await conTiendaCerrada(context);
   await sembrar(context, estadoTodoDesbloqueado('es'));
   await irAlArtefacto(page);
   await page.evaluate(() => {

@@ -11,7 +11,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, RUTA_ARTEFACTO } = require('./helpers');
+const { sembrar, irAlArtefacto, RUTA_ARTEFACTO, conTiendaCerrada } = require('./helpers');
 
 test.use({ serviceWorkers: 'block' });
 
@@ -29,6 +29,7 @@ for (const [lang, aro, fin] of [['es', 'Bloque 1 de 4', 'Bloque terminado'], ['e
 }
 
 test('U4A · a 375 px, «9,99 € una vez.» va en la misma línea que el precio', async ({ page, context }) => {
+  await conTiendaCerrada(context);   // vendiendo, la frase es otra: «un solo pago de 9,99 €»
   await page.setViewportSize({ width: 375, height: 812 });
   await sembrar(context);
   await irAlArtefacto(page);

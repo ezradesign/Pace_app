@@ -14,7 +14,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, capturarErrores } = require('./helpers');
+const { sembrar, conTiendaCerrada, irAlArtefacto, capturarErrores } = require('./helpers');
 const { firmar, conLlaveDePrueba } = require('./licencia.helpers');
 
 test.use({ serviceWorkers: 'block' });
@@ -56,7 +56,8 @@ async function dosBotones(page, primero, segundo) {
 
 test.describe('3A · la invitación con la tienda abierta', () => {
   test('sin tienda, desde v1: «Pronto podrás tenerlo aquí» (Ez, 3B del 7 nov.) y ningún precio', async ({ page, context }) => {
-    await sembrar(context);
+    await conTiendaCerrada(context);
+    await sembrar(context, { pasoV1: null });
     await irAlArtefacto(page);
     await comoEnV1(page, false);
     await invitar(page);

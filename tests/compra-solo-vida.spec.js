@@ -20,7 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, capturarErrores, RUTA_ARTEFACTO, CLAVE_ESTADO } = require('./helpers');
+const { sembrar, conTiendaCerrada, conEnlaceDePremium, SIN_PRUEBA, irAlArtefacto, capturarErrores, RUTA_ARTEFACTO, CLAVE_ESTADO } = require('./helpers');
 const { firmar, conLlaveDePrueba } = require('./licencia.helpers');
 
 test.use({ serviceWorkers: 'block' });
@@ -78,7 +78,8 @@ async function comoApp(context, plataforma) {
 }
 
 test.describe('la tienda de la web ofrece solo lo que tiene enlace', () => {
-  test('con solo el de por vida está lista, vende ese plan y el mensual no se puede comprar aunque se pida', async ({ page }) => {
+  test('con solo el de por vida está lista, vende ese plan y el mensual no se puede comprar aunque se pida', async ({ page, context }) => {
+    await conTiendaCerrada(context);
     await hastaLaSemana(page);
     expect(await page.evaluate(() => window.paceTiendaAbierta()), 'sin enlaces la venta sigue apagada').toBe(false);
 
@@ -118,7 +119,7 @@ test.describe('la tienda de la web ofrece solo lo que tiene enlace', () => {
 test.describe('PACE completo con solo el de por vida', () => {
   test('un solo pago, «Comprar» y «Ahora no» iguales, sin prueba ni aviso; con la tienda de la web vendiendo, la web ya no está abierta', async ({ page, context }) => {
     const errores = capturarErrores(page);
-    await sembrar(context);
+    await sembrar(context, { pasoV1: SIN_PRUEBA });
     await irAlArtefacto(page);
     await ponerEnlaces(page, SOLO_VIDA);
     await alUltimoPaso(page);
@@ -394,6 +395,7 @@ test.describe('/premium y la tienda cuentan lo mismo', () => {
   });
 
   test('apagada, /premium dice «Avísame» y que se abre muy pronto, y «dónde funciona tu compra» va junto al precio', async ({ page }) => {
+    await conEnlaceDePremium(page, null);
     await page.goto('/premium/');
     const vida = page.locator('.plato[data-plan=vida]');
     const nota = vida.locator('[data-venta=apagada]');
@@ -438,11 +440,7 @@ test.describe('/premium y la tienda cuentan lo mismo', () => {
   });
 
   test('encendida (con un pago de mentira), el plato compra, la nota dice que las apps siguen abiertas y la lista ya solo habla de las apps', async ({ page }) => {
-    await page.route(/\/premium\/(\?.*)?$/, async (route) => {
-      const r = await route.fetch();
-      const cuerpo = (await r.text()).replace('var ENLACE_VIDA = null;', "var ENLACE_VIDA = 'https://buy.stripe.example/test_vida';");
-      await route.fulfill({ response: r, body: cuerpo });
-    });
+    await conEnlaceDePremium(page, 'https://buy.stripe.example/test_vida');
     await page.goto('/premium/');
     const compra = page.locator('.plato[data-plan=vida] a.boton');
     await expect(compra).toHaveText('Comprar');

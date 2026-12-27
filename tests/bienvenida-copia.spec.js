@@ -15,7 +15,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, capturarErrores, CLAVE_ESTADO, abrirTusDatos } = require('./helpers');
+const { sembrar, capturarErrores, CLAVE_ESTADO, abrirTusDatos, SIN_PRUEBA } = require('./helpers');
 
 test.use({ serviceWorkers: 'block' });
 
@@ -105,7 +105,8 @@ for (const [lang, vp] of [['es', { w: 360, h: 800 }], ['en', { w: 1280, h: 800 }
     /* La misma copia, desde Ajustes › Tus datos, en otro PACE ya pasado por la bienvenida. */
     const otro = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, serviceWorkers: 'block' });
     const p2 = await otro.newPage();
-    await sembrar(otro, { lang });
+    /* Su paso a v1 aún sin prueba, como el de quien está en la bienvenida: el de la copia empieza en los dos. */
+    await sembrar(otro, { lang, pasoV1: SIN_PRUEBA });
     await p2.goto('/index.html');
     await p2.locator('[data-pace-dial-number]').waitFor({ state: 'visible' });
     await p2.getByRole('button', { name: TXT[lang].ajustes }).filter({ visible: true }).first().click();
@@ -121,7 +122,8 @@ for (const [lang, vp] of [['es', { w: 360, h: 800 }], ['en', { w: 1280, h: 800 }
     await otro.close();
 
     /* Igual, salvo lo que la app escribe con el reloj al arrancar. */
-    const sinReloj = (s) => { const c = Object.assign({}, s); delete c.lastActiveDay; delete c.lastOpenAt; delete c.sessionStartedAt; return c; };
+    const sinReloj = (s) => { const c = Object.assign({}, s); delete c.lastActiveDay; delete c.lastOpenAt; delete c.sessionStartedAt;
+      c.pasoV1 = Object.assign({}, c.pasoV1, { at: 0, hasta: c.pasoV1.hasta - c.pasoV1.at }); return c; };
     expect(sinReloj(desdeBienvenida), 'la copia traída desde la bienvenida no deja la app igual que desde Ajustes').toEqual(sinReloj(desdeAjustes));
     expect(errores, 'consola con errores').toEqual([]);
   });

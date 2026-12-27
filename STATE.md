@@ -32,12 +32,12 @@ prueba funciona entero.
 **Los 14 días de prueba están en `main`** (0.231.0, PR #37, 26 dic.). No se notan hasta que la web venda.
 La 0.232.0 (PR #38, en `main` desde el 27 dic.) los empieza también sin pausa a los tres días y los cuenta en /premium; lleva además dos fallos de la segunda auditoría (el botón tapado con «reducir movimiento» y la pausa abierta tarde). El reparto gratis/PACE completo se queda como está (Ez, 26 dic.).
 La 0.233.0 (PR #39, en `main` desde el 27 dic.) pone en la portada el diseño de /premium.
-La 0.234.0 (PR #40, en `main` desde el 27 dic.) lleva el paisaje a las pausas. La 0.235.0 (rama `claude/project-thread-dv1vee`) lo quita en el teléfono y trae el relevo del #41: espera el «júntalo» de Ez.
+La 0.234.0 (PR #40, en `main` desde el 27 dic.) lleva el paisaje a las pausas. La 0.235.0 (PR #42, en `main` desde el 27 dic.) lo quita en el teléfono.
 **El calendario de Google en la web** está programado y apagado: falta el ID de cliente que da Ez (`docs/CALENDARIO_ALTAS.md`; Ez, 27 dic.: «Los dos») y probarlo con una cuenta de verdad.
 
 **Para vender en la web** (paso a paso, en `docs/traspaso/LEEME.md`): el código de compra por
-correo y `/desistir` ya funcionan (26 dic.). **Ez pidió el enlace de pago el 27 dic.; el gestor, después.** Falta: 1) el modo real de Stripe, sin empezar; 2) que Ez diga si se abre la lista «Avísame», y con qué nombre. El día que se pegue su enlace en `PACE_TIENDA_WEB.enlaces.vida` y en `ENLACE_VIDA` de
-/premium, la web se cierra sola y todos tienen sus 14 días. Android e iPhone siguen abiertos (Ez, 9 dic.).
+correo y `/desistir` ya funcionan (26 dic.). El enlace real de 9,99 € y el aviso de pago real funcionan (27 dic.). La 0.236.0 (PR #43, borrador) pone el enlace: **juntarla abre la venta**. Falta: 1) sus pruebas en verde, con el arreglo de `claude/project-thread-440zhe`; 2) la respuesta del gestor; 3) el «júntalo» de Ez. Ese día
+la web se cierra sola y todos tienen sus 14 días. Android e iPhone siguen abiertos (Ez, 9 dic.).
 
 **Lo de abajo, hasta v1, va detrás.** El orden hasta v1 está en `ROADMAP.md` («Lo que queda hasta v1.0», al día el 23 nov.). El tramo de código está hecho: **la
 fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han empezado, y las altas de Ez para cobrar.**
@@ -52,8 +52,8 @@ fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han e
 ## Espera a Ez
 
 - **Quitar algún dibujo de la barra lateral**, si alguno no le gusta: por su nombre, en `SIDEBAR_TURNO` (`app/shell/Sidebar.lamina.jsx`).
-- **Entrar en Stripe** en el navegador interno de Claude, para crear el enlace real de 9,99 € (27 dic.; los pasos, en `LEEME.md`).
-- **Dar su «júntalo»** a la 0.235.0, las pausas sin paisaje en el teléfono.
+- **Dar su «júntalo»** al PR #43, que abre la venta, cuando esté en verde y el gestor haya contestado.
+- **Elegir qué mejora se maqueta** de la auditoría del 27 dic. (`docs/audits/auditoria-mejoras-27dic.md`): la 1 y la 2 (recomendado), la 4, o nada aún.
 - **Dar de alta PACE en Google** y pasar el ID de cliente (`docs/CALENDARIO_ALTAS.md`).
 - **Preguntar al gestor** si se puede vender sin publicar nombre, domicilio y NIF, y decir si se abre la lista. Lo último que dijo (26 dic.): los datos legales, con la primera venta efectiva; `docs/launch/legal-web.md` los pide antes de cobrar.
 - **Afinar la página de venta** cuando la vea con calma (24 dic.).
@@ -64,8 +64,7 @@ fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han e
   móvil, 22 nov.), los pasos de cinco minutos de la página de las apps, lo privado del calendario en Android, la voz de Respira.
 - **Play Console**, al subir la siguiente beta: volver a pegar el párrafo «A tu ritmo» de `docs/launch/google-play/ficha.md`
   (es y en). **TestFlight**: dar la versión al grupo «Testers iPhone».
-- **Stripe** (`docs/launch/cobro-web.md`): la compra de prueba funciona entera (23 dic.); para vender el de por vida en la web
-  faltan lo legal y el modo real. El mensual llega con v1.
+- **Stripe** (`docs/launch/cobro-web.md`): el modo real está montado (27 dic.); falta lo legal y ver el primer pago de verdad. El mensual llega con v1.
 - **Sin decidir**: S3, el código portable. **Sin empezar**: la revisión de un fisioterapeuta que pide `CONTENT.md`; los
   dibujos de dos logros (Año nuevo, que se repite, y Vaca feliz).
 - **Cuentas**: la verificación en dos pasos en GitHub, Cloudflare, Stripe, Google y Apple; mandar a cada tester su enlace

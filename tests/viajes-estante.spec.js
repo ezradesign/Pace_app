@@ -34,7 +34,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, overlaySuperior } = require('./helpers');
+const { sembrar, sembrarPisando, SIN_PRUEBA, irAlArtefacto, overlaySuperior } = require('./helpers');
 
 test.beforeEach(async ({ context }) => { await sembrar(context); });
 
@@ -137,7 +137,8 @@ test('un viaje con retencion pasa por la MISMA puerta que una tecnica', async ({
 });
 
 /* ------------------------------------------------------------------ 6 */
-test('un viaje PREMIUM esta cerrado como cualquier otra rutina de pago', async ({ page }) => {
+test('un viaje PREMIUM esta cerrado como cualquier otra rutina de pago', async ({ page, context }) => {
+  await sembrarPisando(context, { pasoV1: SIN_PRUEBA });
   await irAlArtefacto(page);
   /* Hasta v1 las premium estan abiertas para todos (`PREMIUM_ABIERTO_HASTA_V1`);
      se apaga para medir el candado que tendran cuando se cobren. */

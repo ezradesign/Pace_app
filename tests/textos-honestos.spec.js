@@ -17,7 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, abrirTusDatos, RUTA_ARTEFACTO } = require('./helpers');
+const { sembrar, SIN_PRUEBA, irAlArtefacto, abrirTusDatos, RUTA_ARTEFACTO } = require('./helpers');
 
 const BIENVENIDA = '[data-pace-scene-card][role="dialog"]';
 const HOY = '2026-10-14';
@@ -139,9 +139,9 @@ const REUNION = { id: 'r1', title: 'Equipo', startDate: ms('12:00'), endDate: ms
 test.describe('el calendario, en Android', () => {
   test.use({ viewport: { width: 360, height: 730 }, isMobile: true, hasTouch: true });
 
-  async function abrir(page, context) {
+  async function abrir(page, context, extra) {
     await comoAndroid(context, [REUNION]);
-    await sembrar(context, Object.assign({ sidebarCollapsed: true, ritmo: { dia: JORNADA } }, PERFIL));
+    await sembrar(context, Object.assign({ sidebarCollapsed: true, ritmo: { dia: JORNADA } }, PERFIL, extra || {}));
     await page.clock.install({ time: NUEVE });
     await irAlArtefacto(page);
   }
@@ -216,7 +216,7 @@ test.describe('el calendario, en Android', () => {
   /* Lo que decidió Ez el 29 oct.: en Android entra en PACE completo diciendo sus límites. El
      candado solo sale desde v1 (hasta entonces está abierto), así que se cierra a mano. */
   test('29 oct. · sin PACE completo, el candado del calendario dice que solo se pone al día con PACE abierto', async ({ page, context }) => {
-    await abrir(page, context);
+    await abrir(page, context, { pasoV1: SIN_PRUEBA });
     await page.evaluate(() => { window.PREMIUM_ABIERTO_HASTA_V1 = false; });
     const h = await hoja(page);
     await expect(h.locator('[data-pace-cal-mantener-cerrado] small'))
@@ -231,7 +231,7 @@ test.describe('el calendario, en Android', () => {
    enseña esos destinos; aquí se ponen solo en la prueba, como harán las altas. */
 test.describe('el calendario, en la web con Google y Microsoft dados de alta', () => {
   async function hojaWeb(page, context, cerrar) {
-    await sembrar(context, Object.assign({ ritmo: { dia: JORNADA } }, PERFIL));
+    await sembrar(context, Object.assign({ ritmo: { dia: JORNADA } }, PERFIL, cerrar ? { pasoV1: SIN_PRUEBA } : {}));
     await page.clock.install({ time: NUEVE });
     await irAlArtefacto(page);
     await page.evaluate((cerrado) => {

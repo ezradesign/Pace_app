@@ -26,15 +26,16 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, esperarEnPagina, abrirTusDatos, MEDIODIA } = require('./helpers');
+const { sembrar, irAlArtefacto, esperarEnPagina, abrirTusDatos, MEDIODIA, conTiendaCerrada } = require('./helpers');
 
 test.use({ serviceWorkers: 'block' });
 
 const DIA = 24 * 3600 * 1000;
 const HOJA = '[data-pace-premium-hoja="pasov1"]';
 
-/* Desde que la prueba pone `prueba.v1`, cada arranque es de v1. */
+/* Desde que la prueba pone `prueba.v1`, cada arranque es de v1; hasta entonces, el de antes. */
 async function comoEnV1(context) {
+  await conTiendaCerrada(context);   // con la web vendiendo, el primer arranque ya sería el paso
   await context.addInitScript(() => {
     if (localStorage.getItem('prueba.v1') !== '1') return;
     Object.defineProperty(window, 'PREMIUM_ABIERTO_HASTA_V1', { configurable: true, get: () => false, set: () => {} });
@@ -64,8 +65,9 @@ async function sembrarSesiones(page, ids) {
   }, ids);
 }
 
-/* Alguien que usaba PACE: una historia corta, dos rutinas de pago enteras y una gratis. */
+/* Alguien que usaba PACE: una historia corta, dos rutinas de pago enteras y una gratis. Aún sin paso a v1. */
 const USABA = {
+  pasoV1: null,
   history: { days: { '2026-10-20': { focusMinutes: 50, breathMinutes: 5, moveMinutes: 6, waterGlasses: 4, holdSeconds: 0 } }, months: {}, years: {} },
   routineCounts: { 'rutina.extra.hang.bar': 2, 'rutina.move.couch.stretch': 1, 'rutina.move.neck.3': 4, 'tag.HANG': 2 },
   moveSessionsTotal: 2,
@@ -129,6 +131,22 @@ test.describe('el paso a v1', () => {
     await page.clock.fastForward(14 * DIA + 60000);
     expect(await page.evaluate(() => ['breathe.rounds.long', 'extra.core.plank', 'breathe.rounds.full'].map((id) => window.canAccessRoutine(id))))
       .toEqual([false, false, true]);
+  });
+
+  /* Lo que pasa el día que se abre la venta: sin tocar el interruptor de v1, basta el enlace de pago de la web. */
+  test('con la web vendiendo, quien ya usaba PACE recibe sus 14 días y la hoja, una sola vez', async ({ page, context }) => {
+    await sembrar(context, USABA);
+    await irAlArtefacto(page);
+    expect(await page.evaluate(() => [window.PREMIUM_ABIERTO_HASTA_V1, window.paceTiendaAbierta()]), 'GUARD: la web vende antes de v1').toEqual([true, true]);
+    const hoja = page.locator(HOJA);
+    await expect(hoja).toBeVisible({ timeout: 8000 });
+    const r = await page.evaluate(() => window.getState().pasoV1);
+    expect([r.previo, r.hasta - r.at, r.rutinas.slice().sort()]).toEqual([true, 14 * DIA, ['extra.hang.bar', 'move.couch.stretch']]);
+    await hoja.getByRole('button', { name: 'Entendido' }).click();
+    await page.reload();
+    await page.locator('[data-pace-dial-number]').waitFor({ state: 'visible' });
+    await page.waitForTimeout(2500);
+    await expect(hoja).toHaveCount(0);
   });
 
   test('la lista se fija una sola vez: lo de después no entra y recargar no la recalcula', async ({ page, context }) => {

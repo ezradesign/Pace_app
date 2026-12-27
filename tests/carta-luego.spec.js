@@ -13,7 +13,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto } = require('./helpers');
+const { sembrar, SIN_PRUEBA, irAlArtefacto } = require('./helpers');
 
 const LUNES = new Date(2026, 9, 19, 8, 30);   /* repasa del 12 al 18 de octubre */
 const HORARIO = { inicio: 540, comida: 840, comidaDur: 60, salida: 1020 };
@@ -143,7 +143,7 @@ test('sin carta esta semana o sin PACE completo no hay sobre; la de la semana pa
   await expect(page.locator('[data-pace-sobre]'), 'ni deja sobre').toHaveCount(0);
   expect((await ritmo(page)).aprendido || null).toBeNull();
 
-  await page.evaluate(() => { window.PREMIUM_ABIERTO_HASTA_V1 = false; });
+  await page.evaluate((p) => { window.PREMIUM_ABIERTO_HASTA_V1 = false; window.setState({ pasoV1: p }); }, SIN_PRUEBA);
   await ponerCarta(page, [GEMELOS], '2026-10-19', { luego: '2026-10-19' });
   await page.clock.runFor(1500);
   await expect(page.locator('[data-pace-sobre]'), 'sin PACE completo').toHaveCount(0);

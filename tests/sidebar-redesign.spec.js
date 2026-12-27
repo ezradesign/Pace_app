@@ -18,7 +18,7 @@
    NO CUBRE: ni un píxel. Cómo se ve lo decidió Ez mirando láminas.
 */
 const { test, expect } = require('@playwright/test');
-const { sembrar, sembrarPisando, irAlArtefacto, capturarErrores, esperarEnPagina, abrirCajon } = require('./helpers');
+const { sembrar, sembrarPisando, conTiendaCerrada, irAlArtefacto, capturarErrores, esperarEnPagina, abrirCajon } = require('./helpers');
 
 /* `lastActiveDay` y las guardas de migración NO SON OPCIONALES cuando se siembra
    `weeklyStats` o `water`: sin ellos `loadState` archiva la semana o la recalcula
@@ -285,7 +285,17 @@ test('el último logro va en una línea con su rótulo, nombra el más reciente 
   await expect(page.locator('[data-pace-modal-backdrop]')).toHaveCount(1);
 });
 
-test('el pie lleva «Tus rutinas» y «Da de pastar a la vaca»', async ({ page, context }) => {
+/* La vaca es el apoyo de cuando no se cobra: con la web vendiendo no se pide además (SupportModule.jsx). */
+test('con la web vendiendo, el pie lleva «Tus rutinas» y no pide apoyo', async ({ page, context }) => {
+  await sembrar(context, ABIERTA);
+  await irAlArtefacto(page);
+  const pie = sb(page).locator('[data-pace-sidebar-pie]');
+  await expect(pie.getByRole('button', { name: /^Tus rutinas/ })).toHaveCount(1);
+  await expect(pie.getByRole('button', { name: 'Da de pastar a la vaca' })).toHaveCount(0);
+});
+
+test('con la tienda cerrada, el pie lleva «Tus rutinas» y «Da de pastar a la vaca»', async ({ page, context }) => {
+  await conTiendaCerrada(context);
   await sembrar(context, ABIERTA);
   await irAlArtefacto(page);
   const pie = sb(page).locator('[data-pace-sidebar-pie]');

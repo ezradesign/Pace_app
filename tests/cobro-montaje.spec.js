@@ -11,7 +11,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, abrirTusDatos, MEDIODIA } = require('./helpers');
+const { sembrar, SIN_PRUEBA, irAlArtefacto, abrirTusDatos, MEDIODIA } = require('./helpers');
 const { firmar, conLlaveDePrueba } = require('./licencia.helpers');
 
 test.use({ serviceWorkers: 'block' });
@@ -22,7 +22,7 @@ const mensual = (extra) => firmar(Object.assign({ type: 'monthly', order: 'sub_1
 async function abrir(page, context, codigo, renovar) {
   await conLlaveDePrueba(context);
   await context.route('**/api/renovar', (r) => (renovar ? renovar(r) : r.abort()));
-  await sembrar(context, { licencia: codigo });
+  await sembrar(context, { licencia: codigo, pasoV1: SIN_PRUEBA });
   await irAlArtefacto(page);
   await page.evaluate(() => { window.PREMIUM_ABIERTO_HASTA_V1 = false; });
 }

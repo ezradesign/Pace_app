@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { RUTA_ARTEFACTO, CLAVE_ESTADO, MARCA_CARA, SEMILLA, MEDIODIA } = require('./helpers');
+const { RUTA_ARTEFACTO, CLAVE_ESTADO, MARCA_CARA, SEMILLA, MEDIODIA, cerrarTienda } = require('./helpers');
 const { paraApps } = require('../scripts/android-www.js');
 
 const INDEX = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
@@ -129,7 +129,8 @@ test('con la landing delante tampoco se guarda nada al pasar la medianoche', asy
   if (INDEX.indexOf(guarda[0]) < 0) throw new Error('GUARD: persistState ya no mira la landing');
   const noche = new Date(MEDIODIA); noche.setHours(23, 0, 0, 0);
   for (const [html, ls] of [[INDEX, []], [INDEX.replace(guarda[0], () => guarda[1]), [CLAVE_ESTADO]]]) {
-    const { ctx, page } = await abrirCon(browser, html);
+    /* El MUTANTE, con la tienda cerrada: vendiendo guardaría ya al abrir (el paso a v1), antes de la medianoche. */
+    const { ctx, page } = await abrirCon(browser, html, html === INDEX ? null : cerrarTienda);
     await page.clock.install({ time: noche });
     await page.reload();
     expect(await leerCara(page)).toBe('landing');

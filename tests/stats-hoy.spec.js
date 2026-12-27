@@ -24,7 +24,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, esperarModalAsentado } = require('./helpers');
+const { sembrar, SIN_PRUEBA, irAlArtefacto, esperarModalAsentado } = require('./helpers');
 const { firmar, conLlaveDePrueba } = require('./licencia.helpers');
 
 /* Jueves 15 de octubre a las 13:16 en Madrid (la hora con offset: el runner del CI está en UTC
@@ -156,7 +156,7 @@ test('por libre: las pausas de hoy con su hora, del registro; sin ninguna, la fr
 });
 
 test('sin PACE completo, Mes y Año llevan candado y abren la invitación sin cambiar de pestaña', async ({ page, context }) => {
-  await sembrar(context, MENU);
+  await sembrar(context, Object.assign({}, MENU, { pasoV1: SIN_PRUEBA }));
   await page.clock.install({ time: JUEVES });
   await irAlArtefacto(page);
   /* Lo que verá quien no tenga el código cuando llegue la v1. */

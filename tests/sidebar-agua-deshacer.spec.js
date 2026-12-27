@@ -37,6 +37,8 @@ for (const [piel, ancho, alto, lang, otro, deshacer, antes, despues] of [
     await expect(fila).toContainText(antes);
     await expect(boton).toHaveCount(0);
 
+    const altoAntes = (await fila.boundingBox()).height;
+
     await fila.click();
     await expect.poll(() => vasos(page)).toBe(4);
     await expect(fila).toContainText(otro);
@@ -51,7 +53,9 @@ for (const [piel, ancho, alto, lang, otro, deshacer, antes, despues] of [
     });
     expect(geo.dentro, 'Deshacer va dentro de la fila').toBe(true);
     expect(geo.antesDelVaso, 'y no pisa el «+»').toBe(true);
-    expect(geo.fila, 'una sola línea').toBeLessThan(30);
+    /* A tamaño natural la fila mide 30 px, y menos si la barra encoge: dos líneas pasarían de 40. */
+    expect(geo.fila, 'una sola línea').toBeLessThan(36);
+    expect(Math.abs(geo.fila - altoAntes), 'la fila no cambia de alto').toBeLessThan(1);
 
     await boton.click();
     await expect.poll(() => vasos(page)).toBe(3);

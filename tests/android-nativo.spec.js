@@ -14,7 +14,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, capturarErrores, abrirTusDatos, CLAVE_ESTADO, RUTA_ARTEFACTO } = require('./helpers');
+const { sembrar, irAlArtefacto, capturarErrores, abrirTusDatos, CLAVE_ESTADO, RUTA_ARTEFACTO, conTiendaCerrada } = require('./helpers');
 
 /* Un Capacitor de Android falso con los cinco complementos. `permiso` es lo que
    contesta LocalNotifications al arrancar ('granted', 'denied' o 'prompt') y
@@ -461,6 +461,7 @@ test.describe('en la web (control)', () => {
   });
 
   test('el apoyo sigue: la pill del pie, y con 7 dias de racha el modal se abre solo', async ({ page, context }) => {
+    await conTiendaCerrada(context);   // vendiendo, la web no pide apoyo (Ez, 26 dic. 2026)
     await sembrar(context, { soundOn: false, streak: rachaDe7(), supportSeenAt: null });
     await irAlArtefacto(page);
     await expect(pillDeApoyo(page)).toBeVisible();

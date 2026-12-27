@@ -16,7 +16,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { MEDIODIA, sembrar, irAlArtefacto, overlaySuperior } = require('./helpers');
+const { MEDIODIA, sembrar, irAlArtefacto, overlaySuperior, conTiendaCerrada } = require('./helpers');
 
 const EN = { lang: 'en' };
 
@@ -178,6 +178,7 @@ test('ingles-7 · «1 glass» en la semana, en el total del mes y en el día', a
 
 /* ingles-8 */
 test('ingles-8 · el «I donated →» se explica en inglés', async ({ page, context }) => {
+  await conTiendaCerrada(context);   // vendiendo, la web no pide apoyo (Ez, 26 dic. 2026)
   await sembrar(context, EN);
   await irAlArtefacto(page);
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('pace:open-support')));

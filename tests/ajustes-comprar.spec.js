@@ -15,7 +15,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, capturarErrores, abrirTusDatos, fijarViewport } = require('./helpers');
+const { sembrar, SIN_PRUEBA, irAlArtefacto, capturarErrores, abrirTusDatos, fijarViewport } = require('./helpers');
 
 test.use({ serviceWorkers: 'block' });
 
@@ -40,7 +40,7 @@ const sinScroll = (page) => page.evaluate((sel) => {
 
 test('con la tienda abierta: «Tenerlo para siempre · 9,99 €» abre la invitación con su compra', async ({ page, context }) => {
   const errores = capturarErrores(page);
-  await sembrar(context);
+  await sembrar(context, { pasoV1: SIN_PRUEBA });
   await irAlArtefacto(page);
   await abrirAjustes(page, '/index.html#tienda-vida');
   const comprar = page.locator(PANEL + ' button.pace-aj-accion', { hasText: 'Tenerlo para siempre' });
@@ -61,7 +61,7 @@ test('con la tienda abierta: «Tenerlo para siempre · 9,99 €» abre la invita
 });
 
 test('«Tengo un código» abre la hoja con el campo, y en inglés las dos filas', async ({ page, context }) => {
-  await sembrar(context, { lang: 'en' });
+  await sembrar(context, { lang: 'en', pasoV1: SIN_PRUEBA });
   await irAlArtefacto(page);
   await abrirAjustes(page, '/index.html#tienda-vida');
   await expect(page.locator(PANEL + ' button.pace-aj-accion', { hasText: 'Get it for life' }).locator('[data-pace-aj-comprar]')).toHaveText('€9.99');
@@ -70,7 +70,7 @@ test('«Tengo un código» abre la hoja con el campo, y en inglés las dos filas
 });
 
 test('con la tienda cerrada, como antes: «PACE completo · Introducir código»', async ({ page, context }) => {
-  await sembrar(context);
+  await sembrar(context, { pasoV1: SIN_PRUEBA });
   await irAlArtefacto(page);
   await abrirAjustes(page, null);
   await expect(page.locator(PANEL + ' button.pace-aj-accion', { hasText: 'PACE completo' })).toContainText('Introducir código');
@@ -83,7 +83,7 @@ test('con la tienda cerrada, como antes: «PACE completo · Introducir código»
    De 860 a ~875 (y, con la fila, de 894 a ~909) el panel ya pedía hasta 15 px antes de esto. */
 for (const [ancho, alto] of [[360, 640], [360, 740], [1536, 710], [1280, 880], [1280, 940], [1920, 1080]]) {
   test(`a ${ancho}×${alto}, con la fila nueva, «Tus datos» no pide scroll ni saca nada de la ventana`, async ({ page, context }) => {
-    await sembrar(context);
+    await sembrar(context, { pasoV1: SIN_PRUEBA });
     await page.setViewportSize({ width: ancho, height: alto });
     await irAlArtefacto(page);
     await fijarViewport(page, ancho, alto);

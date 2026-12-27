@@ -14,15 +14,18 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { irAlArtefacto } = require('./helpers');
+const { irAlArtefacto, conPruebaVista } = require('./helpers');
 
 /* `lastActiveDay` en el formato de `toDateString()` o el relevo de día pone el
    agua y el plan a cero (ver pausa-propone.spec.js). */
-const sembrarEstado = (context, extra) => context.addInitScript((e) => {
-  if (localStorage.getItem('pace.state.v2')) return;
-  localStorage.setItem('pace.state.v2', JSON.stringify(Object.assign(
-    { firstSeen: 1, lang: 'es', langAuto: false, palette: 'crema', lastActiveDay: new Date().toDateString(), ritmo: { libre: true } }, e)));
-}, extra);
+const sembrarEstado = async (context, extra) => {
+  await context.addInitScript((e) => {
+    if (localStorage.getItem('pace.state.v2')) return;
+    localStorage.setItem('pace.state.v2', JSON.stringify(Object.assign(
+      { firstSeen: 1, lang: 'es', langAuto: false, palette: 'crema', lastActiveDay: new Date().toDateString(), ritmo: { libre: true } }, e)));
+  }, extra);
+  await conPruebaVista(context);
+};
 
 async function hastaLaPausa(page, minutos, desde) {
   await page.clock.install({ time: desde });

@@ -14,7 +14,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, sembrarPisando, irAlArtefacto, overlaySuperior, capturarErrores, abrirTusDatos } = require('./helpers');
+const { sembrar, SIN_PRUEBA, conTiendaCerrada, sembrarPisando, irAlArtefacto, overlaySuperior, capturarErrores, abrirTusDatos } = require('./helpers');
 const { otra, b64url, firmar, conLlaveDePrueba } = require('./licencia.helpers');
 
 test.use({ serviceWorkers: 'block' });
@@ -30,10 +30,11 @@ async function abrirMueve(page) {
 
 const HOJA = '[data-pace-premium-hoja]';
 
-test.beforeEach(async ({ context }) => { await sembrar(context); });
+test.beforeEach(async ({ context }) => { await sembrar(context, { pasoV1: SIN_PRUEBA }); });
 
-test('la tarjeta cerrada lleva candado, no dice «Pronto» y al tocarla abre la invitación', async ({ page }) => {
+test('la tarjeta cerrada lleva candado, no dice «Pronto» y al tocarla abre la invitación', async ({ page, context }) => {
   const errores = capturarErrores(page);
+  await conTiendaCerrada(context);
   await irAlArtefacto(page);
   await cerrarPremium(page);
   await abrirMueve(page);
@@ -161,7 +162,7 @@ test('un código falso que ya estuviera guardado no abre nada al arrancar, y no 
   await conLlaveDePrueba(context);
   /* Datos de la llave de la app, firma de otra: lo que haría quien fabricara uno. */
   const falso = firmar({ tester: 5 }, otra.privateKey);
-  await sembrarPisando(context, { licencia: falso });
+  await sembrarPisando(context, { licencia: falso, pasoV1: SIN_PRUEBA });
   await irAlArtefacto(page);
   await cerrarPremium(page);
   await expect.poll(() => page.evaluate(() => window.canAccessRoutine('extra.hang.bar'))).toBe(false);
@@ -174,7 +175,7 @@ test('en Android no hay «Tengo un código» y no vale ni el enlace ni un códig
     window.Capacitor = { getPlatform: () => 'android', isNativePlatform: () => true };
   });
   /* Un código bueno que llegara con una copia de la web. */
-  await sembrarPisando(context, { licencia: firmar({ tester: 6 }) });
+  await sembrarPisando(context, { licencia: firmar({ tester: 6 }), pasoV1: SIN_PRUEBA });
   await page.goto('/index.html#codigo=' + firmar({ tester: 8 }));
   await page.locator('[data-pace-dial-number]').waitFor({ state: 'visible' });
   await cerrarPremium(page);

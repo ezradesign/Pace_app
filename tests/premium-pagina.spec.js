@@ -125,9 +125,9 @@ test('con la lista encendida, el correo se apunta con el idioma de la página', 
 
   /* El botón de idioma vuelve al castellano y lo recuerda. */
   await page.locator('[data-idioma]').click();
-  await expect(page.getByText('Avísame cuando se abra')).toBeVisible();
+  await expect(page.getByText('¿La prefieres en el móvil?')).toBeVisible();
   await page.goto(PAGINA);
-  await expect(page.getByText('Avísame cuando se abra')).toBeVisible();
+  await expect(page.getByText('¿La prefieres en el móvil?')).toBeVisible();
 });
 
 test('el precio de /premium es el de la tienda de la web en todos sus sitios, en los dos idiomas', async ({ page }) => {
@@ -157,7 +157,7 @@ test('el precio de /premium es el de la tienda de la web en todos sus sitios, en
 test('la portada lleva la app a la izquierda en el ordenador y debajo del texto en el móvil, en los dos idiomas', async ({ page }) => {
   const cajas = () => page.evaluate(() => {
     const c = (q) => { const r = document.querySelector('.portada ' + q).getBoundingClientRect(); return { x: r.left, y: r.top, dcha: r.right, bajo: r.bottom, ancho: r.width }; };
-    return { app: c('.foto'), h1: c('h1'), botones: c('.botones'), nota: c('.nota'), idioma: c('.idioma'), ultimo: c('.botones a:last-child'), texto: c('div'),
+    return { app: c('.foto'), h1: c('h1'), botones: c('.botones'), nota: c('.nota:not([hidden])'), idioma: c('.idioma'), ultimo: c('.botones a:last-child'), texto: c('div'),
       pisa: (() => { const g = document.createRange(), i = document.querySelector('.idioma').getBoundingClientRect(); g.selectNodeContents(document.querySelector('h1'));
         return [...g.getClientRects()].some((r) => r.right > i.left && r.left < i.right && r.bottom - r.height * 0.2 > i.top && r.top + r.height * 0.2 < i.bottom); })(),   // la caja de la letra lleva aire arriba y abajo
       sobra: document.documentElement.scrollWidth - innerWidth };

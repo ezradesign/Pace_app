@@ -22,26 +22,29 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { MEDIODIA, irAlArtefacto } = require('./helpers');
+const { MEDIODIA, irAlArtefacto, conPruebaVista } = require('./helpers');
 
 /* Siembra un estado ANTES de cargar: el menu lee `focusMinutes`, `cycle`, el
    plan y el agua, y todos vienen de `pace.state.v2`. */
-const sembrarEstado = (context, extra) => context.addInitScript((e) => {
-  /* `lastActiveDay` ES OBLIGATORIO, y costo dos pasadas: sin el, el relevo de
-     dia de `loadState` da el estado por viejo y pone el plan y el agua a cero
-     -- justo los dos campos que esta regla lee. Y va en el formato de
-     `toDateString()` («Mon Sep 07 2026»), NO en ISO: la comparacion del relevo
-     es una igualdad de cadenas, asi que un ISO no coincide nunca y el estado
-     sembrado se resetea igual. Se descubrio leyendo el estado ya cargado. */
-  const hoy = new Date().toDateString();
-  /* Y ESCRIBE SOLO SI FALTA, como `sembrar` en los helpers: este guion corre en
-     CADA navegacion, asi que sobrescribiendo siempre pisaria el estado que un
-     test prepara a mano antes de recargar -- que es justo lo que hace el aserto
-     de la altura para conseguir un menu SIN propuesta. */
-  if (localStorage.getItem('pace.state.v2')) return;
-  localStorage.setItem('pace.state.v2', JSON.stringify(Object.assign(
-    { firstSeen: 1, lang: 'es', langAuto: false, palette: 'crema', lastActiveDay: hoy }, e)));
-}, extra);
+const sembrarEstado = async (context, extra) => {
+  await context.addInitScript((e) => {
+    /* `lastActiveDay` ES OBLIGATORIO, y costo dos pasadas: sin el, el relevo de
+       dia de `loadState` da el estado por viejo y pone el plan y el agua a cero
+       -- justo los dos campos que esta regla lee. Y va en el formato de
+       `toDateString()` («Mon Sep 07 2026»), NO en ISO: la comparacion del relevo
+       es una igualdad de cadenas, asi que un ISO no coincide nunca y el estado
+       sembrado se resetea igual. Se descubrio leyendo el estado ya cargado. */
+    const hoy = new Date().toDateString();
+    /* Y ESCRIBE SOLO SI FALTA, como `sembrar` en los helpers: este guion corre en
+       CADA navegacion, asi que sobrescribiendo siempre pisaria el estado que un
+       test prepara a mano antes de recargar -- que es justo lo que hace el aserto
+       de la altura para conseguir un menu SIN propuesta. */
+    if (localStorage.getItem('pace.state.v2')) return;
+    localStorage.setItem('pace.state.v2', JSON.stringify(Object.assign(
+      { firstSeen: 1, lang: 'es', langAuto: false, palette: 'crema', lastActiveDay: hoy }, e)));
+  }, extra);
+  await conPruebaVista(context);
+};
 
 /* `cta` (s189) existe por el aserto en INGLES: el boton de la home se llama
    «Start focus» con la app en ingles, asi que un nombre fijo en castellano no

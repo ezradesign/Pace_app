@@ -32,7 +32,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, capturarErrores } = require('./helpers');
+const { sembrar, conTiendaCerrada, irAlArtefacto, capturarErrores } = require('./helpers');
 
 const H = { inicio: 540, comida: 840, comidaDur: 60, salida: 1020 };
 
@@ -45,7 +45,9 @@ async function abrir(page, context, extra, hora) {
 /* LAS CAPAS (Ez, 23 oct. 2026: 2A 4A): sin pagar, «A tu ritmo» propone de «Para empezar»; con PACE
    completo, también del resto, y nunca de «Con material» ni de «Para ir a más». */
 test('los pozos: gratis, «Para empezar»; con PACE completo, también el resto, nunca lo que va aparte; todo lo que entra lleva zona', async ({ page, context }) => {
-  await abrir(page, context);
+  /* Las dos capas en la misma página: abierto por el interruptor, y cerrado al apagarlo. */
+  await conTiendaCerrada(context);
+  await abrir(page, context, { ritmo: { libre: true }, pasoV1: null });
   const r = await page.evaluate(() => {
     const pozos = (pago) => {
       const abierto = window.PREMIUM_ABIERTO_HASTA_V1, acceso = window.canAccessRoutine;
@@ -151,7 +153,9 @@ test('treinta laborables: el cuerpo entero y equilibrado, de pie al empezar y en
 });
 
 test('gratis, el cuerpo entero; con PACE completo, además, las rutinas cambian de un día a otro', async ({ page, context }) => {
-  await abrir(page, context);
+  /* Las dos capas en la misma página: abierto por el interruptor, y cerrado al apagarlo. */
+  await conTiendaCerrada(context);
+  await abrir(page, context, { ritmo: { libre: true }, pasoV1: null });
   const r = await page.evaluate((H) => {
     const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const dias = []; for (const d = new Date(2026, 9, 19); dias.length < 10; d.setDate(d.getDate() + 1)) if (d.getDay() >= 1 && d.getDay() <= 5) dias.push(iso(d));

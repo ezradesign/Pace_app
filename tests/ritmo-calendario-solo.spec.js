@@ -30,7 +30,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, capturarErrores } = require('./helpers');
+const { sembrar, SIN_PRUEBA, irAlArtefacto, capturarErrores } = require('./helpers');
 
 const NUEVE = new Date('2026-09-17T09:00:00+02:00');
 const FECHA = '2026-09-17';
@@ -262,7 +262,7 @@ test.describe('en Android', () => {
 
   test('sin PACE completo, la casilla lleva candado, abre la invitación y «Añadir» sigue como siempre', async ({ page, context }) => {
     await comoAndroid(context);
-    await abrir(page, context, { sidebarCollapsed: true });
+    await abrir(page, context, { sidebarCollapsed: true, pasoV1: SIN_PRUEBA });
     await page.evaluate(() => { window.PREMIUM_ABIERTO_HASTA_V1 = false; });
     const hoja = await hojaMovil(page);
     const cerrada = hoja.locator('[data-pace-cal-mantener-cerrado]');
