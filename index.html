@@ -141,6 +141,24 @@
     ponerIdioma(otro);
   });
 
+  /* La línea del margen se llena según se baja, como en /premium, y la parada pasada se queda hecha. */
+  document.addEventListener('DOMContentLoaded', function () {
+    var jornada = document.querySelector('#pace-landing .pl-jornada'), pedido = 0;
+    if (!jornada) return;
+    var paradas = [].slice.call(jornada.querySelectorAll('.pl-parada'));
+    function avanzar() {
+      pedido = 0;
+      if (window.PACE_CARA !== 'landing') return;
+      var corte = innerHeight * 0.6;
+      jornada.style.setProperty('--hecho', Math.max(0, corte - jornada.getBoundingClientRect().top) + 'px');
+      paradas.forEach(function (p) { p.classList.toggle('hecha', p.getBoundingClientRect().top < corte); });
+    }
+    function pedir() { if (!pedido && window.PACE_CARA === 'landing') pedido = requestAnimationFrame(avanzar); }
+    window.addEventListener('scroll', pedir, { passive: true });
+    window.addEventListener('resize', pedir);
+    avanzar();
+  });
+
   /* Quien pidió la portada desde la app tiene eventos: la red de abajo lo devolvería a ella. */
   if (pedida) return;
 
@@ -173,148 +191,220 @@
 
   </script>
   <style>
-/* PACE · la landing de la raíz (opción C de la estructura, Ez, 9 nov. 2026). La letra y los
-   botones son los de /premium y /beta, que son los de la app. Todo va bajo #pace-landing: la hoja
-   de la app está en la misma página. Las fuentes ya las declara app/tokens.css.
-   LA ESTÉTICA ES LA B, «UNA JORNADA» (Ez, 10 nov. 2026; https://claude.ai/artifact/6DsS35xJXsmcZrdtZiXhoL):
-   la página se lee como un día con PACE. En la portada, el aro del Foco detrás de la captura y, bajo
-   el botón, la línea del día con sus paradas; de ahí baja una línea por el margen y cada título es
-   una parada. /premium y /beta llevan lo mismo: si cambia algo aquí, cambia en las tres. */
+/* PACE · la portada, la landing de la raíz (opción C de la estructura, Ez, 9 nov. 2026). EL DISEÑO ES EL DE
+   /premium (Ez, 27 dic. 2026: «Sí, el mismo diseño»), el de la maqueta H: la app en grande sobre los paisajes de la
+   home, las cuatro pausas en sus tarjetas de color, las hojas de papel y la línea del día por el margen. LAS REGLAS
+   SON LAS DE premium/index.html con `pl-` delante: si cambia algo allí, cambia también aquí (/beta sigue con la
+   estética B del 10 nov.). Todo va bajo #pace-landing: la hoja de la app está en la misma página, y los nombres de
+   color se vuelven a definir aquí para que no manden los suyos. Las fuentes ya las declara app/tokens.css. */
 html[data-pace-cara="app"] #pace-landing { display: none !important; }
 html[data-pace-cara="landing"] #root { display: none !important; }
-/* El lienzo de la app (_lienzo.js) pone `zoom` en la raíz en ventanas grandes: no a la landing. */
-html[data-pace-cara="landing"] { zoom: 1 !important; background: #F2EDE0; }
+/* El lienzo de la app (_lienzo.js) pone `zoom` en la raíz en ventanas grandes: no a la landing. Los paisajes van de
+   lado a lado de la ventana y se recortan aquí (`hidden`, para el Safari que no sabe `clip`). */
+html[data-pace-cara="landing"] { zoom: 1 !important; background: #F2EDE0; overflow-x: hidden; overflow-x: clip; }
 html[data-pace-cara="landing"] body { background: #F2EDE0; }
+/* Los colores son los de app/tokens.css; la hoja, el filo y la tinta de los paisajes, los de app/paisaje. */
 #pace-landing {
-  --l-paper: #F2EDE0; --l-paper-2: #EAE4D4; --l-ink: #1F1C17; --l-ink-2: #4A453C; --l-ink-3: #6F6858;
-  --l-line: #C9C0A8; --l-line-2: #B8AD8E; --l-focus: #3E5A3A; --l-cta: #50624D;
-  --l-breathe: #C97A5D; --l-move: #9A7B4F; --l-extra: #6B7A8F; --l-water: #5D8AA8;
-  --l-display: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
-  --l-ui: 'Inter Tight', system-ui, -apple-system, sans-serif;
-  /* Los dibujos de los módulos, los de la app (ActivityBar.jsx), como máscaras. */
-  --glifo-foco: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2028%2028%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2214%22%20r%3D%229.5%22%20opacity%3D%220.3%22%2F%3E%3Cpath%20d%3D%22M14%204.5a9.5%209.5%200%200%201%208.23%204.75%22%2F%3E%3Ccircle%20cx%3D%2222.23%22%20cy%3D%229.25%22%20r%3D%221.5%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E");
-  --glifo-respira: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2028%2028%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%204.5v9%22%2F%3E%3Cpath%20d%3D%22M14%2010.5c-1.2%200-2.2-.4-3-1.2%20M14%2010.5c1.2%200%202.2-.4%203-1.2%22%2F%3E%3Cpath%20d%3D%22M11%2010.2c-2.2.3-4.2%201.4-5.3%203.3-1.3%202.2-1.4%205-.6%207.6.5%201.6%201.6%202.7%203.1%202.8%201.4.1%202.4-.8%202.8-2.2.6-2.1.8-4.6.8-7.1%200-1.7-.1-3.2-.8-4.4z%22%2F%3E%3Cpath%20d%3D%22M17%2010.2c2.2.3%204.2%201.4%205.3%203.3%201.3%202.2%201.4%205%20.6%207.6-.5%201.6-1.6%202.7-3.1%202.8-1.4.1-2.4-.8-2.8-2.2-.6-2.1-.8-4.6-.8-7.1%200-1.7.1-3.2.8-4.4z%22%2F%3E%3C%2Fsvg%3E");
-  --glifo-mueve: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2028%2028%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%222.2%22%20height%3D%228%22%20rx%3D%220.6%22%2F%3E%3Crect%20x%3D%225.6%22%20y%3D%228%22%20width%3D%222.4%22%20height%3D%2212%22%20rx%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M8%2014h12%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%228%22%20width%3D%222.4%22%20height%3D%2212%22%20rx%3D%220.6%22%2F%3E%3Crect%20x%3D%2222.8%22%20y%3D%2210%22%20width%3D%222.2%22%20height%3D%228%22%20rx%3D%220.6%22%2F%3E%3C%2Fsvg%3E");
-  --glifo-estira: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2028%2028%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2021c3-8%207-12%2010-12s7%204%2010%2012%22%2F%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%227.5%22%20r%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M4%2022h20%22%20opacity%3D%220.35%22%20stroke-dasharray%3D%221.5%202.5%22%2F%3E%3C%2Fsvg%3E");
-  --glifo-agua: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2028%2028%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%203.5c-3.6%205.2-7%208.6-7%2012.6a7%207%200%200%200%2014%200c0-4-3.4-7.4-7-12.6z%22%2F%3E%3Cpath%20d%3D%22M10.5%2015.5c0%202%201.3%203.6%203%203.9%22%20opacity%3D%220.55%22%2F%3E%3C%2Fsvg%3E");
-  background: var(--l-paper); color: var(--l-ink); font: 16px/1.6 var(--l-ui); min-height: 100vh;
+  --paper: #F2EDE0; --paper-2: #EAE4D4; --paper-3: #DFD8C4; --ink: #1F1C17; --ink-2: #4A453C; --ink-3: #6F6858;
+  --line: #C9C0A8; --line-2: #B8AD8E; --focus: #3E5A3A; --cta: #50624D; --premium: #9C6B2E;
+  --breathe: #C97A5D; --move: #9A7B4F; --extra: #6B7A8F; --hydrate: #5F8A9B;
+  --hoja: #FBF8EF; --filo: #D9D0B9; --tinta: #263121; --sh: 0 1px 2px rgba(74,58,32,.08), 0 18px 34px -14px rgba(74,58,32,.32);
+  --display: 'Cormorant Garamond', Georgia, serif; --ui: 'Inter Tight', system-ui, -apple-system, sans-serif;
+  background: var(--paper); color: var(--ink); font: 16px/1.6 var(--ui); min-height: 100vh; overflow-x: clip;
   -webkit-text-size-adjust: 100%;
-  /* El aro de la portada sale del ancho: se corta en el borde de la pantalla, sin scroll lateral. */
-  overflow-x: clip;
 }
 @media (prefers-color-scheme: dark) {
   html[data-pace-cara="landing"], html[data-pace-cara="landing"] body { background: #1d1a14; }
-  #pace-landing { --l-paper: #1d1a14; --l-paper-2: #26211a; --l-ink: #EDE5D3; --l-ink-2: #c0b49e; --l-ink-3: #B2A995;
-    --l-line: #4d4536; --l-line-2: #5f5544; --l-focus: #7A9A6D; --l-cta: #8E9D88; --l-breathe: #D99477; }
-  /* El logo en oscuro es el mismo PNG invertido, como en la app. */
-  #pace-landing .pl-vaca img, #pace-landing .pl-pie::before { filter: invert(1); }
+  #pace-landing { --paper: #1d1a14; --paper-2: #26211a; --paper-3: #3a3328; --ink: #EDE5D3; --ink-2: #c0b49e; --ink-3: #B2A995;
+    --line: #4d4536; --line-2: #5f5544; --focus: #7A9A6D; --cta: #8E9D88; --premium: #C99A5B; --breathe: #D99477;
+    --hoja: #2a251d; --filo: #453d30; --tinta: #D9CDB2; --sh: 0 20px 36px -12px rgba(0,0,0,.65); }
+  /* El logo en oscuro es el mismo PNG invertido, como en la app (CowLogo.jsx). */
+  #pace-landing footer img { filter: invert(1); }
 }
 /* Los dos idiomas están en el HTML; se ve el que pone landing/cara.js (sin JS, castellano). Solo
    se esconde el otro, con !important: un `display` de clase (.pl-foto img) no puede sacarlo. */
 html:not([data-pace-landing-idioma="en"]) #pace-landing [lang="en"],
 html[data-pace-landing-idioma="en"] #pace-landing [lang="es"] { display: none !important; }
-#pace-landing a { color: var(--l-focus); }
+#pace-landing *, #pace-landing *::before, #pace-landing *::after { box-sizing: border-box; }
+#pace-landing a { color: var(--focus); }
 #pace-landing .pl-marco { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
-#pace-landing .pl-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; }
-#pace-landing .pl-vaca img { height: 72px; width: auto; display: block; }
-#pace-landing .pl-cab-der { display: flex; align-items: center; gap: 12px; }
-#pace-landing .pl-ya { font-size: 14px; color: var(--l-ink-2); text-decoration: none; text-align: right; line-height: 1.3; max-width: 7.4em; }
-#pace-landing .pl-ya b { color: var(--l-focus); font-weight: 500; border-bottom: 1px solid var(--l-line-2); }
-#pace-landing .pl-idioma { font: 500 11px/1 var(--l-ui); letter-spacing: .1em; color: var(--l-ink-3); background: none; border: 1px solid var(--l-line-2); border-radius: 999px; padding: 7px 11px; cursor: pointer; white-space: nowrap; }
-#pace-landing .pl-idioma b { color: var(--l-ink); font-weight: 500; }
-#pace-landing h1, #pace-landing h2 { font-family: var(--l-display); font-style: italic; font-weight: 500; color: var(--l-ink); text-wrap: balance; }
-#pace-landing h1 { font-size: clamp(42px, 11vw, 72px); line-height: 1.02; letter-spacing: -.01em; margin: 0 0 20px; }
+#pace-landing h1, #pace-landing h2 { font-family: var(--display); font-style: italic; font-weight: 500; text-wrap: balance; }
+#pace-landing h1 { font-size: clamp(36px, 9.5vw, 62px); line-height: 1.02; letter-spacing: -.01em; margin: 0 0 16px; }
 #pace-landing h2 { font-size: clamp(32px, 7.6vw, 46px); line-height: 1.08; margin: 0 0 12px; }
-#pace-landing p { color: var(--l-ink-2); margin: 0 0 14px; }
-#pace-landing main p { max-width: 36em; }
-#pace-landing .pl-lede { font-size: 18px; line-height: 1.55; max-width: 30em; margin-bottom: 24px; }
-#pace-landing .pl-boton { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 9px 26px; border-radius: 999px; font: italic 500 18px/1.2 var(--l-display); text-decoration: none; background: var(--l-cta); color: var(--l-paper); border: 1px solid var(--l-cta); }
-#pace-landing .pl-boton.hueco { background: transparent; color: var(--l-cta); }
-#pace-landing a:focus-visible, #pace-landing button:focus-visible { outline: 2px solid var(--l-focus); outline-offset: 2px; }
-/* Cada captura va en su <picture>, con la oscura para quien ve la página en oscuro. */
-#pace-landing .pl-foto picture, #pace-landing .pl-par picture { display: contents; }
-#pace-landing picture source { display: none; }
-#pace-landing .pl-foto img, #pace-landing .pl-par img { width: 100%; height: auto; display: block; border: 1px solid var(--l-line); border-radius: 12px; background: var(--l-paper-2); }
-
-/* La portada acaba en la línea del día: la primera parada, llena («ahora»); las demás, huecas,
-   cada una en el color de su módulo, como en la app. */
-#pace-landing .pl-portada { padding: 32px 0 56px; }
-#pace-landing .pl-portada > div:first-child { position: relative; padding-bottom: 60px; }
-#pace-landing .pl-portada > div:first-child::before { content: ''; position: absolute; left: 5px; bottom: 26px; width: 286px; border-top: 1px solid var(--l-line-2); }
-#pace-landing .pl-portada > div:first-child::after { content: ''; position: absolute; left: 0; bottom: 21px; width: 11px; height: 11px; border-radius: 50%; background: var(--l-focus);
-  box-shadow: 40px 0 0 -1.5px var(--l-paper), 40px 0 0 0 var(--l-breathe), 80px 0 0 -1.5px var(--l-paper), 80px 0 0 0 var(--l-move),
-    120px 0 0 -1.5px var(--l-paper), 120px 0 0 0 var(--l-extra), 160px 0 0 -1.5px var(--l-paper), 160px 0 0 0 var(--l-water),
-    200px 0 0 -1.5px var(--l-paper), 200px 0 0 0 var(--l-focus), 240px 0 0 -1.5px var(--l-paper), 240px 0 0 0 var(--l-breathe),
-    280px 0 0 -1.5px var(--l-paper), 280px 0 0 0 var(--l-move); }
-/* El aro detrás de la captura: un círculo fino con su arco en verde y el punto al final, como el
-   dibujo de Foco. Detrás de una captura alta, el arco va a la derecha, donde se ve. */
-#pace-landing .pl-foto { position: relative; isolation: isolate; max-width: 280px; margin: 56px auto 40px; }
-#pace-landing .pl-foto::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 136%; aspect-ratio: 1; border-radius: 50%;
-  border: 1.5px solid var(--l-line); border-right-color: var(--l-focus); transform: translate(-50%, -50%) rotate(-10deg); }
-#pace-landing .pl-foto::after { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 11px; height: 11px; border-radius: 50%;
-  background: var(--l-focus); margin-left: 55.7%; margin-top: 39%; transform: translate(-50%, -50%); }
-
-/* La línea que baja por el margen y une las secciones; cada título es una parada, en el color de un módulo. */
-#pace-landing main section { position: relative; padding: 44px 0 40px 38px; }
-#pace-landing main section::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; border-left: 1px solid var(--l-line-2); }
-#pace-landing main section::after { content: ''; position: absolute; left: 4px; top: 55px; width: 13px; height: 13px; border-radius: 50%; box-sizing: border-box;
-  background: var(--l-paper); border: 1.5px solid var(--parada, var(--l-focus)); }
-#pace-landing main section:nth-of-type(5n+2) { --parada: var(--l-breathe); }
-#pace-landing main section:nth-of-type(5n+3) { --parada: var(--l-move); }
-#pace-landing main section:nth-of-type(5n+4) { --parada: var(--l-extra); }
-#pace-landing main section:nth-of-type(5n+5) { --parada: var(--l-water); }
-
-/* Los cinco módulos, como paradas: su dibujo de la app dentro de un círculo de su color. */
-#pace-landing .pl-mods { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; position: relative; }
-#pace-landing .pl-mods::before { content: ''; position: absolute; left: 18px; top: 24px; bottom: 24px; border-left: 1px dashed var(--l-line-2); }
-#pace-landing .pl-mods li { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 50px; padding: 7px 0 7px 52px; }
-#pace-landing .pl-mods li::before { content: ''; position: absolute; left: 0; top: 50%; width: 37px; height: 37px; margin-top: -18.5px; border-radius: 50%; box-sizing: border-box;
-  background: var(--l-paper); border: 1.5px solid var(--parada); }
-#pace-landing .pl-mods b { font: italic 500 23px/1.2 var(--l-display); color: var(--l-ink); white-space: nowrap; }
-#pace-landing .pl-mods i { position: absolute; left: 7.5px; top: 50%; width: 22px; height: 22px; margin-top: -11px;
-  -webkit-mask: var(--glifo) center / contain no-repeat; mask: var(--glifo) center / contain no-repeat; }
-#pace-landing .pl-mods li > span { font-size: 14px; color: var(--l-ink-3); }
-#pace-landing .pl-mods li:nth-child(1) { --parada: var(--l-focus); --glifo: var(--glifo-foco); }
-#pace-landing .pl-mods li:nth-child(2) { --parada: var(--l-breathe); --glifo: var(--glifo-respira); }
-#pace-landing .pl-mods li:nth-child(3) { --parada: var(--l-move); --glifo: var(--glifo-mueve); }
-#pace-landing .pl-mods li:nth-child(4) { --parada: var(--l-extra); --glifo: var(--glifo-estira); }
-#pace-landing .pl-mods li:nth-child(5) { --parada: var(--l-water); --glifo: var(--glifo-agua); }
-
-/* Las parejas de capturas: en el móvil, una tira que se desliza, como en /beta. */
-#pace-landing .pl-par { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 24px -16px 0 -54px; padding: 0 16px 6px 54px; scrollbar-width: none; }
-#pace-landing .pl-par::-webkit-scrollbar { display: none; }
-#pace-landing .pl-par figure { flex: 0 0 78%; margin: 0; scroll-snap-align: center; }
-#pace-landing .pl-dos > div + div { margin-top: 32px; }
-/* Las tres promesas y las preguntas, como en /premium. */
+#pace-landing p { color: var(--ink-2); margin: 0 0 14px; }
+#pace-landing .pl-lede { font-size: 16px; line-height: 1.55; max-width: 30em; margin-bottom: 20px; }
+#pace-landing section p { max-width: 36em; }
+#pace-landing .pl-nota { font-size: 13.5px; color: var(--ink-3); }
+/* «¿Ya usas PACE? Ábrelo», para quien llega con otro navegador: solo se subraya lo que se pulsa. */
+#pace-landing .pl-ya { color: inherit; text-decoration: none; display: inline-block; padding: 8px 0; margin: -8px 0; }
+#pace-landing .pl-ya b { color: var(--focus); font-weight: 500; border-bottom: 1px solid var(--line-2); }
+/* El botón de «Empezar» del Foco (FocusTimer.support.jsx): píldora y serif itálica. El lleno, un sello de
+   lacre verde, como en la app (relieve.css.jsx). */
+#pace-landing .pl-botones { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 14px; }
+#pace-landing .pl-boton { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 9px 26px; border-radius: 999px; font: italic 500 18px/1.2 var(--display); letter-spacing: .01em; text-decoration: none; cursor: pointer; border: 1px solid var(--cta); transition: background-color 180ms, color 180ms; }
+#pace-landing .pl-boton.hueco { background: transparent; color: var(--cta); }
+#pace-landing .pl-boton.lleno, #pace-landing .pl-pie-marca > span { background: var(--cta) linear-gradient(#556E52, #3E5A3A); border-color: #2A3E27; color: #FBF8EF; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(42,62,39,.3), 0 8px 16px -6px rgba(42,62,39,.5); }
+@media (prefers-color-scheme: dark) {
+  #pace-landing .pl-boton.lleno, #pace-landing .pl-pie-marca > span { background: var(--cta) linear-gradient(#93B085, #7F9E72); border-color: #6d8a61; color: #1d1a14; }
+}
+#pace-landing .pl-boton:focus-visible, #pace-landing .pl-idioma:focus-visible, #pace-landing summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#pace-landing .pl-idioma { float: right; margin: 7px 0 0 8px; font: 500 11px/1 var(--ui); letter-spacing: .1em; color: var(--ink-3); background: none; border: 1px solid var(--line-2); border-radius: 999px; padding: 7px 11px; cursor: pointer; }
+#pace-landing .pl-idioma b { color: var(--ink); font-weight: 500; }
+/* Los paisajes de la app (app/paisaje): la lámina es una máscara sobre la tinta, así que vale para claro y oscuro. */
+#pace-landing .pl-lam { position: absolute; left: 50%; width: 100vw; aspect-ratio: 1672 / 941; transform: translateX(-50%); z-index: -1; pointer-events: none; background: var(--tinta); opacity: .62;
+  -webkit-mask: var(--l) center / 100% auto no-repeat; mask: var(--l) center / 100% auto no-repeat; }
+#pace-landing .pl-hoja { background: var(--hoja); border: 1px solid var(--filo); border-radius: 18px; box-shadow: var(--sh); }
+/* La portada: el texto y, debajo, la app en grande, con el molino asomando por detrás de su esquina. En el
+   ordenador, la app a la izquierda y el texto a la derecha, con el molino a su pie (Ez, 23 dic. 2026). */
+#pace-landing .pl-portada { position: relative; isolation: isolate; padding: 24px 0 0; }
+#pace-landing .pl-portada > div:first-child { position: relative; }
+#pace-landing .pl-portada .pl-nota { max-width: 12em; }
+#pace-landing .pl-portada .pl-lam { background: linear-gradient(90deg, transparent 50%, var(--tinta) 74%); }
+#pace-landing .pl-molino { --l: url('/app/paisaje/assets/trigal.webp'); width: 560px; left: auto; right: -62px; transform: none; top: 124px; }
+#pace-landing .pl-foto { position: relative; isolation: isolate; margin: 34px auto 0; max-width: 300px; }
+#pace-landing .pl-foto picture { display: block; border: 1px solid var(--filo); border-radius: 14px; overflow: hidden; background: var(--paper-2); box-shadow: var(--sh); }
+#pace-landing .pl-foto img { display: block; width: 100%; height: auto; }
+/* La línea del día de la app (RitmoLinea.jsx) baja por el margen, cada título es una parada con su glifo
+   y se llena al bajar (`--hecho`, en landing/cara.js). */
+#pace-landing .pl-jornada { position: relative; --x: 9px; }
+#pace-landing .pl-jornada::before, #pace-landing .pl-jornada::after { content: ''; position: absolute; left: var(--x); top: 0; bottom: 0; width: 4px; border-radius: 2px; background: var(--paper-3); }
+#pace-landing .pl-jornada::after { background: color-mix(in srgb, var(--focus) 45%, var(--paper-3)); bottom: auto; height: min(var(--hecho, 0px), 100%); }
+#pace-landing section { position: relative; z-index: 1; padding: 33px 0 30px 38px; }
+/* La línea acaba en la última parada: de ahí para abajo la tapa el papel. */
+#pace-landing .pl-jornada section:last-of-type::before { content: ''; position: absolute; z-index: -1; left: calc(var(--x) - 2px); width: 8px; top: 49px; bottom: 0; background: var(--paper); }
+#pace-landing .pl-gl { display: block; width: 100%; height: 100%; }
+#pace-landing .pl-nodo { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 99px; color: var(--c); background: var(--hoja); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); }
+#pace-landing .pl-parada { position: absolute; left: calc(var(--x) - 12px); top: 37px; width: 28px; height: 28px; padding: 4px; box-shadow: 0 0 0 4px var(--paper); transition: background-color .4s; }
+#pace-landing .pl-parada.hecha { background: color-mix(in srgb, var(--c) 18%, var(--hoja)); border-color: var(--c); }
+#pace-landing .pl-dos > div + div { margin-top: 36px; }
+/* Las cuatro pausas: cada una con su glifo (ActivityBar.jsx) y el paisaje de su biblioteca, ya recortado
+   y en crema a su tamaño (pausa-*.webp): como máscara de la lámina entera se veía a escalones. */
+#pace-landing .pl-pausas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+#pace-landing .pl-pausas > div { position: relative; isolation: isolate; overflow: hidden; border-radius: 16px; min-height: 186px; padding: 14px; color: #FBF8EF; background: var(--c); box-shadow: var(--sh); }
+#pace-landing .pl-pausas > div::after { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--l) 100% 100% / var(--w, 96%) auto no-repeat; }
+#pace-landing .pl-pausas .g { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #FBF8EF; color: var(--c); box-shadow: 0 0 0 3px var(--c), 0 0 0 4px rgba(251,248,239,.55); margin: 3px 0 10px 3px; }
+#pace-landing .pl-pausas svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+#pace-landing .pl-pausas b { display: block; font: italic 500 25px/1 var(--display); }
+#pace-landing .pl-pausas small { display: block; font-size: 13px; line-height: 1.3; margin-top: 3px; max-width: 8.6em; }
+#pace-landing .pl-pausas .r { --w: 84%; --c: #A85E43; --l: url('/premium/pausa-respira.webp'); }
+#pace-landing .pl-pausas .e { --c: #55647A; --l: url('/premium/pausa-estira.webp'); }
+#pace-landing .pl-pausas .m { --c: #7C6038; --l: url('/premium/pausa-mueve.webp'); }
+#pace-landing .pl-pausas .h { --c: #44707E; --l: url('/premium/pausa-agua.webp'); }
+/* Las capturas en mosaico: la carta del lunes grande; a su lado, tu mes y tu año; debajo, la
+   rutina propia y la de Respira. En el móvil, el mismo reparto en seis columnas: cabe en unos
+   700 px en vez de los 1300 de poner la carta a todo lo ancho. */
+#pace-landing .pl-mosaico { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 22px; max-width: 440px; }
+/* Cada captura va en su <picture> (la oscura, para quien ve la página en oscuro): la rejilla sigue viendo la imagen. */
+#pace-landing .pl-mosaico picture { display: contents; }
+#pace-landing .pl-mosaico source { display: none; }
+#pace-landing .pl-mosaico img { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--filo); background: var(--paper-2); box-shadow: var(--sh); }
+#pace-landing .pl-mosaico .pl-grande { grid-column: 1 / span 4; grid-row: 1 / span 2; border-radius: 14px; }
+#pace-landing .pl-mosaico .pl-lado { grid-column: span 2; }
+#pace-landing .pl-mosaico .pl-bajo { grid-column: span 3; }
+/* Gratis y PACE completo, cada uno en su hoja. */
+#pace-landing .pl-hojas .pl-hoja { padding: 24px 18px 14px; }
+#pace-landing .pl-hojas h2 { margin: 0; }
+#pace-landing .pl-hojas .pl-sub { font: italic 400 20px/1.2 var(--display); color: var(--ink-3); margin: 2px 0 14px; }
+#pace-landing .pl-completo { border-color: color-mix(in srgb, var(--premium) 55%, var(--filo)); }
+#pace-landing .pl-completo .pl-sub { color: var(--premium); }
+#pace-landing .pl-filas { list-style: none; margin: 0; padding: 0; }
+#pace-landing .pl-filas li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px dashed var(--line); }
+#pace-landing .pl-filas .pl-nodo { width: 38px; height: 38px; padding: 7px; background: color-mix(in srgb, var(--c) 9%, var(--hoja)); }
+#pace-landing .pl-filas b { display: block; font: italic 500 21px/1.15 var(--display); color: var(--ink); }
+#pace-landing .pl-filas small { display: block; font-size: 14px; line-height: 1.35; color: var(--ink-3); margin-top: 2px; }
 #pace-landing .pl-promesas { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-#pace-landing .pl-promesas li { font: italic 500 clamp(24px, 5.8vw, 30px)/1.25 var(--l-display); color: var(--l-ink); padding-left: 22px; position: relative; }
-#pace-landing .pl-promesas li::before { content: ''; position: absolute; left: 2px; top: .55em; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--l-cta); }
-#pace-landing .pl-preg details { border-bottom: 1px dashed var(--l-line); padding: 12px 0; }
-#pace-landing .pl-preg details:last-of-type { border-bottom: 0; }
-#pace-landing .pl-preg summary { cursor: pointer; font: italic 500 22px/1.3 var(--l-display); color: var(--l-ink); list-style: none; display: flex; align-items: baseline; gap: 12px; }
-#pace-landing .pl-preg summary::-webkit-details-marker { display: none; }
-#pace-landing .pl-preg summary::before { content: '+'; flex: 0 0 14px; font: 400 21px/1 var(--l-ui); color: var(--l-cta); }
-#pace-landing .pl-preg details[open] > summary::before { content: '–'; }
-#pace-landing .pl-preg details p { margin: 8px 0 4px; }
-/* El pie, como en /premium y /beta: la vaca, «Abrir PACE» y los enlaces. */
-#pace-landing .pl-pie { padding: 26px 0 48px; border-top: 1px solid var(--l-line); display: flex; flex-wrap: wrap; align-items: center; gap: 16px 12px; }
-#pace-landing .pl-pie::before { content: ''; width: 61px; height: 40px; flex: 0 0 auto; background: url(/premium/vaca.webp) center / contain no-repeat; }
-#pace-landing .pl-pie nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
-#pace-landing .pl-pie nav a { font: italic 400 18px/1.3 var(--l-display); color: var(--l-ink-2); text-decoration: none; border-bottom: 1px solid var(--l-line-2); }
-@media (min-width: 600px) { #pace-landing .pl-pie nav { margin-left: auto; } }
+#pace-landing .pl-promesas li { font: italic 500 clamp(24px, 5.8vw, 30px)/1.25 var(--display); color: var(--ink); padding-left: 22px; position: relative; }
+#pace-landing .pl-promesas li::before { content: ''; position: absolute; left: 2px; top: .55em; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--cta); }
+#pace-landing details { border-bottom: 1px dashed var(--line); padding: 12px 0; }
+#pace-landing details:last-of-type { border-bottom: 0; }
+#pace-landing summary { cursor: pointer; font: italic 500 22px/1.6 var(--display); color: var(--ink); list-style: none; display: flex; align-items: baseline; gap: 12px; }
+/* Un «+» verde en vez del triángulo del navegador; abierta, «–». Como en /beta. */
+#pace-landing summary::-webkit-details-marker { display: none; }
+#pace-landing summary::before { content: '+'; flex: 0 0 14px; font: 400 21px/1 var(--ui); color: var(--cta); }
+#pace-landing details[open] > summary::before { content: '–'; }
+#pace-landing details p { margin: 8px 0 4px; }
+#pace-landing .pl-cierre { position: relative; isolation: isolate; text-align: center; padding: 33px 0 0; }
+#pace-landing .pl-cierre h2 { margin-bottom: 20px; }
+#pace-landing .pl-cierre .pl-botones { justify-content: center; }
+#pace-landing .pl-cierre .pl-lam { position: relative; --l: url('/app/paisaje/assets/prado-vaca.webp'); -webkit-mask-size: cover; mask-size: cover; -webkit-mask-position: 100% 100%; mask-position: 100% 100%; height: 270px; aspect-ratio: auto; margin-top: -52px; }
+/* El pie, como en /beta: la vaca pequeña con «Abrir PACE» y, al otro lado, los enlaces. */
+#pace-landing footer { padding: 26px 0 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 12px; }
+#pace-landing .pl-pie-marca { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+#pace-landing .pl-pie-marca img { height: 40px; width: auto; display: block; }
+#pace-landing .pl-pie-marca > span { display: inline-flex; align-items: center; min-height: 46px; padding: 9px 26px; border-radius: 999px; font: italic 500 18px/1.2 var(--display); }
+#pace-landing .pl-pie-enlaces { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+#pace-landing .pl-pie-enlaces a { font: italic 400 18px/1.3 var(--display); color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line-2); padding-bottom: 1px; }
+#pace-landing .pl-pie-enlaces a:hover { color: var(--focus); }
+#pace-landing .pl-pie-marca:focus-visible, #pace-landing .pl-pie-enlaces a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+@media (min-width: 600px) {
+  #pace-landing .pl-mosaico { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: center; max-width: 880px; }
+  #pace-landing .pl-mosaico .pl-grande { grid-column: 1; }
+  #pace-landing .pl-mosaico .pl-lado, #pace-landing .pl-mosaico .pl-bajo { grid-column: auto; border-radius: 14px; }
+  #pace-landing .pl-pie-enlaces { margin-left: auto; }
+}
+@media (min-width: 700px) {
+  /* El titular va centrado entre el trigo y el molino, y la lámina sigue a la ventana. */
+  #pace-landing .pl-portada > div:first-child { text-align: center; }
+  #pace-landing h1, #pace-landing .pl-lede { margin-left: auto; margin-right: auto; }
+  #pace-landing .pl-portada .pl-botones { justify-content: center; }
+  #pace-landing .pl-portada .pl-boton { min-height: 44px; padding: 8px 23px; font-size: 17px; }
+  #pace-landing .pl-portada .pl-nota { max-width: none; }
+  #pace-landing .pl-idioma { float: none; position: absolute; right: 0; top: 12px; margin: 0; }
+  #pace-landing .pl-portada .pl-lam { background: var(--tinta); }
+  #pace-landing .pl-portada { --a: min(100vw, 1680px); }
+  #pace-landing .pl-molino { width: calc(var(--a) * 1.04); right: auto; left: 50%; transform: translateX(-50%); top: calc(352px - var(--a) * .29); }
+  #pace-landing .pl-foto { max-width: none; margin-top: 44px; }
+  #pace-landing .pl-pausas { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  #pace-landing .pl-pausas > div { min-height: 196px; }
+  #pace-landing .pl-cierre .pl-lam { height: 47.5vw; margin-top: -8vw; }
+}
 @media (min-width: 900px) {
-  #pace-landing .pl-vaca img { height: 100px; }
-  #pace-landing .pl-ya { max-width: none; }
-  #pace-landing .pl-portada { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 72px; align-items: center; padding: 40px 0 80px; }
-  #pace-landing .pl-foto { max-width: 320px; margin: 40px auto; }
-  #pace-landing main section { padding: 64px 0 60px 88px; }
-  #pace-landing main section::before { left: 31px; }
-  #pace-landing main section::after { left: 23px; top: 79px; width: 17px; height: 17px; }
-  #pace-landing .pl-mods { max-width: 640px; }
-  #pace-landing .pl-mods li { min-height: 54px; }
-  #pace-landing .pl-par { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; max-width: 780px; overflow: visible; margin: 40px 0 0; padding: 0; }
+  #pace-landing .pl-portada { padding-top: 34px; }
+  #pace-landing h1 { max-width: 8.6em; }
+  #pace-landing .pl-lede { max-width: 27em; }
+  #pace-landing .pl-foto { margin: 52px 0 0; }
+  #pace-landing .pl-jornada { --x: 29px; }
+  #pace-landing section { padding: 48px 0 45px 88px; }
+  #pace-landing .pl-parada { width: 42px; height: 42px; padding: 6px; left: calc(var(--x) - 19px); top: 52px; }
+  #pace-landing .pl-jornada section:last-of-type::before { top: 74px; }
   #pace-landing .pl-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; }
   #pace-landing .pl-dos > div + div { margin-top: 0; }
+  #pace-landing .pl-pausas { gap: 20px; margin-top: 30px; }
+  #pace-landing .pl-pausas > div { min-height: 218px; padding: 18px; }
+  #pace-landing .pl-pausas .g { width: 42px; height: 42px; margin: 4px 0 12px 4px; }
+  #pace-landing .pl-pausas svg { width: 28px; height: 28px; }
+  #pace-landing .pl-pausas b { font-size: 31px; }
+  #pace-landing .pl-mosaico { max-width: none; gap: 26px; }
+  #pace-landing .pl-hojas { gap: 28px; }
+  #pace-landing .pl-hojas .pl-hoja { padding: 34px 34px 20px; }
+  #pace-landing .pl-filas li { padding: 14px 0; }
+  #pace-landing .pl-filas b { font-size: 23px; }
+  #pace-landing .pl-cierre { padding-top: 52px; }
+}
+@media (min-width: 960px) {
+  /* Más ancha que el resto de la página: la captura necesita todo el sitio que se le pueda dar para leerse. */
+  #pace-landing .pl-portada { --texto: clamp(340px, 32vw, 440px); --a: clamp(700px, 70vw, 1080px); margin: 0 calc(50% - min(50vw - 24px, 700px)); padding: 44px 0 0;
+    display: grid; grid-template-columns: minmax(0, 1fr) var(--texto); gap: clamp(36px, 4.2vw, 64px); align-items: start; }
+  #pace-landing .pl-portada > div:first-child { grid-column: 2; grid-row: 1; text-align: left; margin-bottom: calc(var(--a) * .27); }
+  #pace-landing .pl-portada .pl-foto { grid-column: 1; grid-row: 1; margin: 0; }
+  /* 7.2em: tres líneas siempre; en dos, la primera se metería debajo de ES·EN. */
+  #pace-landing h1 { font-size: clamp(44px, 4.6vw, 62px); max-width: 7.2em; margin: 0 0 18px; }
+  #pace-landing .pl-lede { margin-left: 0; }
+  #pace-landing .pl-portada .pl-botones { justify-content: flex-start; flex-wrap: nowrap; }
+  #pace-landing .pl-portada .pl-boton { padding: 8px clamp(10px, 4.4vw - 36px, 23px); font-size: clamp(15px, .9vw + 6.2px, 17px); white-space: nowrap; }
+  /* El molino (`--a`, el ancho de su lámina) cuelga del final del texto, midan lo que midan sus líneas: el .124 es el
+     cielo de la lámina, y el .27 de arriba, lo que baja su suelo. El trigo se funde: la app lo dejaría cortado. */
+  #pace-landing .pl-molino { width: var(--a); left: auto; right: -24px; transform: none; top: calc(100% + 10px - var(--a) * .124); }
+  #pace-landing .pl-portada .pl-lam { background: radial-gradient(58% 38% at 82% 41%, var(--tinta) 60%, transparent); }
+}
+@media (min-width: 1140px) {
+  #pace-landing .pl-pausas > div { --w: 112%; }
+  #pace-landing .pl-pausas .r { --w: 108%; }
+  #pace-landing .pl-pausas .e { --w: 100%; }
+  #pace-landing .pl-pausas small { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pace-landing .pl-boton, #pace-landing .pl-parada { transition: none; }
 }
 
   </style>
@@ -1464,106 +1554,161 @@ body:has([data-pace-timer-wrap][data-pace-modo="foco"] [data-pace-dial-running])
 </head>
 <body>
   <!--pace-landing-->
-  <!-- LA LANDING DE LA RAÍZ (estructura C y landing B, larga, Ez, 9 nov. 2026). La ve quien llega por primera vez sin
-       nada guardado (landing/cara.js decide). Los textos son los de /premium, /beta y privacy.html:
-       sin cifras inventadas. Cada texto va en los dos idiomas; el CSS enseña uno. «Abrir PACE»
-       lleva `data-pace-abrir`: abre la app en el sitio, y si el JS fallara, `/?go=inicio` cae en
-       la regla de `?go=` y también abre la app. -->
+  <!-- LA PORTADA, LA LANDING DE LA RAÍZ (estructura C, Ez, 9 nov. 2026). La ve quien llega por primera vez sin
+       nada guardado (landing/cara.js decide) y quien vuelve desde el logo de la app. EL DISEÑO ES EL DE /premium
+       (Ez, 27 dic. 2026: «Sí, el mismo diseño»): la app en grande sobre los paisajes, las cuatro pausas en sus
+       tarjetas de color y la línea del día por el margen. Los textos son los de /premium, /beta y privacy.html:
+       sin cifras inventadas y sin el precio, que vive en /premium. Cada texto va en los dos idiomas; el CSS enseña
+       uno. «Abrir PACE» lleva `data-pace-abrir`: abre la app en el sitio, y si el JS fallara, `/?go=inicio` cae en
+       la regla de `?go=` y también abre la app. Todas las fotos van con `loading="lazy"`: quien ya usa PACE tiene
+       esto escondido en su index.html, y así no las descarga. -->
   <!--email_off-->
   <div id="pace-landing">
-  <div class="pl-marco">
-    <header class="pl-cab">
-      <a class="pl-vaca" href="/?go=inicio" data-pace-abrir><img src="/premium/vaca.webp" alt="PACE" width="91" height="60"></a>
-      <div class="pl-cab-der">
-        <a class="pl-ya" href="/?go=inicio" data-pace-abrir><span lang="es">¿Ya usas PACE? <b>Ábrelo</b></span><span lang="en">Already use PACE? <b>Open it</b></span></a>
-        <button class="pl-idioma" type="button" data-pace-landing-idioma-boton><span lang="es"><b>ES</b> · EN</span><span lang="en">ES · <b>EN</b></span></button>
-      </div>
-    </header>
-    <main>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="pl-g-pausas" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="1.5" fill="currentColor" stroke="none"/><path d="M14 11.3c-3.1-1.7-3.2-5.4 0-7.9 3.2 2.5 3.1 6.2 0 7.9z" transform="rotate(0 14 14)"/><path d="M14 11.3c-3.1-1.7-3.2-5.4 0-7.9 3.2 2.5 3.1 6.2 0 7.9z" transform="rotate(90 14 14)"/><path d="M14 11.3c-3.1-1.7-3.2-5.4 0-7.9 3.2 2.5 3.1 6.2 0 7.9z" transform="rotate(180 14 14)"/><path d="M14 11.3c-3.1-1.7-3.2-5.4 0-7.9 3.2 2.5 3.1 6.2 0 7.9z" transform="rotate(270 14 14)"/><path d="M19.6 8.4l1.2-1.2M19.6 19.6l1.2 1.2M8.4 19.6l-1.2 1.2M8.4 8.4L7.2 7.2" opacity=".35"/></g></symbol>
+    <symbol id="pl-g-ver" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.2c2.9-4.7 6.3-7.2 10-7.2s7.1 2.5 10 7.2c-2.9 4.5-6.3 6.8-10 6.8s-7.1-2.3-10-6.8z"/><circle cx="14" cy="14" r="3.9"/><circle cx="14" cy="14" r="1.3" fill="currentColor" stroke="none"/><path d="M7.6 14.1c1.1-1.7 2.2-2.9 3.5-3.7M20.4 14.1c-1.1-1.7-2.2-2.9-3.5-3.7" opacity=".35"/></g></symbol>
+    <symbol id="pl-g-hojas" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 23v-9.5"/><path d="M14 16.5c-1-4.4-4-6.7-8.8-6.7.3 4.6 3.5 7.2 8.8 6.7z"/><path d="M14 13.5c.4-4.7 3.2-7.7 8.2-8.3.4 5-2.6 8.3-8.2 8.3z" fill="currentColor" fill-opacity=".22"/><path d="M8.2 11.7c1.9.7 3.5 1.8 4.7 3.4M19.3 7.9c-1.9 1.1-3.4 2.6-4.3 4.3" opacity=".35"/><path d="M5 23h18" opacity=".35" stroke-dasharray="1.5 2.5"/></g></symbol>
+    <symbol id="pl-g-piedras" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 20.3c.2-2 3.8-3 8.6-3s8.2 1.1 8.3 3-3.5 2.7-8.5 2.7-8.5-.8-8.4-2.7z"/><path d="M8.3 14.6c.2-1.9 2.7-2.9 6-2.8s5.5 1.1 5.5 2.9-2.4 2.6-5.8 2.6-5.8-.8-5.7-2.7z"/><path d="M10.7 9.5c.1-1.7 1.6-2.7 3.7-2.7s3.5 1 3.5 2.6-1.5 2.4-3.6 2.4-3.7-.7-3.6-2.3z"/><path d="M8.3 20.1c1.1-.7 2.6-1.1 4.3-1.2M10.7 14.3c.7-.6 1.6-.9 2.7-1" opacity=".35"/></g></symbol>
+    <symbol id="pl-g-duda" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18.6v-1.5c0-3.2 5-3.7 5-8 0-2.9-2.2-4.9-5.1-4.9-2.8 0-4.9 1.9-4.9 4.5 0 1.9 1.3 3.2 3 3.2 1.4 0 2.4-.9 2.4-2.2"/><circle cx="14" cy="22.4" r="1.5"/></g></symbol>
+    <symbol id="pl-g-foco" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="9.5" opacity="0.3"/><path d="M14 4.5a9.5 9.5 0 0 1 8.23 4.75"/><circle cx="22.23" cy="9.25" r="1.5" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="pl-g-dia" viewBox="0 0 12 12"><g fill="none" stroke="currentColor" stroke-width="0.62" stroke-linecap="round" stroke-linejoin="round"><rect x="1.2" y="2.2" width="9.6" height="8.6" rx="1.6"/><path d="M1.2 4.9h9.6"/><path d="M3.9 1v2.3M8.1 1v2.3"/></g></symbol>
+    <symbol id="pl-g-libro" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9c-2-1.6-5-2.2-9-2v13c4-.2 7 .4 9 2 2-1.6 5-2.2 9-2V7c-4-.2-7 .4-9 2z"/><path d="M14 9v13"/><path d="M7.8 10.6c1.4 0 2.7.2 3.7.6M7.8 14c1.4 0 2.7.2 3.7.6M20.2 10.6c-1.4 0-2.7.2-3.7.6M20.2 14c-1.4 0-2.7.2-3.7.6" opacity=".35"/></g></symbol>
+    <symbol id="pl-g-agua" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5c-3.6 5.2-7 8.6-7 12.6a7 7 0 0 0 14 0c0-4-3.4-7.4-7-12.6z"/><path d="M10.5 15.5c0 2 1.3 3.6 3 3.9" opacity="0.55"/></g></symbol>
+    <symbol id="pl-g-logros" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8 14l-1 7 5-3 5 3-1-7"/></g></symbol>
+    <symbol id="pl-g-sobre" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.5 6.5L12 13l8.5-6.5"/></g></symbol>
+    <symbol id="pl-g-giro" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="9" opacity=".3"/><path d="M5 14a9 9 0 0 1 13.5-7.790"/><circle cx="18.5" cy="6.21" r="1.5" fill="currentColor" stroke="none"/><path d="M23 14a9 9 0 0 1-13.5 7.790"/><circle cx="9.5" cy="21.790" r="1.5" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="pl-g-datos" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 6-6"/></g></symbol>
+    <symbol id="pl-g-lapiz" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21l1.1-4.3L18.9 5.9a1.7 1.7 0 0 1 2.4 0l.8.8a1.7 1.7 0 0 1 0 2.4L11.3 19.9z"/><path d="M17 7.8l3.2 3.2"/><path d="M5 23h18" opacity=".35" stroke-dasharray="1.5 2.5"/></g></symbol>
+    <symbol id="pl-g-loto" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 20.5c-2.9-2.5-3.9-5.2-3.9-7.6s1.5-5 3.9-6.9c2.4 1.9 3.9 4.5 3.9 6.9s-1 5.1-3.9 7.6z"/><path d="M10.2 12.2c-1.9-.8-3.7-1-5.4-.6.3 4.7 3.6 8.5 9.2 8.9 5.6-.4 8.9-4.2 9.2-8.9-1.7-.4-3.5-.2-5.4.6"/><path d="M14 17.5v-5" opacity=".35"/><path d="M5 23h18" opacity=".35" stroke-dasharray="1.5 2.5"/></g></symbol>
+    <symbol id="pl-g-respira" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5v9"/><path d="M14 10.5c-1.2 0-2.2-.4-3-1.2 M14 10.5c1.2 0 2.2-.4 3-1.2"/><path d="M11 10.2c-2.2.3-4.2 1.4-5.3 3.3-1.3 2.2-1.4 5-.6 7.6.5 1.6 1.6 2.7 3.1 2.8 1.4.1 2.4-.8 2.8-2.2.6-2.1.8-4.6.8-7.1 0-1.7-.1-3.2-.8-4.4z"/><path d="M17 10.2c2.2.3 4.2 1.4 5.3 3.3 1.3 2.2 1.4 5 .6 7.6-.5 1.6-1.6 2.7-3.1 2.8-1.4.1-2.4-.8-2.8-2.2-.6-2.1-.8-4.6-.8-7.1 0-1.7.1-3.2.8-4.4z"/></g></symbol>
+    <symbol id="pl-g-estira" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21c3-8 7-12 10-12s7 4 10 12"/><circle cx="14" cy="7.5" r="1.6"/><path d="M4 22h20" opacity="0.35" stroke-dasharray="1.5 2.5"/></g></symbol>
+    <symbol id="pl-g-mueve" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="2.2" height="8" rx="0.6"/><rect x="5.6" y="8" width="2.4" height="12" rx="0.6"/><path d="M8 14h12"/><rect x="20" y="8" width="2.4" height="12" rx="0.6"/><rect x="22.8" y="10" width="2.2" height="8" rx="0.6"/></g></symbol>
+  </svg>
+  <main class="pl-marco">
       <div class="pl-portada">
         <div>
-          <h1><span lang="es">Pausas activas para quien trabaja sentado.</span><span lang="en">Active breaks for people who work at a desk.</span></h1>
+          <button class="pl-idioma" type="button" data-pace-landing-idioma-boton><span lang="es"><b>ES</b> · EN</span><span lang="en">ES · <b>EN</b></span></button>
+          <h1><span lang="es">Pausas&nbsp;activas para quien trabaja sentado.</span><span lang="en">Active breaks for people who work at a desk.</span></h1>
           <p class="pl-lede"><span lang="es">Foco, respiración, movilidad y agua, a tu ritmo. Sin cuenta, sin anuncios, sin rastreo: lo tuyo se queda en tu equipo.</span><span lang="en">Focus, breathing, mobility and water. At your pace. No account, ads or tracking. Your data stays on your device.</span></p>
-          <a class="pl-boton" href="/?go=inicio" data-pace-abrir><span lang="es">Abrir PACE, es gratis</span><span lang="en">Open PACE, it is free</span></a>
+          <div class="pl-botones"><a class="pl-boton lleno" href="/?go=inicio" data-pace-abrir><span lang="es">Abrir PACE, es gratis</span><span lang="en">Open PACE, it is free</span></a><a class="pl-boton hueco" href="/premium/"><span lang="es">Ver PACE completo</span><span lang="en">See PACE Complete</span></a></div>
+          <p class="pl-nota"><a class="pl-ya" href="/?go=inicio" data-pace-abrir><span lang="es">¿Ya usas PACE? <b>Ábrelo</b></span><span lang="en">Already use PACE? <b>Open it</b></span></a></p>
+          <div class="pl-lam pl-molino" aria-hidden="true"></div>
         </div>
         <div class="pl-foto">
-          <picture><source media="(prefers-color-scheme: dark)" srcset="/beta/jornada-es-oscuro.webp"><img lang="es" src="/beta/jornada-es.webp" alt="Tu jornada en PACE: el aro del Foco y las pausas del día" width="540" height="960" loading="lazy"></picture>
-          <picture><source media="(prefers-color-scheme: dark)" srcset="/beta/jornada-en-oscuro.webp"><img lang="en" src="/beta/jornada-en.webp" alt="Your workday in PACE: the Focus ring and the breaks of the day" width="540" height="960" loading="lazy"></picture>
+          <picture lang="es">
+            <source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="/premium/app-movil-es-oscuro.webp" width="720" height="1200">
+            <source media="(max-width: 520px)" srcset="/premium/app-movil-es-claro.webp" width="720" height="1200">
+            <source media="(prefers-color-scheme: dark)" srcset="/premium/app-escritorio-es-oscuro.webp" width="1800" height="1125">
+            <img lang="es" src="/premium/app-escritorio-es-claro.webp" alt="La pantalla de PACE: el aro del Foco y el día de «A tu ritmo»" width="1800" height="1125" loading="lazy">
+          </picture>
+          <picture lang="en">
+            <source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="/premium/app-movil-en-oscuro.webp" width="720" height="1200">
+            <source media="(max-width: 520px)" srcset="/premium/app-movil-en-claro.webp" width="720" height="1200">
+            <source media="(prefers-color-scheme: dark)" srcset="/premium/app-escritorio-en-oscuro.webp" width="1800" height="1125">
+            <img lang="en" src="/premium/app-escritorio-en-claro.webp" alt="The PACE screen: the Focus ring and the «At your pace» day" width="1800" height="1125" loading="lazy">
+          </picture>
         </div>
       </div>
-      <section>
-        <h2><span lang="es">El Foco y cuatro maneras de parar</span><span lang="en">Focus, and four ways to take a break</span></h2>
-        <ul class="pl-mods">
-          <li><b><i style="background:var(--l-focus)"></i><span lang="es">Foco</span><span lang="en">Focus</span></b><span><span lang="es">Pomodoro, pausas y aviso</span><span lang="en">Pomodoro, breaks and reminders</span></span></li>
-          <li><b><i style="background:var(--l-breathe)"></i><span lang="es">Respira</span><span lang="en">Breathe</span></b><span><span lang="es">técnicas guiadas, con voz</span><span lang="en">guided techniques, with voice</span></span></li>
-          <li><b><i style="background:var(--l-move)"></i><span lang="es">Mueve</span><span lang="en">Move</span></b><span><span lang="es">rutinas de pie</span><span lang="en">standing routines</span></span></li>
-          <li><b><i style="background:var(--l-extra)"></i><span lang="es">Estira</span><span lang="en">Stretch</span></b><span><span lang="es">movilidad</span><span lang="en">mobility</span></span></li>
-          <li><b><i style="background:var(--l-water)"></i><span lang="es">Hidrátate</span><span lang="en">Hydrate</span></b><span><span lang="es">tus vasos del día</span><span lang="en">your daily water log</span></span></li>
-        </ul>
-        <div class="pl-par">
-          <figure><picture><source media="(prefers-color-scheme: dark)" srcset="/beta/respira-es-oscuro.webp"><img lang="es" src="/beta/respira-es.webp" alt="Respira: una técnica guiada, con voz" width="540" height="960" loading="lazy"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="/beta/respira-en-oscuro.webp"><img lang="en" src="/beta/respira-en.webp" alt="Breathe: a guided technique with voice cues" width="540" height="960" loading="lazy"></picture></figure>
-          <figure><picture><source media="(prefers-color-scheme: dark)" srcset="/beta/logros-es-oscuro.webp"><img lang="es" src="/beta/logros-es.webp" alt="Los logros: sellos de cuaderno de campo, sin rachas que castigan" width="540" height="960" loading="lazy"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="/beta/logros-en-oscuro.webp"><img lang="en" src="/beta/logros-en.webp" alt="Achievements: field-notebook stamps, no streaks that punish you" width="540" height="960" loading="lazy"></picture></figure>
-        </div>
-      </section>
-      <!-- LA LANDING LARGA, «como /premium» (B, Ez, 9 nov. 2026): las capturas de PACE completo, las
-           tres cosas que no van a cambiar y las preguntas, con los textos de /premium. -->
-      <section>
-        <h2><span lang="es">Así se ve PACE completo</span><span lang="en">A look at PACE Complete</span></h2>
-        <div class="pl-par">
-          <figure><picture><source media="(prefers-color-scheme: dark)" srcset="/premium/carta-es-oscuro.webp"><img lang="es" src="/premium/carta-es.webp" alt="La carta del lunes: lo que te ayudó, las pausas hechas y los cambios de la semana" width="540" height="960" loading="lazy"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="/premium/carta-en-oscuro.webp"><img lang="en" src="/premium/carta-en.webp" alt="The Monday letter: what helped you, the breaks you did and the week’s changes" width="540" height="960" loading="lazy"></picture></figure>
-          <figure><picture><source media="(prefers-color-scheme: dark)" srcset="/premium/mes-es-oscuro.webp"><img lang="es" src="/premium/mes-es.webp" alt="Tu mes en Estadísticas: cada día que practicaste" width="540" height="960" loading="lazy"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="/premium/mes-en-oscuro.webp"><img lang="en" src="/premium/mes-en.webp" alt="Your month in Stats: every day you practiced" width="540" height="960" loading="lazy"></picture></figure>
-        </div>
-      </section>
-      <section>
-        <h2><span lang="es">Tres cosas que no van a cambiar</span><span lang="en">Three things that will not change</span></h2>
-        <ul class="pl-promesas">
-          <li><span lang="es">Lo que hoy es gratis, sigue gratis.</span><span lang="en">What is free today stays free.</span></li>
-          <li><span lang="es">Lo que compras no se quita.</span><span lang="en">What you buy is not taken away.</span></li>
-          <li><span lang="es">Si un día sube el precio, el tuyo no.</span><span lang="en">If the price goes up one day, yours does not.</span></li>
-        </ul>
-      </section>
-      <section class="pl-preg">
-        <h2><span lang="es">Preguntas</span><span lang="en">Questions</span></h2>
-        <details><summary><span lang="es">¿Necesito una cuenta?</span><span lang="en">Do I need an account?</span></summary><p><span lang="es">No. PACE no tiene cuentas. Al comprar recibes un código que abre PACE completo en tu navegador.</span><span lang="en">No. PACE has no accounts. When you buy, you get a code that unlocks PACE Complete in your browser.</span></p></details>
-        <details><summary><span lang="es">¿Qué pasa con mis datos?</span><span lang="en">What happens to my data?</span></summary><p><span lang="es">Se quedan en tu equipo. Ni la compra ni el código mandan tu práctica a ningún sitio.</span><span lang="en">Your data stays on your device. Buying PACE Complete or activating a code doesn’t upload your activity history.</span></p></details>
-        <details><summary><span lang="es">¿Sirve en Android y en iPhone?</span><span lang="en">Does it work on Android and iPhone?</span></summary><p><span lang="es">Las apps están en prueba cerrada en Google Play y en TestFlight.</span><span lang="en">The apps are in closed testing on Google Play and TestFlight.</span> <a href="/beta/"><span lang="es">Cómo unirte</span><span lang="en">How to join</span></a>.</p></details>
-        <details><summary><span lang="es">¿Puedo devolverlo?</span><span lang="en">Can I get a refund?</span></summary><p><span lang="es">Sí, en los 14 días siguientes, sin preguntas. Escríbenos y lo devolvemos.</span><span lang="en">Yes. Contact us within 14 days of purchase for a refund. No reason needed.</span></p></details>
-      </section>
-      <section class="pl-dos">
-        <div>
-          <h2><span lang="es">Gratis, y lo seguirá siendo</span><span lang="en">Free, and it will stay free</span></h2>
-          <p><span lang="es">El Foco entero, «A tu ritmo» cada día, las rutinas de siempre, Hidrátate y los logros.</span><span lang="en">All of Focus, «At your pace» every day, the everyday routines, Hydrate and the achievements.</span></p>
-        </div>
-        <div>
-          <h2><span lang="es">PACE completo</span><span lang="en">PACE Complete</span></h2>
-          <p><span lang="es">Para cuando quieras más: las rutinas más profundas, pausas que cambian de un día a otro, tus propias rutinas y una semana a tu medida.</span><span lang="en">For when you want more: the deeper routines, breaks that change from day to day, your own routines and a week tailored to you.</span></p>
-          <a class="pl-boton hueco" href="/premium/"><span lang="es">Ver PACE completo</span><span lang="en">See PACE Complete</span></a>
-        </div>
-      </section>
-      <section class="pl-dos">
-        <div>
-          <h2><span lang="es">Tu calendario, si tú lo pides</span><span lang="en">Your calendar, if you ask</span></h2>
-          <!-- Leer las reuniones, en la web, pide las altas de Google y Microsoft (docs/CALENDARIO_ALTAS.md); hasta
-               entonces la frase dice dónde funciona ya: en las apps, con el calendario del móvil (Ez, 10A del 23 nov. 2026). -->
-          <p><span lang="es">Con «Al calendario», PACE añade tu día de «A tu ritmo» a tu calendario, como libre y privado. En Android y en el iPhone, si se lo pides, mira a qué horas estás ocupado hoy y coloca tus pausas alrededor; solo guarda esas horas, en tu dispositivo. Nada de tu calendario pasa por un servidor de PACE.</span><span lang="en">With «To calendar», PACE adds your «At your pace» day to your calendar, as free and private. On Android and iPhone, if you ask, it checks when you are busy today and places your breaks around it; it only keeps those times, on your device. Nothing from your calendar goes through a PACE server.</span> <a href="/privacy"><span lang="es">Privacidad</span><span lang="en">Privacy</span></a>.</p>
-        </div>
-        <div>
-          <h2><span lang="es">Android e iPhone</span><span lang="en">Android and iPhone</span></h2>
-          <p><span lang="es">PACE está en prueba cerrada en Google Play y en TestFlight.</span><span lang="en">PACE is in closed testing on Google Play and TestFlight.</span> <a href="/beta/"><span lang="es">Cómo unirte</span><span lang="en">How to join</span></a>.</p>
-        </div>
-      </section>
-    </main>
-    <footer class="pl-pie">
-      <a class="pl-boton" href="/?go=inicio" data-pace-abrir><span lang="es">Abrir PACE</span><span lang="en">Open PACE</span></a>
-      <nav aria-label="PACE">
-        <a href="/privacy"><span lang="es">Privacidad</span><span lang="en">Privacy</span></a>
-        <a href="/safety"><span lang="es">Seguridad</span><span lang="en">Safety</span></a>
-        <a href="/premium/"><span lang="es">PACE completo</span><span lang="en">PACE Complete</span></a>
-        <a href="/beta/"><span lang="es">Android e iPhone</span><span lang="en">Android and iPhone</span></a>
-        <a href="mailto:hola.ezradesign@gmail.com"><span lang="es">Contacto</span><span lang="en">Contact</span></a>
-      </nav>
-    </footer>
-  </div>
+
+      <div class="pl-jornada">
+        <section>
+          <span class="pl-nodo pl-parada" style="--c:var(--focus)" aria-hidden="true"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-pausas"/></svg></span>
+          <h2><span lang="es">El Foco y cuatro maneras de parar</span><span lang="en">Focus, and four ways to take a break</span></h2>
+          <div class="pl-pausas">
+            <div class="r"><span class="g"><svg viewBox="0 0 28 28" aria-hidden="true"><use href="#pl-g-respira"/></svg></span><b><span lang="es">Respira</span><span lang="en">Breathe</span></b><small><span lang="es">técnicas guiadas, con voz</span><span lang="en">voice-guided techniques</span></small></div>
+            <div class="e"><span class="g"><svg viewBox="0 0 28 28" aria-hidden="true"><use href="#pl-g-estira"/></svg></span><b><span lang="es">Estira</span><span lang="en">Stretch</span></b><small><span lang="es">movilidad</span><span lang="en">mobility</span></small></div>
+            <div class="m"><span class="g"><svg viewBox="0 0 28 28" aria-hidden="true"><use href="#pl-g-mueve"/></svg></span><b><span lang="es">Mueve</span><span lang="en">Move</span></b><small><span lang="es">rutinas de pie</span><span lang="en">standing routines</span></small></div>
+            <div class="h"><span class="g"><svg viewBox="0 0 28 28" aria-hidden="true"><use href="#pl-g-agua"/></svg></span><b><span lang="es">Hidrátate</span><span lang="en">Hydrate</span></b><small><span lang="es">tus vasos del día</span><span lang="en">your daily water log</span></small></div>
+          </div>
+        </section>
+
+        <section class="pl-dos pl-hojas">
+          <span class="pl-nodo pl-parada" style="--c:var(--focus)" aria-hidden="true"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-hojas"/></svg></span>
+          <div class="pl-hoja">
+            <h2><span lang="es">Gratis</span><span lang="en">Free</span></h2>
+            <p class="pl-sub"><span lang="es">y lo seguirá siendo</span><span lang="en">and it will stay free</span></p>
+            <ul class="pl-filas">
+            <li style="--c:var(--focus)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-foco"/></svg></span><span><b><span lang="es">El Foco entero</span><span lang="en">All Focus features</span></b><small><span lang="es">Pomodoro, pausas y aviso</span><span lang="en">Pomodoro, breaks and reminders</span></small></span></li>
+            <li style="--c:var(--focus)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-dia"/></svg></span><span><b><span lang="es">«A tu ritmo», cada día</span><span lang="en">«At your pace», every day</span></b><small><span lang="es">tu día con sus pausas</span><span lang="en">your day with its breaks</span></small></span></li>
+            <li style="--c:var(--move)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-libro"/></svg></span><span><b><span lang="es">35 rutinas</span><span lang="en">35 routines</span></b><small><span lang="es">de Respira, Mueve y Estira</span><span lang="en">from Breathe, Move and Stretch</span></small></span></li>
+            <li style="--c:var(--hydrate)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-agua"/></svg></span><span><b><span lang="es">Hidrátate</span><span lang="en">Hydrate</span></b><small><span lang="es">tus vasos del día</span><span lang="en">your daily water log</span></small></span></li>
+            <li style="--c:var(--breathe)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-logros"/></svg></span><span><b><span lang="es">Logros, hoy y la semana</span><span lang="en">Achievements, your day and your week</span></b><small><span lang="es">tus sellos y tus estadísticas</span><span lang="en">your stamps and your stats</span></small></span></li>
+            </ul>
+          </div>
+          <div class="pl-hoja pl-completo">
+            <h2><span lang="es">PACE completo</span><span lang="en">PACE Complete</span></h2>
+            <p class="pl-sub"><span lang="es">para cuando quieras más</span><span lang="en">for when you want more</span></p>
+            <ul class="pl-filas">
+            <li style="--c:var(--breathe)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-sobre"/></svg></span><span><b><span lang="es">Una semana a tu medida</span><span lang="en">A week tailored to you</span></b><small><span lang="es">PACE la aprende y te lo cuenta cada lunes, en una carta</span><span lang="en">PACE learns it and tells you every Monday, in a letter</span></small></span></li>
+            <li style="--c:var(--extra)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-giro"/></svg></span><span><b><span lang="es">Pausas que cambian de un día a otro</span><span lang="en">Breaks that change from day to day</span></b><small><span lang="es">sin tener que elegirlas</span><span lang="en">without having to pick them</span></small></span></li>
+            <li style="--c:var(--focus)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-datos"/></svg></span><span><b><span lang="es">Tu mes, tu año y qué te ayuda</span><span lang="en">Your month, your year and what helps</span></b><small><span lang="es">en tus estadísticas</span><span lang="en">in your stats</span></small></span></li>
+            <li style="--c:var(--move)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-lapiz"/></svg></span><span><b><span lang="es">Tus propias rutinas</span><span lang="en">Your own routines</span></b><small><span lang="es">con el catálogo</span><span lang="en">from the catalog</span></small></span></li>
+            <li style="--c:var(--breathe)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-loto"/></svg></span><span><b><span lang="es">Las rutinas más profundas</span><span lang="en">More in-depth routines</span></b><small><span lang="es">de Respira, Mueve y Estira</span><span lang="en">from Breathe, Move and Stretch</span></small></span></li>
+            </ul>
+          </div>
+        </section>
+
+        <section>
+          <span class="pl-nodo pl-parada" style="--c:var(--premium)" aria-hidden="true"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-ver"/></svg></span>
+          <h2><span lang="es">Así se ve PACE completo</span><span lang="en">A look at PACE Complete</span></h2>
+          <div class="pl-mosaico">
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/carta-es-oscuro.webp"><img class="pl-grande" lang="es" src="/premium/carta-es.webp" alt="La carta del lunes: lo que te ayudó, las pausas hechas y los cambios de la semana" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/carta-en-oscuro.webp"><img class="pl-grande" lang="en" src="/premium/carta-en.webp" alt="The Monday letter: what helped you, the breaks you did and the week’s changes" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/mes-es-oscuro.webp"><img class="pl-lado" lang="es" src="/premium/mes-es.webp" alt="Tu mes en Estadísticas: cada día que practicaste" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/mes-en-oscuro.webp"><img class="pl-lado" lang="en" src="/premium/mes-en.webp" alt="Your month in Stats: every day you practiced" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/ano-es-oscuro.webp"><img class="pl-lado" lang="es" src="/premium/ano-es.webp" alt="Tu año en Estadísticas: los meses y sus días" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/ano-en-oscuro.webp"><img class="pl-lado" lang="en" src="/premium/ano-en.webp" alt="Your year in Stats: the months and their days" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/rutina-propia-es-oscuro.webp"><img class="pl-bajo" lang="es" src="/premium/rutina-propia-es.webp" alt="Una rutina propia en el constructor: sus ejercicios, el orden y el tiempo" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/rutina-propia-en-oscuro.webp"><img class="pl-bajo" lang="en" src="/premium/rutina-propia-en.webp" alt="A routine of your own in the builder: its exercises, order and time" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/respira-honda-es-oscuro.webp"><img class="pl-bajo" lang="es" src="/premium/respira-honda-es.webp" alt="Nadi Shodhana, una rutina profunda de Respira, en marcha" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/respira-honda-en-oscuro.webp"><img class="pl-bajo" lang="en" src="/premium/respira-honda-en.webp" alt="Nadi Shodhana, one of the deeper Breathe routines, under way" width="540" height="960" loading="lazy"></picture>
+          </div>
+        </section>
+
+        <section class="pl-dos">
+          <span class="pl-nodo pl-parada" style="--c:var(--extra)" aria-hidden="true"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-piedras"/></svg></span>
+          <div>
+            <h2><span lang="es">Tres cosas que no van a cambiar</span><span lang="en">Three things that will not change</span></h2>
+            <ul class="pl-promesas">
+              <li><span lang="es">Lo que hoy es gratis, sigue gratis.</span><span lang="en">What is free today stays free.</span></li>
+              <li><span lang="es">Lo que compras no se quita.</span><span lang="en">What you buy is not taken away.</span></li>
+              <li><span lang="es">Si un día sube el precio, el tuyo no.</span><span lang="en">If the price goes up one day, yours does not.</span></li>
+            </ul>
+          </div>
+          <div>
+            <h2><span lang="es">Tu calendario, si tú lo pides</span><span lang="en">Your calendar, if you ask</span></h2>
+            <!-- Leer las reuniones, en la web, pide las altas de Google y Microsoft (docs/CALENDARIO_ALTAS.md); hasta
+                 entonces la frase dice dónde funciona ya: en las apps, con el calendario del móvil (Ez, 10A del 23 nov. 2026). -->
+            <p><span lang="es">Con «Al calendario», PACE añade tu día de «A tu ritmo» a tu calendario, como libre y privado. En Android y en el iPhone, si se lo pides, mira a qué horas estás ocupado hoy y coloca tus pausas alrededor; solo guarda esas horas, en tu dispositivo. Nada de tu calendario pasa por un servidor de PACE.</span><span lang="en">With «To calendar», PACE adds your «At your pace» day to your calendar, as free and private. On Android and iPhone, if you ask, it checks when you are busy today and places your breaks around it; it only keeps those times, on your device. Nothing from your calendar goes through a PACE server.</span> <a href="/privacy"><span lang="es">Privacidad</span><span lang="en">Privacy</span></a>.</p>
+          </div>
+        </section>
+
+        <section class="pl-preg">
+          <span class="pl-nodo pl-parada" style="--c:var(--focus)" aria-hidden="true"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-duda"/></svg></span>
+          <h2><span lang="es">Preguntas</span><span lang="en">Questions</span></h2>
+          <details><summary><span lang="es">¿Necesito una cuenta?</span><span lang="en">Do I need an account?</span></summary><p><span lang="es">No. PACE no tiene cuentas. Al comprar recibes un código que abre PACE completo en tu navegador.</span><span lang="en">No. PACE has no accounts. When you buy, you get a code that unlocks PACE Complete in your browser.</span></p></details>
+          <details><summary><span lang="es">¿Qué pasa con mis datos?</span><span lang="en">What happens to my data?</span></summary><p><span lang="es">Se quedan en tu equipo. Ni la compra ni el código mandan tu práctica a ningún sitio.</span><span lang="en">Your data stays on your device. Buying PACE Complete or activating a code doesn’t upload your activity history.</span></p></details>
+          <details><summary><span lang="es">¿Sirve en Android y en iPhone?</span><span lang="en">Does it work on Android and iPhone?</span></summary><p><span lang="es">Las apps están en prueba cerrada en Google Play y en TestFlight.</span><span lang="en">The apps are in closed testing on Google Play and TestFlight.</span> <a href="/beta/"><span lang="es">Cómo unirte</span><span lang="en">How to join</span></a>.</p></details>
+          <details><summary><span lang="es">¿Puedo devolverlo?</span><span lang="en">Can I get a refund?</span></summary><p><span lang="es">Sí, en los 14 días siguientes, sin preguntas. Lo pides <a href="/desistir/">aquí</a> y te lo devolvemos.</span><span lang="en">Yes, within 14 days of purchase, no reason needed. Ask for it <a href="/desistir/">here</a> and we return your money.</span></p></details>
+        </section>
+      </div>
+
+      <div class="pl-cierre">
+        <h2><span lang="es">Tu próxima pausa, a tu ritmo</span><span lang="en">Your next break, at your pace</span></h2>
+        <div class="pl-botones"><a class="pl-boton lleno" href="/?go=inicio" data-pace-abrir><span lang="es">Abrir PACE, es gratis</span><span lang="en">Open PACE, it is free</span></a><a class="pl-boton hueco" href="/premium/"><span lang="es">Ver PACE completo</span><span lang="en">See PACE Complete</span></a></div>
+        <div class="pl-lam" aria-hidden="true"></div>
+      </div>
+      <footer>
+        <a class="pl-pie-marca" href="/?go=inicio" data-pace-abrir><img src="/premium/vaca.webp" alt="" width="91" height="60" loading="lazy"><span><span lang="es">Abrir PACE</span><span lang="en">Open PACE</span></span></a>
+        <nav class="pl-pie-enlaces" aria-label="PACE">
+          <a href="/privacy"><span lang="es">Privacidad</span><span lang="en">Privacy</span></a>
+          <a href="/safety"><span lang="es">Seguridad</span><span lang="en">Safety</span></a>
+          <a href="/premium/"><span lang="es">PACE completo</span><span lang="en">PACE Complete</span></a>
+          <a href="/beta/"><span lang="es">Android e iPhone</span><span lang="en">Android and iPhone</span></a>
+          <a href="mailto:hola.ezradesign@gmail.com"><span lang="es">Contacto</span><span lang="en">Contact</span></a>
+        </nav>
+      </footer>
+  </main>
   </div>
   <!--/email_off-->
 
@@ -8041,7 +8186,7 @@ const LS_KEY = 'pace.state.v2';
 
 
 
-const PACE_VERSION = 'v0.232.0';
+const PACE_VERSION = 'v0.233.0';
 
 
 

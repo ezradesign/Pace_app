@@ -44,7 +44,7 @@ test('lleva a la portada, recargar se queda en ella y «Abrir PACE» devuelve lo
   await irALaPortada(page);
   await page.reload();
   await expect(page.locator('#pace-landing h1')).toBeVisible();
-  await page.locator('.pl-portada [data-pace-abrir]').click();
+  await page.locator('.pl-portada .pl-boton[data-pace-abrir]').click();
   await expect(page.locator('[data-pace-dial-number]')).toBeVisible();
   expect(await page.evaluate(() => location.hash)).toBe('');
   expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).firstSeen, CLAVE_ESTADO)).toEqual(antes);
@@ -100,7 +100,7 @@ test('con un Foco en marcha lo dice, y al volver sigue contando', async ({ page,
   await expect(page.locator(AVISO)).toHaveAttribute('data-pace-portada-aviso', 'foco');
   await boton(page, 'Ir a la portada').click();
   await expect(page.locator('#pace-landing h1')).toBeVisible();
-  await page.locator('.pl-portada [data-pace-abrir]').click();
+  await page.locator('.pl-portada .pl-boton[data-pace-abrir]').click();
   await expect(page.locator('[data-pace-dial-number]')).toBeVisible();
   await expect.poll(() => page.evaluate(() => paceEnSesion() && paceFocoEmpezado())).toBe(true);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pace.timer.v1')).endsAt)).toBe(fin);
