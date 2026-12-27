@@ -158,7 +158,7 @@ test('«Abrir PACE» abre la app en el sitio, sin recargar, y deja la marca', as
   await page.goto(RUTA_ARTEFACTO);
   await expect(page.locator('#pace-landing h1')).toBeVisible();
   await page.evaluate(() => { window.__sinRecargar = true; });
-  await page.locator('.pl-portada [data-pace-abrir]').click();
+  await page.locator('.pl-portada .pl-boton[data-pace-abrir]').click();
   await expect(page.locator('[data-pace-onb-comenzar], [data-pace-dial-number]').first()).toBeVisible();
   await expect(page.locator('#pace-landing')).toBeHidden();
   expect(await page.evaluate(() => [window.__sinRecargar, location.pathname + location.search, localStorage.getItem('pace-cara')]))

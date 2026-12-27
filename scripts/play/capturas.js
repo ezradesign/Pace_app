@@ -7,7 +7,7 @@
  *   - docs/launch/google-play/capturas-sin-marco/<idioma>/N-nombre.png, la pantalla tal cual;
  *   - docs/launch/google-play/capturas/<idioma>/N-nombre.png, la misma con su título encima
  *     (la serif recta de los títulos, sin cursiva: Ez, 20 oct. 2026).
- * Con `--beta`, solo las tres que enseñan /beta y la landing (jornada, respira y logros), en
+ * Con `--beta`, solo las tres que enseña /beta (jornada, respira y logros), en
  * beta/<nombre>-<idioma>.webp a 540 × 960; con `--beta-oscuro`, las mismas con la app y el marco en
  * oscuro, en beta/<nombre>-<idioma>-oscuro.webp, para quien ve la web en oscuro (Ez, 10 nov. 2026).
  * Son de un día en que el paisaje es el de la vaca, como la portada de /premium (capturas-portada.js).

@@ -1,6 +1,6 @@
 # PACE · Estado
 
-**Versión:** v0.232.0 · 26 dic. 2026 (los arreglos de la auditoría: los 14 días empiezan también sin pausa y /premium los cuenta). La 0.231.0, del mismo día, trajo los 14 días de PACE completo, que se ven cuando la web venda. La 0.230.0, del 24 dic. (la barra lateral con un paisaje arriba, uno distinto cada día; la «D arriba» de Ez). El mismo día entraron la 0.229.0 (el logo lleva a la portada en la web), la 0.228.0 (el pomodoro mide siempre lo mismo) y la 0.227.0 (la miniventana, con el paisaje de la hora). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
+**Versión:** v0.233.0 · 27 dic. 2026 (la portada, con el diseño de la página de venta). La 0.232.0, del 26 dic. (los arreglos de la auditoría: los 14 días empiezan también sin pausa y /premium los cuenta). La 0.231.0, del mismo día, trajo los 14 días de PACE completo, que se ven cuando la web venda. La 0.230.0, del 24 dic. (la barra lateral con un paisaje arriba, uno distinto cada día; la «D arriba» de Ez). El mismo día entraron la 0.229.0 (el logo lleva a la portada en la web), la 0.228.0 (el pomodoro mide siempre lo mismo) y la 0.227.0 (la miniventana, con el paisaje de la hora). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
 romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 
 ## Dirección (Ez, 22 dic.): escritorio y web
@@ -31,6 +31,7 @@ prueba funciona entero.
 
 **Los 14 días de prueba están en `main`** (0.231.0, PR #37, 26 dic.). No se notan hasta que la web venda.
 La 0.232.0 (PR #38, rama `claude/arreglos-auditoria-26dic`) los empieza también sin pausa a los tres días y los cuenta en /premium; lleva además dos fallos de la segunda auditoría (el botón tapado con «reducir movimiento» y la pausa abierta tarde). Espera su «júntalo». El reparto gratis/PACE completo se queda como está (Ez, 26 dic.).
+La 0.233.0 (rama `claude/portada-nueva-27dic`, encima de esa) pone en la portada el diseño de /premium: espera que Ez la vea y su «júntalo».
 
 **Para vender en la web** (paso a paso, en `docs/traspaso/LEEME.md`): el código de compra por
 correo y `/desistir` ya funcionan (26 dic.). Falta: 1) que Ez diga si se abre la lista «Avísame», y con qué nombre; 2) el modo real de Stripe. El día que se pegue su enlace en `PACE_TIENDA_WEB.enlaces.vida` y en `ENLACE_VIDA` de

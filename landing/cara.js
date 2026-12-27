@@ -134,6 +134,24 @@
     ponerIdioma(otro);
   });
 
+  /* La línea del margen se llena según se baja, como en /premium, y la parada pasada se queda hecha. */
+  document.addEventListener('DOMContentLoaded', function () {
+    var jornada = document.querySelector('#pace-landing .pl-jornada'), pedido = 0;
+    if (!jornada) return;
+    var paradas = [].slice.call(jornada.querySelectorAll('.pl-parada'));
+    function avanzar() {
+      pedido = 0;
+      if (window.PACE_CARA !== 'landing') return;
+      var corte = innerHeight * 0.6;
+      jornada.style.setProperty('--hecho', Math.max(0, corte - jornada.getBoundingClientRect().top) + 'px');
+      paradas.forEach(function (p) { p.classList.toggle('hecha', p.getBoundingClientRect().top < corte); });
+    }
+    function pedir() { if (!pedido && window.PACE_CARA === 'landing') pedido = requestAnimationFrame(avanzar); }
+    window.addEventListener('scroll', pedir, { passive: true });
+    window.addEventListener('resize', pedir);
+    avanzar();
+  });
+
   /* Quien pidió la portada desde la app tiene eventos: la red de abajo lo devolvería a ella. */
   if (pedida) return;
 

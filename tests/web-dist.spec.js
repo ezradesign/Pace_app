@@ -99,7 +99,7 @@ test('1 y 2 · la landing de dist/ carga entera y «Abrir PACE» abre la app, si
   expect(red, 'peticiones fallidas en la landing').toEqual([]);
 
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.locator('.pl-portada [data-pace-abrir]').click();
+  await page.locator('.pl-portada .pl-boton[data-pace-abrir]').click();
   await expect(page.locator('[data-pace-onb-comenzar], [data-pace-dial-number]').first()).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(red, 'peticiones fallidas al abrir la app').toEqual([]);

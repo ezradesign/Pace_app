@@ -55,7 +55,10 @@ pregunte a su gestor si se puede vender sin publicar nombre, domicilio y NIF (LS
 
 **0.232.0, los arreglos de la auditoría** (Ez, 26 dic.: «Sí, los arreglos y el reparto»), en `claude/arreglos-auditoria-26dic` (PR #38):
 empiezan también sin pausa, /premium los cuenta y las herramientas de compilar quedan sin avisos (sobran los PR #19 y #20). Dentro van también
-dos fallos de la segunda auditoría («Sí, los dos»): el botón tapado con «reducir movimiento» y la pausa abierta tarde. Espera su «júntalo». El reparto gratis/PACE completo no cambia. La siguiente versión libre es la **0.233.0**.
+dos fallos de la segunda auditoría («Sí, los dos»): el botón tapado con «reducir movimiento» y la pausa abierta tarde. Espera su «júntalo». El reparto gratis/PACE completo no cambia.
+
+**0.233.0, la portada con el diseño de la página de venta** (Ez, 27 dic.: «Sí, el mismo diseño»), en `claude/portada-nueva-27dic`, encima de
+la 0.232.0. Espera que Ez la vea y su «júntalo». La siguiente versión libre es la **0.234.0**.
 
 El 26 dic. entraron sin versión nueva, con el «Juntalos» de Ez: el #29 (el código de la compra, también por correo), el #33 (el relevo y la prueba de los lunes) y el #34 (la prueba de la voz).
 

@@ -1,102 +1,157 @@
-  <!-- LA LANDING DE LA RAÍZ (estructura C y landing B, larga, Ez, 9 nov. 2026). La ve quien llega por primera vez sin
-       nada guardado (landing/cara.js decide). Los textos son los de /premium, /beta y privacy.html:
-       sin cifras inventadas. Cada texto va en los dos idiomas; el CSS enseña uno. «Abrir PACE»
-       lleva `data-pace-abrir`: abre la app en el sitio, y si el JS fallara, `/?go=inicio` cae en
-       la regla de `?go=` y también abre la app. -->
+  <!-- LA PORTADA, LA LANDING DE LA RAÍZ (estructura C, Ez, 9 nov. 2026). La ve quien llega por primera vez sin
+       nada guardado (landing/cara.js decide) y quien vuelve desde el logo de la app. EL DISEÑO ES EL DE /premium
+       (Ez, 27 dic. 2026: «Sí, el mismo diseño»): la app en grande sobre los paisajes, las cuatro pausas en sus
+       tarjetas de color y la línea del día por el margen. Los textos son los de /premium, /beta y privacy.html:
+       sin cifras inventadas y sin el precio, que vive en /premium. Cada texto va en los dos idiomas; el CSS enseña
+       uno. «Abrir PACE» lleva `data-pace-abrir`: abre la app en el sitio, y si el JS fallara, `/?go=inicio` cae en
+       la regla de `?go=` y también abre la app. Todas las fotos van con `loading="lazy"`: quien ya usa PACE tiene
+       esto escondido en su index.html, y así no las descarga. -->
   <!--email_off-->
   <div id="pace-landing">
-  <div class="pl-marco">
-    <header class="pl-cab">
-      <a class="pl-vaca" href="/?go=inicio" data-pace-abrir><img src="/premium/vaca.webp" alt="PACE" width="91" height="60"></a>
-      <div class="pl-cab-der">
-        <a class="pl-ya" href="/?go=inicio" data-pace-abrir><span lang="es">¿Ya usas PACE? <b>Ábrelo</b></span><span lang="en">Already use PACE? <b>Open it</b></span></a>
-        <button class="pl-idioma" type="button" data-pace-landing-idioma-boton><span lang="es"><b>ES</b> · EN</span><span lang="en">ES · <b>EN</b></span></button>
-      </div>
-    </header>
-    <main>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="pl-g-pausas" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="1.5" fill="currentColor" stroke="none"/><path d="M14 11.3c-3.1-1.7-3.2-5.4 0-7.9 3.2 2.5 3.1 6.2 0 7.9z" transform="rotate(0 14 14)"/><path d="M14 11.3c-3.1-1.7-3.2-5.4 0-7.9 3.2 2.5 3.1 6.2 0 7.9z" transform="rotate(90 14 14)"/><path d="M14 11.3c-3.1-1.7-3.2-5.4 0-7.9 3.2 2.5 3.1 6.2 0 7.9z" transform="rotate(180 14 14)"/><path d="M14 11.3c-3.1-1.7-3.2-5.4 0-7.9 3.2 2.5 3.1 6.2 0 7.9z" transform="rotate(270 14 14)"/><path d="M19.6 8.4l1.2-1.2M19.6 19.6l1.2 1.2M8.4 19.6l-1.2 1.2M8.4 8.4L7.2 7.2" opacity=".35"/></g></symbol>
+    <symbol id="pl-g-ver" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.2c2.9-4.7 6.3-7.2 10-7.2s7.1 2.5 10 7.2c-2.9 4.5-6.3 6.8-10 6.8s-7.1-2.3-10-6.8z"/><circle cx="14" cy="14" r="3.9"/><circle cx="14" cy="14" r="1.3" fill="currentColor" stroke="none"/><path d="M7.6 14.1c1.1-1.7 2.2-2.9 3.5-3.7M20.4 14.1c-1.1-1.7-2.2-2.9-3.5-3.7" opacity=".35"/></g></symbol>
+    <symbol id="pl-g-hojas" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 23v-9.5"/><path d="M14 16.5c-1-4.4-4-6.7-8.8-6.7.3 4.6 3.5 7.2 8.8 6.7z"/><path d="M14 13.5c.4-4.7 3.2-7.7 8.2-8.3.4 5-2.6 8.3-8.2 8.3z" fill="currentColor" fill-opacity=".22"/><path d="M8.2 11.7c1.9.7 3.5 1.8 4.7 3.4M19.3 7.9c-1.9 1.1-3.4 2.6-4.3 4.3" opacity=".35"/><path d="M5 23h18" opacity=".35" stroke-dasharray="1.5 2.5"/></g></symbol>
+    <symbol id="pl-g-piedras" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 20.3c.2-2 3.8-3 8.6-3s8.2 1.1 8.3 3-3.5 2.7-8.5 2.7-8.5-.8-8.4-2.7z"/><path d="M8.3 14.6c.2-1.9 2.7-2.9 6-2.8s5.5 1.1 5.5 2.9-2.4 2.6-5.8 2.6-5.8-.8-5.7-2.7z"/><path d="M10.7 9.5c.1-1.7 1.6-2.7 3.7-2.7s3.5 1 3.5 2.6-1.5 2.4-3.6 2.4-3.7-.7-3.6-2.3z"/><path d="M8.3 20.1c1.1-.7 2.6-1.1 4.3-1.2M10.7 14.3c.7-.6 1.6-.9 2.7-1" opacity=".35"/></g></symbol>
+    <symbol id="pl-g-duda" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18.6v-1.5c0-3.2 5-3.7 5-8 0-2.9-2.2-4.9-5.1-4.9-2.8 0-4.9 1.9-4.9 4.5 0 1.9 1.3 3.2 3 3.2 1.4 0 2.4-.9 2.4-2.2"/><circle cx="14" cy="22.4" r="1.5"/></g></symbol>
+    <symbol id="pl-g-foco" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="9.5" opacity="0.3"/><path d="M14 4.5a9.5 9.5 0 0 1 8.23 4.75"/><circle cx="22.23" cy="9.25" r="1.5" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="pl-g-dia" viewBox="0 0 12 12"><g fill="none" stroke="currentColor" stroke-width="0.62" stroke-linecap="round" stroke-linejoin="round"><rect x="1.2" y="2.2" width="9.6" height="8.6" rx="1.6"/><path d="M1.2 4.9h9.6"/><path d="M3.9 1v2.3M8.1 1v2.3"/></g></symbol>
+    <symbol id="pl-g-libro" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9c-2-1.6-5-2.2-9-2v13c4-.2 7 .4 9 2 2-1.6 5-2.2 9-2V7c-4-.2-7 .4-9 2z"/><path d="M14 9v13"/><path d="M7.8 10.6c1.4 0 2.7.2 3.7.6M7.8 14c1.4 0 2.7.2 3.7.6M20.2 10.6c-1.4 0-2.7.2-3.7.6M20.2 14c-1.4 0-2.7.2-3.7.6" opacity=".35"/></g></symbol>
+    <symbol id="pl-g-agua" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5c-3.6 5.2-7 8.6-7 12.6a7 7 0 0 0 14 0c0-4-3.4-7.4-7-12.6z"/><path d="M10.5 15.5c0 2 1.3 3.6 3 3.9" opacity="0.55"/></g></symbol>
+    <symbol id="pl-g-logros" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8 14l-1 7 5-3 5 3-1-7"/></g></symbol>
+    <symbol id="pl-g-sobre" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.5 6.5L12 13l8.5-6.5"/></g></symbol>
+    <symbol id="pl-g-giro" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="9" opacity=".3"/><path d="M5 14a9 9 0 0 1 13.5-7.790"/><circle cx="18.5" cy="6.21" r="1.5" fill="currentColor" stroke="none"/><path d="M23 14a9 9 0 0 1-13.5 7.790"/><circle cx="9.5" cy="21.790" r="1.5" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="pl-g-datos" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 6-6"/></g></symbol>
+    <symbol id="pl-g-lapiz" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21l1.1-4.3L18.9 5.9a1.7 1.7 0 0 1 2.4 0l.8.8a1.7 1.7 0 0 1 0 2.4L11.3 19.9z"/><path d="M17 7.8l3.2 3.2"/><path d="M5 23h18" opacity=".35" stroke-dasharray="1.5 2.5"/></g></symbol>
+    <symbol id="pl-g-loto" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 20.5c-2.9-2.5-3.9-5.2-3.9-7.6s1.5-5 3.9-6.9c2.4 1.9 3.9 4.5 3.9 6.9s-1 5.1-3.9 7.6z"/><path d="M10.2 12.2c-1.9-.8-3.7-1-5.4-.6.3 4.7 3.6 8.5 9.2 8.9 5.6-.4 8.9-4.2 9.2-8.9-1.7-.4-3.5-.2-5.4.6"/><path d="M14 17.5v-5" opacity=".35"/><path d="M5 23h18" opacity=".35" stroke-dasharray="1.5 2.5"/></g></symbol>
+    <symbol id="pl-g-respira" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5v9"/><path d="M14 10.5c-1.2 0-2.2-.4-3-1.2 M14 10.5c1.2 0 2.2-.4 3-1.2"/><path d="M11 10.2c-2.2.3-4.2 1.4-5.3 3.3-1.3 2.2-1.4 5-.6 7.6.5 1.6 1.6 2.7 3.1 2.8 1.4.1 2.4-.8 2.8-2.2.6-2.1.8-4.6.8-7.1 0-1.7-.1-3.2-.8-4.4z"/><path d="M17 10.2c2.2.3 4.2 1.4 5.3 3.3 1.3 2.2 1.4 5 .6 7.6-.5 1.6-1.6 2.7-3.1 2.8-1.4.1-2.4-.8-2.8-2.2-.6-2.1-.8-4.6-.8-7.1 0-1.7.1-3.2.8-4.4z"/></g></symbol>
+    <symbol id="pl-g-estira" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21c3-8 7-12 10-12s7 4 10 12"/><circle cx="14" cy="7.5" r="1.6"/><path d="M4 22h20" opacity="0.35" stroke-dasharray="1.5 2.5"/></g></symbol>
+    <symbol id="pl-g-mueve" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="2.2" height="8" rx="0.6"/><rect x="5.6" y="8" width="2.4" height="12" rx="0.6"/><path d="M8 14h12"/><rect x="20" y="8" width="2.4" height="12" rx="0.6"/><rect x="22.8" y="10" width="2.2" height="8" rx="0.6"/></g></symbol>
+  </svg>
+  <main class="pl-marco">
       <div class="pl-portada">
         <div>
-          <h1><span lang="es">Pausas activas para quien trabaja sentado.</span><span lang="en">Active breaks for people who work at a desk.</span></h1>
+          <button class="pl-idioma" type="button" data-pace-landing-idioma-boton><span lang="es"><b>ES</b> · EN</span><span lang="en">ES · <b>EN</b></span></button>
+          <h1><span lang="es">Pausas&nbsp;activas para quien trabaja sentado.</span><span lang="en">Active breaks for people who work at a desk.</span></h1>
           <p class="pl-lede"><span lang="es">Foco, respiración, movilidad y agua, a tu ritmo. Sin cuenta, sin anuncios, sin rastreo: lo tuyo se queda en tu equipo.</span><span lang="en">Focus, breathing, mobility and water. At your pace. No account, ads or tracking. Your data stays on your device.</span></p>
-          <a class="pl-boton" href="/?go=inicio" data-pace-abrir><span lang="es">Abrir PACE, es gratis</span><span lang="en">Open PACE, it is free</span></a>
+          <div class="pl-botones"><a class="pl-boton lleno" href="/?go=inicio" data-pace-abrir><span lang="es">Abrir PACE, es gratis</span><span lang="en">Open PACE, it is free</span></a><a class="pl-boton hueco" href="/premium/"><span lang="es">Ver PACE completo</span><span lang="en">See PACE Complete</span></a></div>
+          <p class="pl-nota"><a class="pl-ya" href="/?go=inicio" data-pace-abrir><span lang="es">¿Ya usas PACE? <b>Ábrelo</b></span><span lang="en">Already use PACE? <b>Open it</b></span></a></p>
+          <div class="pl-lam pl-molino" aria-hidden="true"></div>
         </div>
         <div class="pl-foto">
-          <picture><source media="(prefers-color-scheme: dark)" srcset="/beta/jornada-es-oscuro.webp"><img lang="es" src="/beta/jornada-es.webp" alt="Tu jornada en PACE: el aro del Foco y las pausas del día" width="540" height="960" loading="lazy"></picture>
-          <picture><source media="(prefers-color-scheme: dark)" srcset="/beta/jornada-en-oscuro.webp"><img lang="en" src="/beta/jornada-en.webp" alt="Your workday in PACE: the Focus ring and the breaks of the day" width="540" height="960" loading="lazy"></picture>
+          <picture lang="es">
+            <source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="/premium/app-movil-es-oscuro.webp" width="720" height="1200">
+            <source media="(max-width: 520px)" srcset="/premium/app-movil-es-claro.webp" width="720" height="1200">
+            <source media="(prefers-color-scheme: dark)" srcset="/premium/app-escritorio-es-oscuro.webp" width="1800" height="1125">
+            <img lang="es" src="/premium/app-escritorio-es-claro.webp" alt="La pantalla de PACE: el aro del Foco y el día de «A tu ritmo»" width="1800" height="1125" loading="lazy">
+          </picture>
+          <picture lang="en">
+            <source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="/premium/app-movil-en-oscuro.webp" width="720" height="1200">
+            <source media="(max-width: 520px)" srcset="/premium/app-movil-en-claro.webp" width="720" height="1200">
+            <source media="(prefers-color-scheme: dark)" srcset="/premium/app-escritorio-en-oscuro.webp" width="1800" height="1125">
+            <img lang="en" src="/premium/app-escritorio-en-claro.webp" alt="The PACE screen: the Focus ring and the «At your pace» day" width="1800" height="1125" loading="lazy">
+          </picture>
         </div>
       </div>
-      <section>
-        <h2><span lang="es">El Foco y cuatro maneras de parar</span><span lang="en">Focus, and four ways to take a break</span></h2>
-        <ul class="pl-mods">
-          <li><b><i style="background:var(--l-focus)"></i><span lang="es">Foco</span><span lang="en">Focus</span></b><span><span lang="es">Pomodoro, pausas y aviso</span><span lang="en">Pomodoro, breaks and reminders</span></span></li>
-          <li><b><i style="background:var(--l-breathe)"></i><span lang="es">Respira</span><span lang="en">Breathe</span></b><span><span lang="es">técnicas guiadas, con voz</span><span lang="en">guided techniques, with voice</span></span></li>
-          <li><b><i style="background:var(--l-move)"></i><span lang="es">Mueve</span><span lang="en">Move</span></b><span><span lang="es">rutinas de pie</span><span lang="en">standing routines</span></span></li>
-          <li><b><i style="background:var(--l-extra)"></i><span lang="es">Estira</span><span lang="en">Stretch</span></b><span><span lang="es">movilidad</span><span lang="en">mobility</span></span></li>
-          <li><b><i style="background:var(--l-water)"></i><span lang="es">Hidrátate</span><span lang="en">Hydrate</span></b><span><span lang="es">tus vasos del día</span><span lang="en">your daily water log</span></span></li>
-        </ul>
-        <div class="pl-par">
-          <figure><picture><source media="(prefers-color-scheme: dark)" srcset="/beta/respira-es-oscuro.webp"><img lang="es" src="/beta/respira-es.webp" alt="Respira: una técnica guiada, con voz" width="540" height="960" loading="lazy"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="/beta/respira-en-oscuro.webp"><img lang="en" src="/beta/respira-en.webp" alt="Breathe: a guided technique with voice cues" width="540" height="960" loading="lazy"></picture></figure>
-          <figure><picture><source media="(prefers-color-scheme: dark)" srcset="/beta/logros-es-oscuro.webp"><img lang="es" src="/beta/logros-es.webp" alt="Los logros: sellos de cuaderno de campo, sin rachas que castigan" width="540" height="960" loading="lazy"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="/beta/logros-en-oscuro.webp"><img lang="en" src="/beta/logros-en.webp" alt="Achievements: field-notebook stamps, no streaks that punish you" width="540" height="960" loading="lazy"></picture></figure>
-        </div>
-      </section>
-      <!-- LA LANDING LARGA, «como /premium» (B, Ez, 9 nov. 2026): las capturas de PACE completo, las
-           tres cosas que no van a cambiar y las preguntas, con los textos de /premium. -->
-      <section>
-        <h2><span lang="es">Así se ve PACE completo</span><span lang="en">A look at PACE Complete</span></h2>
-        <div class="pl-par">
-          <figure><picture><source media="(prefers-color-scheme: dark)" srcset="/premium/carta-es-oscuro.webp"><img lang="es" src="/premium/carta-es.webp" alt="La carta del lunes: lo que te ayudó, las pausas hechas y los cambios de la semana" width="540" height="960" loading="lazy"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="/premium/carta-en-oscuro.webp"><img lang="en" src="/premium/carta-en.webp" alt="The Monday letter: what helped you, the breaks you did and the week’s changes" width="540" height="960" loading="lazy"></picture></figure>
-          <figure><picture><source media="(prefers-color-scheme: dark)" srcset="/premium/mes-es-oscuro.webp"><img lang="es" src="/premium/mes-es.webp" alt="Tu mes en Estadísticas: cada día que practicaste" width="540" height="960" loading="lazy"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="/premium/mes-en-oscuro.webp"><img lang="en" src="/premium/mes-en.webp" alt="Your month in Stats: every day you practiced" width="540" height="960" loading="lazy"></picture></figure>
-        </div>
-      </section>
-      <section>
-        <h2><span lang="es">Tres cosas que no van a cambiar</span><span lang="en">Three things that will not change</span></h2>
-        <ul class="pl-promesas">
-          <li><span lang="es">Lo que hoy es gratis, sigue gratis.</span><span lang="en">What is free today stays free.</span></li>
-          <li><span lang="es">Lo que compras no se quita.</span><span lang="en">What you buy is not taken away.</span></li>
-          <li><span lang="es">Si un día sube el precio, el tuyo no.</span><span lang="en">If the price goes up one day, yours does not.</span></li>
-        </ul>
-      </section>
-      <section class="pl-preg">
-        <h2><span lang="es">Preguntas</span><span lang="en">Questions</span></h2>
-        <details><summary><span lang="es">¿Necesito una cuenta?</span><span lang="en">Do I need an account?</span></summary><p><span lang="es">No. PACE no tiene cuentas. Al comprar recibes un código que abre PACE completo en tu navegador.</span><span lang="en">No. PACE has no accounts. When you buy, you get a code that unlocks PACE Complete in your browser.</span></p></details>
-        <details><summary><span lang="es">¿Qué pasa con mis datos?</span><span lang="en">What happens to my data?</span></summary><p><span lang="es">Se quedan en tu equipo. Ni la compra ni el código mandan tu práctica a ningún sitio.</span><span lang="en">Your data stays on your device. Buying PACE Complete or activating a code doesn’t upload your activity history.</span></p></details>
-        <details><summary><span lang="es">¿Sirve en Android y en iPhone?</span><span lang="en">Does it work on Android and iPhone?</span></summary><p><span lang="es">Las apps están en prueba cerrada en Google Play y en TestFlight.</span><span lang="en">The apps are in closed testing on Google Play and TestFlight.</span> <a href="/beta/"><span lang="es">Cómo unirte</span><span lang="en">How to join</span></a>.</p></details>
-        <details><summary><span lang="es">¿Puedo devolverlo?</span><span lang="en">Can I get a refund?</span></summary><p><span lang="es">Sí, en los 14 días siguientes, sin preguntas. Escríbenos y lo devolvemos.</span><span lang="en">Yes. Contact us within 14 days of purchase for a refund. No reason needed.</span></p></details>
-      </section>
-      <section class="pl-dos">
-        <div>
-          <h2><span lang="es">Gratis, y lo seguirá siendo</span><span lang="en">Free, and it will stay free</span></h2>
-          <p><span lang="es">El Foco entero, «A tu ritmo» cada día, las rutinas de siempre, Hidrátate y los logros.</span><span lang="en">All of Focus, «At your pace» every day, the everyday routines, Hydrate and the achievements.</span></p>
-        </div>
-        <div>
-          <h2><span lang="es">PACE completo</span><span lang="en">PACE Complete</span></h2>
-          <p><span lang="es">Para cuando quieras más: las rutinas más profundas, pausas que cambian de un día a otro, tus propias rutinas y una semana a tu medida.</span><span lang="en">For when you want more: the deeper routines, breaks that change from day to day, your own routines and a week tailored to you.</span></p>
-          <a class="pl-boton hueco" href="/premium/"><span lang="es">Ver PACE completo</span><span lang="en">See PACE Complete</span></a>
-        </div>
-      </section>
-      <section class="pl-dos">
-        <div>
-          <h2><span lang="es">Tu calendario, si tú lo pides</span><span lang="en">Your calendar, if you ask</span></h2>
-          <!-- Leer las reuniones, en la web, pide las altas de Google y Microsoft (docs/CALENDARIO_ALTAS.md); hasta
-               entonces la frase dice dónde funciona ya: en las apps, con el calendario del móvil (Ez, 10A del 23 nov. 2026). -->
-          <p><span lang="es">Con «Al calendario», PACE añade tu día de «A tu ritmo» a tu calendario, como libre y privado. En Android y en el iPhone, si se lo pides, mira a qué horas estás ocupado hoy y coloca tus pausas alrededor; solo guarda esas horas, en tu dispositivo. Nada de tu calendario pasa por un servidor de PACE.</span><span lang="en">With «To calendar», PACE adds your «At your pace» day to your calendar, as free and private. On Android and iPhone, if you ask, it checks when you are busy today and places your breaks around it; it only keeps those times, on your device. Nothing from your calendar goes through a PACE server.</span> <a href="/privacy"><span lang="es">Privacidad</span><span lang="en">Privacy</span></a>.</p>
-        </div>
-        <div>
-          <h2><span lang="es">Android e iPhone</span><span lang="en">Android and iPhone</span></h2>
-          <p><span lang="es">PACE está en prueba cerrada en Google Play y en TestFlight.</span><span lang="en">PACE is in closed testing on Google Play and TestFlight.</span> <a href="/beta/"><span lang="es">Cómo unirte</span><span lang="en">How to join</span></a>.</p>
-        </div>
-      </section>
-    </main>
-    <footer class="pl-pie">
-      <a class="pl-boton" href="/?go=inicio" data-pace-abrir><span lang="es">Abrir PACE</span><span lang="en">Open PACE</span></a>
-      <nav aria-label="PACE">
-        <a href="/privacy"><span lang="es">Privacidad</span><span lang="en">Privacy</span></a>
-        <a href="/safety"><span lang="es">Seguridad</span><span lang="en">Safety</span></a>
-        <a href="/premium/"><span lang="es">PACE completo</span><span lang="en">PACE Complete</span></a>
-        <a href="/beta/"><span lang="es">Android e iPhone</span><span lang="en">Android and iPhone</span></a>
-        <a href="mailto:hola.ezradesign@gmail.com"><span lang="es">Contacto</span><span lang="en">Contact</span></a>
-      </nav>
-    </footer>
-  </div>
+
+      <div class="pl-jornada">
+        <section>
+          <span class="pl-nodo pl-parada" style="--c:var(--focus)" aria-hidden="true"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-pausas"/></svg></span>
+          <h2><span lang="es">El Foco y cuatro maneras de parar</span><span lang="en">Focus, and four ways to take a break</span></h2>
+          <div class="pl-pausas">
+            <div class="r"><span class="g"><svg viewBox="0 0 28 28" aria-hidden="true"><use href="#pl-g-respira"/></svg></span><b><span lang="es">Respira</span><span lang="en">Breathe</span></b><small><span lang="es">técnicas guiadas, con voz</span><span lang="en">voice-guided techniques</span></small></div>
+            <div class="e"><span class="g"><svg viewBox="0 0 28 28" aria-hidden="true"><use href="#pl-g-estira"/></svg></span><b><span lang="es">Estira</span><span lang="en">Stretch</span></b><small><span lang="es">movilidad</span><span lang="en">mobility</span></small></div>
+            <div class="m"><span class="g"><svg viewBox="0 0 28 28" aria-hidden="true"><use href="#pl-g-mueve"/></svg></span><b><span lang="es">Mueve</span><span lang="en">Move</span></b><small><span lang="es">rutinas de pie</span><span lang="en">standing routines</span></small></div>
+            <div class="h"><span class="g"><svg viewBox="0 0 28 28" aria-hidden="true"><use href="#pl-g-agua"/></svg></span><b><span lang="es">Hidrátate</span><span lang="en">Hydrate</span></b><small><span lang="es">tus vasos del día</span><span lang="en">your daily water log</span></small></div>
+          </div>
+        </section>
+
+        <section class="pl-dos pl-hojas">
+          <span class="pl-nodo pl-parada" style="--c:var(--focus)" aria-hidden="true"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-hojas"/></svg></span>
+          <div class="pl-hoja">
+            <h2><span lang="es">Gratis</span><span lang="en">Free</span></h2>
+            <p class="pl-sub"><span lang="es">y lo seguirá siendo</span><span lang="en">and it will stay free</span></p>
+            <ul class="pl-filas">
+            <li style="--c:var(--focus)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-foco"/></svg></span><span><b><span lang="es">El Foco entero</span><span lang="en">All Focus features</span></b><small><span lang="es">Pomodoro, pausas y aviso</span><span lang="en">Pomodoro, breaks and reminders</span></small></span></li>
+            <li style="--c:var(--focus)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-dia"/></svg></span><span><b><span lang="es">«A tu ritmo», cada día</span><span lang="en">«At your pace», every day</span></b><small><span lang="es">tu día con sus pausas</span><span lang="en">your day with its breaks</span></small></span></li>
+            <li style="--c:var(--move)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-libro"/></svg></span><span><b><span lang="es">35 rutinas</span><span lang="en">35 routines</span></b><small><span lang="es">de Respira, Mueve y Estira</span><span lang="en">from Breathe, Move and Stretch</span></small></span></li>
+            <li style="--c:var(--hydrate)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-agua"/></svg></span><span><b><span lang="es">Hidrátate</span><span lang="en">Hydrate</span></b><small><span lang="es">tus vasos del día</span><span lang="en">your daily water log</span></small></span></li>
+            <li style="--c:var(--breathe)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-logros"/></svg></span><span><b><span lang="es">Logros, hoy y la semana</span><span lang="en">Achievements, your day and your week</span></b><small><span lang="es">tus sellos y tus estadísticas</span><span lang="en">your stamps and your stats</span></small></span></li>
+            </ul>
+          </div>
+          <div class="pl-hoja pl-completo">
+            <h2><span lang="es">PACE completo</span><span lang="en">PACE Complete</span></h2>
+            <p class="pl-sub"><span lang="es">para cuando quieras más</span><span lang="en">for when you want more</span></p>
+            <ul class="pl-filas">
+            <li style="--c:var(--breathe)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-sobre"/></svg></span><span><b><span lang="es">Una semana a tu medida</span><span lang="en">A week tailored to you</span></b><small><span lang="es">PACE la aprende y te lo cuenta cada lunes, en una carta</span><span lang="en">PACE learns it and tells you every Monday, in a letter</span></small></span></li>
+            <li style="--c:var(--extra)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-giro"/></svg></span><span><b><span lang="es">Pausas que cambian de un día a otro</span><span lang="en">Breaks that change from day to day</span></b><small><span lang="es">sin tener que elegirlas</span><span lang="en">without having to pick them</span></small></span></li>
+            <li style="--c:var(--focus)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-datos"/></svg></span><span><b><span lang="es">Tu mes, tu año y qué te ayuda</span><span lang="en">Your month, your year and what helps</span></b><small><span lang="es">en tus estadísticas</span><span lang="en">in your stats</span></small></span></li>
+            <li style="--c:var(--move)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-lapiz"/></svg></span><span><b><span lang="es">Tus propias rutinas</span><span lang="en">Your own routines</span></b><small><span lang="es">con el catálogo</span><span lang="en">from the catalog</span></small></span></li>
+            <li style="--c:var(--breathe)"><span class="pl-nodo"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-loto"/></svg></span><span><b><span lang="es">Las rutinas más profundas</span><span lang="en">More in-depth routines</span></b><small><span lang="es">de Respira, Mueve y Estira</span><span lang="en">from Breathe, Move and Stretch</span></small></span></li>
+            </ul>
+          </div>
+        </section>
+
+        <section>
+          <span class="pl-nodo pl-parada" style="--c:var(--premium)" aria-hidden="true"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-ver"/></svg></span>
+          <h2><span lang="es">Así se ve PACE completo</span><span lang="en">A look at PACE Complete</span></h2>
+          <div class="pl-mosaico">
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/carta-es-oscuro.webp"><img class="pl-grande" lang="es" src="/premium/carta-es.webp" alt="La carta del lunes: lo que te ayudó, las pausas hechas y los cambios de la semana" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/carta-en-oscuro.webp"><img class="pl-grande" lang="en" src="/premium/carta-en.webp" alt="The Monday letter: what helped you, the breaks you did and the week’s changes" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/mes-es-oscuro.webp"><img class="pl-lado" lang="es" src="/premium/mes-es.webp" alt="Tu mes en Estadísticas: cada día que practicaste" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/mes-en-oscuro.webp"><img class="pl-lado" lang="en" src="/premium/mes-en.webp" alt="Your month in Stats: every day you practiced" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/ano-es-oscuro.webp"><img class="pl-lado" lang="es" src="/premium/ano-es.webp" alt="Tu año en Estadísticas: los meses y sus días" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/ano-en-oscuro.webp"><img class="pl-lado" lang="en" src="/premium/ano-en.webp" alt="Your year in Stats: the months and their days" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/rutina-propia-es-oscuro.webp"><img class="pl-bajo" lang="es" src="/premium/rutina-propia-es.webp" alt="Una rutina propia en el constructor: sus ejercicios, el orden y el tiempo" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/rutina-propia-en-oscuro.webp"><img class="pl-bajo" lang="en" src="/premium/rutina-propia-en.webp" alt="A routine of your own in the builder: its exercises, order and time" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/respira-honda-es-oscuro.webp"><img class="pl-bajo" lang="es" src="/premium/respira-honda-es.webp" alt="Nadi Shodhana, una rutina profunda de Respira, en marcha" width="540" height="960" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="/premium/respira-honda-en-oscuro.webp"><img class="pl-bajo" lang="en" src="/premium/respira-honda-en.webp" alt="Nadi Shodhana, one of the deeper Breathe routines, under way" width="540" height="960" loading="lazy"></picture>
+          </div>
+        </section>
+
+        <section class="pl-dos">
+          <span class="pl-nodo pl-parada" style="--c:var(--extra)" aria-hidden="true"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-piedras"/></svg></span>
+          <div>
+            <h2><span lang="es">Tres cosas que no van a cambiar</span><span lang="en">Three things that will not change</span></h2>
+            <ul class="pl-promesas">
+              <li><span lang="es">Lo que hoy es gratis, sigue gratis.</span><span lang="en">What is free today stays free.</span></li>
+              <li><span lang="es">Lo que compras no se quita.</span><span lang="en">What you buy is not taken away.</span></li>
+              <li><span lang="es">Si un día sube el precio, el tuyo no.</span><span lang="en">If the price goes up one day, yours does not.</span></li>
+            </ul>
+          </div>
+          <div>
+            <h2><span lang="es">Tu calendario, si tú lo pides</span><span lang="en">Your calendar, if you ask</span></h2>
+            <!-- Leer las reuniones, en la web, pide las altas de Google y Microsoft (docs/CALENDARIO_ALTAS.md); hasta
+                 entonces la frase dice dónde funciona ya: en las apps, con el calendario del móvil (Ez, 10A del 23 nov. 2026). -->
+            <p><span lang="es">Con «Al calendario», PACE añade tu día de «A tu ritmo» a tu calendario, como libre y privado. En Android y en el iPhone, si se lo pides, mira a qué horas estás ocupado hoy y coloca tus pausas alrededor; solo guarda esas horas, en tu dispositivo. Nada de tu calendario pasa por un servidor de PACE.</span><span lang="en">With «To calendar», PACE adds your «At your pace» day to your calendar, as free and private. On Android and iPhone, if you ask, it checks when you are busy today and places your breaks around it; it only keeps those times, on your device. Nothing from your calendar goes through a PACE server.</span> <a href="/privacy"><span lang="es">Privacidad</span><span lang="en">Privacy</span></a>.</p>
+          </div>
+        </section>
+
+        <section class="pl-preg">
+          <span class="pl-nodo pl-parada" style="--c:var(--focus)" aria-hidden="true"><svg class="pl-gl" aria-hidden="true"><use href="#pl-g-duda"/></svg></span>
+          <h2><span lang="es">Preguntas</span><span lang="en">Questions</span></h2>
+          <details><summary><span lang="es">¿Necesito una cuenta?</span><span lang="en">Do I need an account?</span></summary><p><span lang="es">No. PACE no tiene cuentas. Al comprar recibes un código que abre PACE completo en tu navegador.</span><span lang="en">No. PACE has no accounts. When you buy, you get a code that unlocks PACE Complete in your browser.</span></p></details>
+          <details><summary><span lang="es">¿Qué pasa con mis datos?</span><span lang="en">What happens to my data?</span></summary><p><span lang="es">Se quedan en tu equipo. Ni la compra ni el código mandan tu práctica a ningún sitio.</span><span lang="en">Your data stays on your device. Buying PACE Complete or activating a code doesn’t upload your activity history.</span></p></details>
+          <details><summary><span lang="es">¿Sirve en Android y en iPhone?</span><span lang="en">Does it work on Android and iPhone?</span></summary><p><span lang="es">Las apps están en prueba cerrada en Google Play y en TestFlight.</span><span lang="en">The apps are in closed testing on Google Play and TestFlight.</span> <a href="/beta/"><span lang="es">Cómo unirte</span><span lang="en">How to join</span></a>.</p></details>
+          <details><summary><span lang="es">¿Puedo devolverlo?</span><span lang="en">Can I get a refund?</span></summary><p><span lang="es">Sí, en los 14 días siguientes, sin preguntas. Lo pides <a href="/desistir/">aquí</a> y te lo devolvemos.</span><span lang="en">Yes, within 14 days of purchase, no reason needed. Ask for it <a href="/desistir/">here</a> and we return your money.</span></p></details>
+        </section>
+      </div>
+
+      <div class="pl-cierre">
+        <h2><span lang="es">Tu próxima pausa, a tu ritmo</span><span lang="en">Your next break, at your pace</span></h2>
+        <div class="pl-botones"><a class="pl-boton lleno" href="/?go=inicio" data-pace-abrir><span lang="es">Abrir PACE, es gratis</span><span lang="en">Open PACE, it is free</span></a><a class="pl-boton hueco" href="/premium/"><span lang="es">Ver PACE completo</span><span lang="en">See PACE Complete</span></a></div>
+        <div class="pl-lam" aria-hidden="true"></div>
+      </div>
+      <footer>
+        <a class="pl-pie-marca" href="/?go=inicio" data-pace-abrir><img src="/premium/vaca.webp" alt="" width="91" height="60" loading="lazy"><span><span lang="es">Abrir PACE</span><span lang="en">Open PACE</span></span></a>
+        <nav class="pl-pie-enlaces" aria-label="PACE">
+          <a href="/privacy"><span lang="es">Privacidad</span><span lang="en">Privacy</span></a>
+          <a href="/safety"><span lang="es">Seguridad</span><span lang="en">Safety</span></a>
+          <a href="/premium/"><span lang="es">PACE completo</span><span lang="en">PACE Complete</span></a>
+          <a href="/beta/"><span lang="es">Android e iPhone</span><span lang="en">Android and iPhone</span></a>
+          <a href="mailto:hola.ezradesign@gmail.com"><span lang="es">Contacto</span><span lang="en">Contact</span></a>
+        </nav>
+      </footer>
+  </main>
   </div>
   <!--/email_off-->

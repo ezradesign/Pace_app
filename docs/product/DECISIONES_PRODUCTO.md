@@ -41,6 +41,10 @@ del mismo trazo que los de la app; tarjetas de color cortas con el dibujo de su 
 jornada»; ES·EN a la altura del titular. Ya montada: en el ordenador, **la app a la izquierda y el texto a la derecha**, con el molino a
 su pie; en el móvil, el texto primero. Un solo plato, el de por vida: el mensual vuelve con v1.
 
+**La portada, igual (Ez, 27 dic. 2026: «Sí, el mismo diseño»).** Ez echó en falta las tarjetas de color al abrir pacegrass.app: solo
+estaban en /premium. La portada lleva ahora el mismo diseño y las mismas palabras, con dos diferencias a propósito: el botón lleno es
+«Abrir PACE, es gratis», y no dice el precio. Si cambia una, cambia la otra (`tests/portada-diseno.spec.js`). /beta sigue con el de noviembre.
+
 ## El aro como paso actual de la jornada: 1A y 2B (Ez, 5 nov. 2026)
 
 Sobre la propuesta de ChatGPT, mirando `docs/proposals/jornada-paso-actual.html` (https://claude.ai/artifact/JT45Q7FuqAurUChGqLhqgg).
