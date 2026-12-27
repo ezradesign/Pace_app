@@ -239,7 +239,7 @@ for (const [ancho, alto] of [[1280, 720], [360, 718]]) {
     const hoja = page.locator('[data-pace-premium-hoja]');
     await expect(hoja, 'tocar «Qué te ayuda» no abre la invitación').toBeVisible();
     await expect(hoja).toContainText('Qué te ayuda');
-    await expect(hoja).toContainText('Tu mes, tu año y qué te ayuda');
+    await expect(hoja).toContainText('También trae tu mes y tu año');
     await expect(page.locator('[data-pace-hoy-view]'), 'tocar «Qué te ayuda» cambió de pestaña').toHaveCount(1);
     await expect(page.locator('[data-pace-ayuda-view]')).toHaveCount(0);
   });
