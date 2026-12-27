@@ -13,14 +13,14 @@ Rumbo de un mes: vender en la web a 9,99 € de por vida y abrir la lista de cor
 Dónde estamos:
 - main = 0.235.0, publicada, con la venta apagada.
 - PR 43 (rama claude/project-thread-dv1vee): la 0.236.0, con el enlace de pago real. Juntarlo abre la venta. Sus pruebas estaban en rojo.
-- El arreglo de esas pruebas está en la rama claude/project-thread-440zhe, con un PR en borrador sobre el 43. No toca la app.
+- El arreglo de esas pruebas está en la rama claude/project-thread-440zhe, en el PR 44, un borrador sobre el 43. No toca la app.
 - El aviso de pago real ya funciona en Stripe y en Cloudflare. No crees otro enlace ni otro aviso, y no compartas el enlace.
 - Gestor: falta su respuesta sobre si puedo vender sin publicar nombre, domicilio y NIF.
 - Calendario de Google: falta que yo dé de alta PACE en Google y te pase el ID de cliente (docs/CALENDARIO_ALTAS.md).
 - Auditoría del 27 dic. (docs/audits/auditoria-mejoras-27dic.md): no he elegido qué mejora maquetar.
 - PR 21, aparte: ni juntar ni cerrar.
 
-Siguiente paso: mira las pruebas del PR en borrador. Si alguna falla, arréglala; si es un fallo que vería una persona, arregla la app y no la prueba. Cuando estén en verde, pídeme permiso para pasar el arreglo a la rama del PR 43. No abras la venta: eso es el «júntalo» del 43.
+Siguiente paso: mira las pruebas del PR 44. Si alguna falla, arréglala; si es un fallo que vería una persona, arregla la app y no la prueba. Cuando estén en verde, pídeme permiso para pasar el arreglo a la rama del PR 43. No abras la venta: eso es el «júntalo» del 43.
 
 Reglas:
 - Nada en main sin mi «júntalo» para ese PR y con las pruebas en verde.

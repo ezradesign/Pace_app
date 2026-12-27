@@ -43,7 +43,7 @@ cogida por el PR #43; la siguiente libre es la **0.237.0**.
 | Rama | Qué lleva | Estado |
 |---|---|---|
 | `claude/project-thread-dv1vee` (`056fac3`), PR #43 | La 0.236.0: el enlace de pago real. **Juntarlo abre la venta** | Borrador. Sus pruebas están en rojo |
-| `claude/project-thread-440zhe`, PR en borrador **sobre la rama del #43** | El arreglo de esas pruebas, este relevo y la auditoría | Borrador. No toca la app |
+| `claude/project-thread-440zhe`, PR #44 **sobre la rama del #43** | El arreglo de esas pruebas, este relevo y la auditoría | Borrador. No toca la app |
 | `claude/project-thread-aeo28z` (`78f41de`) | Solo el informe de la auditoría, que ya va también en la de arriba | Sin PR; no hace falta juntarla |
 | `claude/project-thread-l36wmm` (`8107c06`), PR #21 | Avisos cada 50 min | A Ez no le convence. Ni juntar ni cerrar |
 
@@ -66,9 +66,9 @@ Todo lo hecho está en GitHub: no queda nada en ninguna máquina.
    app: con la web vendiendo, quien ya usaba PACE ve una vez la hoja de «14 días de PACE completo» (lo decidió Ez), y esa hoja tapaba los
    botones; otras pruebas daban por hecha la tienda cerrada. El arreglo (`tests/helpers.js`: `conPruebaVista`, `SIN_PRUEBA`,
    `conTiendaCerrada`) deja en verde, en la nube, los 32 archivos de prueba que cambia. **Sin comprobar:** la batería entera con el arreglo (la corre GitHub en
-   el PR en borrador), los archivos desde `ritmo-pausa` en adelante y las de Safari (`ios-avisos.safari`, `ios-nativo.safari`), que fallaban
+   el PR #44), los archivos desde `ritmo-pausa` en adelante y las de Safari (`ios-avisos.safari`, `ios-nativo.safari`), que fallaban
    en el #43 sin que se haya mirado por qué. Si aún cae alguna, primero mirar si lo vería una persona: si es así, se arregla la app.
-2. **Pasar el arreglo a la rama del #43**: juntar el PR en borrador en ella, con el permiso de Ez. No llega a `main`.
+2. **Pasar el arreglo a la rama del #43**: juntar el PR #44 en ella, con el permiso de Ez. No llega a `main`.
 3. **El gestor.** Ez tiene el texto para preguntarle si puede vender sin publicar nombre, domicilio y NIF (LSSI, artículo 10). Falta la
    respuesta. El 26 dic. dijo que los datos legales van con la primera venta; `docs/launch/legal-web.md` los pide **antes** de la compra.
 4. **El «júntalo» de Ez para el #43.** Al juntarlo se abre la venta y empiezan los 14 días de todos.
