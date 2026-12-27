@@ -37,9 +37,9 @@ que ese nombra: son historia y solo se abren si hace falta.
 **El rumbo (Ez, un mes):** vender en la web a 9,99 € de por vida y abrir la lista de correo. Windows, solo si hay señales; Android e
 iPhone, detrás.
 
-**`main` = 0.233.0**, publicada en pacegrass.app y con la batería en verde. **La venta sigue apagada.** El 26 y el 27 dic. entraron, con el sí de Ez:
+**`main` = 0.234.0**, publicada en pacegrass.app y con la batería en verde. **La venta sigue apagada.** El 26 y el 27 dic. entraron, con el sí de Ez:
 los 14 días de prueba (0.231.0, PR #37), los arreglos de la auditoría (0.232.0, #38) y la portada con el diseño de la página de venta
-(0.233.0, #39). El reparto gratis/PACE completo se queda como está. #19 y #20 están cerrados. La siguiente versión libre es la **0.235.0**.
+(0.233.0, #39) y los paisajes en las pausas (0.234.0, #40). El reparto gratis/PACE completo se queda como está. #19 y #20 están cerrados. La siguiente versión libre es la **0.236.0**.
 
 ### 1. Enlace de pago: lo pidió Ez el 27 dic. («pon el enlace de pago»), y el gestor, después
 
@@ -63,11 +63,11 @@ mano en la versión siguiente.
 legales van con la primera venta efectiva; `docs/launch/legal-web.md` dice que la ley los pide **antes** de la compra. Recordárselo a Ez antes
 de juntar el PR de la venta.
 
-### 2. PR #40, los paisajes en las pausas (0.234.0, `claude/paisajes-pausas`)
+### 2. Los paisajes en las pausas
 
-El paisaje de la portada sigue detrás de Respira, Estira y Mueve, y en el teléfono se ven los dieciséis. Ez eligió montarlo («Los dos», 27
-dic.), pero **aún no ha dicho si le gusta ni ha dado su «júntalo»**. Para que lo pruebe:
-https://claude-paisajes-pausas.paceweb.pages.dev/?go=breathe. La batería corría al escribir esto: mirar sus checks antes de juntar.
+El PR #40 (0.234.0) está en `main` desde el 27 dic. («Juntalo aunque en el móvil no me convencen tanto»). De dos propuestas para el
+teléfono, Ez eligió la B: **sin paisaje en las pausas del móvil**. Va en la 0.235.0 (`claude/project-thread-dv1vee`), que lleva dentro
+también este relevo. Espera su «júntalo».
 
 ### 3. El calendario de Google en la web
 
@@ -79,7 +79,6 @@ hasta hoy solo se ha probado con respuestas simuladas, y pedir la revisión de G
 
 ### 4. Abierto y sin prisa
 
-- **Este relevo:** el PR de `claude/relevo-27dic`, solo documentos, encima del #40. Al juntar el #40, apuntarlo a `main`.
 - **PR #21** (avisos cada 50 min): a Ez no le convence. Ni juntar ni cerrar. Choca con `main`.
 - **La lista «Avísame»** (`docs/launch/avisame.md`): el almacén `pace-avisame` está creado y conectado como `AVISAME` **solo en vista previa**.
   Conectarlo en Producción y desplegar **la abre al público**. Antes: el nombre del responsable en `privacy.html` (comentario

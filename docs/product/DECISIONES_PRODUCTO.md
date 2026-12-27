@@ -23,6 +23,7 @@
 
 La escena de la portada sigue detrás de Respira, Estira y Mueve, de la cuenta atrás al cierre: la misma, más clara y casi sin tinta en
 el centro. En el teléfono, los dieciséis dibujos asoman por los hombros del reloj. No hacen falta más fondos por ahora.
+En las pausas del teléfono, sin paisaje (Ez, 27 dic.: la B, tras verlo; se le propuso también a los lados del círculo).
 
 ## La app con los paisajes: la luz, la miniventana, el aro y la barra (Ez, 24 dic. 2026)
 

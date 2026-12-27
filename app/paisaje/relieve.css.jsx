@@ -144,11 +144,8 @@
   background: linear-gradient(90deg, var(--lado) calc(50% - 440px), var(--medio) calc(50% - 300px) calc(50% + 300px), var(--lado) calc(50% + 440px));
   -webkit-mask: var(--escena) center max(100%, 76px) / 100% auto no-repeat; mask: var(--escena) center max(100%, 76px) / 100% auto no-repeat;
 }
-@media ${PACE_CORTE_MOVIL} {
-  [data-pace-escena] [data-pace-session-root]::before { background: color-mix(in srgb, var(--tinta-paisaje) calc(var(--tinta-fuerza) * 26%), transparent); }
-  /* El mando de Mueve y Estira cae justo encima del dibujo. */
-  [data-pace-escena] [data-pace-session-root]:has([data-pace-v1-raiz])::before { opacity: .5; }
-}
+/* En el teléfono, no: caía detrás del mando y Ez lo prefirió limpio (27 dic. 2026). */
+@media ${PACE_CORTE_MOVIL} { [data-pace-escena] [data-pace-session-root]::before { content: none; } }
 @media (prefers-contrast: more) { [data-pace-escena] [data-pace-session-root]::before { content: none; } }
 
 /* LAS HOJAS: las tarjetas de la home */

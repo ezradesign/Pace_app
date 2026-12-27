@@ -1,6 +1,6 @@
 # PACE · Estado
 
-**Versión:** v0.234.0 · 27 dic. 2026 (el paisaje sigue detrás de la pausa y en el teléfono se ven los dieciséis). La 0.233.0, del mismo día (la portada, con el diseño de la página de venta). La 0.232.0, del 26 dic. (los arreglos de la auditoría: los 14 días empiezan también sin pausa y /premium los cuenta). La 0.231.0, del mismo día, trajo los 14 días de PACE completo, que se ven cuando la web venda. La 0.230.0, del 24 dic. (la barra lateral con un paisaje arriba, uno distinto cada día; la «D arriba» de Ez). El mismo día entraron la 0.229.0 (el logo lleva a la portada en la web), la 0.228.0 (el pomodoro mide siempre lo mismo) y la 0.227.0 (la miniventana, con el paisaje de la hora). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
+**Versión:** v0.235.0 · 27 dic. 2026 (en el teléfono, las pausas van sin paisaje). La 0.234.0, del mismo día (el paisaje sigue detrás de la pausa y en la home del teléfono se ven los dieciséis). La 0.233.0, del mismo día (la portada, con el diseño de la página de venta). La 0.232.0, del 26 dic. (los arreglos de la auditoría: los 14 días empiezan también sin pausa y /premium los cuenta). La 0.231.0, del mismo día, trajo los 14 días de PACE completo, que se ven cuando la web venda. La 0.230.0, del 24 dic. (la barra lateral con un paisaje arriba, uno distinto cada día; la «D arriba» de Ez). El mismo día entraron la 0.229.0 (el logo lleva a la portada en la web), la 0.228.0 (el pomodoro mide siempre lo mismo) y la 0.227.0 (la miniventana, con el paisaje de la hora). Los testers tienen la 0.205.0. Qué trajo cada versión: `CHANGELOG.md`. Las reglas que no se pueden
 romper: `docs/product/DECISIONES_TECNICAS_VIGENTES.md`.
 
 ## Dirección (Ez, 22 dic.): escritorio y web
@@ -32,7 +32,7 @@ prueba funciona entero.
 **Los 14 días de prueba están en `main`** (0.231.0, PR #37, 26 dic.). No se notan hasta que la web venda.
 La 0.232.0 (PR #38, en `main` desde el 27 dic.) los empieza también sin pausa a los tres días y los cuenta en /premium; lleva además dos fallos de la segunda auditoría (el botón tapado con «reducir movimiento» y la pausa abierta tarde). El reparto gratis/PACE completo se queda como está (Ez, 26 dic.).
 La 0.233.0 (PR #39, en `main` desde el 27 dic.) pone en la portada el diseño de /premium.
-La 0.234.0 (PR #40, rama `claude/paisajes-pausas`) lleva el paisaje a las pausas: espera que Ez la vea y su «júntalo».
+La 0.234.0 (PR #40, en `main` desde el 27 dic.) lleva el paisaje a las pausas. La 0.235.0 (rama `claude/project-thread-dv1vee`) lo quita en el teléfono y trae el relevo del #41: espera el «júntalo» de Ez.
 **El calendario de Google en la web** está programado y apagado: falta el ID de cliente que da Ez (`docs/CALENDARIO_ALTAS.md`; Ez, 27 dic.: «Los dos») y probarlo con una cuenta de verdad.
 
 **Para vender en la web** (paso a paso, en `docs/traspaso/LEEME.md`): el código de compra por
@@ -53,7 +53,7 @@ fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han e
 
 - **Quitar algún dibujo de la barra lateral**, si alguno no le gusta: por su nombre, en `SIDEBAR_TURNO` (`app/shell/Sidebar.lamina.jsx`).
 - **Entrar en Stripe** en el navegador interno de Claude, para crear el enlace real de 9,99 € (27 dic.; los pasos, en `LEEME.md`).
-- **Ver los paisajes en las pausas** (PR #40) y dar su «júntalo», o decir qué cambiar.
+- **Dar su «júntalo»** a la 0.235.0, las pausas sin paisaje en el teléfono.
 - **Dar de alta PACE en Google** y pasar el ID de cliente (`docs/CALENDARIO_ALTAS.md`).
 - **Preguntar al gestor** si se puede vender sin publicar nombre, domicilio y NIF, y decir si se abre la lista. Lo último que dijo (26 dic.): los datos legales, con la primera venta efectiva; `docs/launch/legal-web.md` los pide antes de cobrar.
 - **Afinar la página de venta** cuando la vea con calma (24 dic.).
