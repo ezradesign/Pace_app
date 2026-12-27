@@ -1,7 +1,7 @@
 /* PACE · E2E · EL PAISAJE EN LA PAUSA (Ez, 27 dic. 2026)
  * =====================================================
  * La escena de la home sigue detrás de la sesión, de la cuenta atrás al cierre: es la misma, no se pulsa, no tapa nada, casi
- * no lleva tinta donde se lee y, en una pantalla baja, empieza debajo del título. Y en el teléfono, «Tus rutinas» no toca la ×.
+ * no lleva tinta donde se lee y, en una pantalla baja, empieza debajo del título. En el teléfono no sale, y «Tus rutinas» no toca la ×.
  */
 'use strict';
 
@@ -56,6 +56,16 @@ test('en una pantalla baja, el dibujo empieza debajo del nombre de la rutina', a
   const tope = r.posicion.match(/max\(100%, ([\d.]+)px\)/);
   expect(tope, r.posicion).not.toBeNull();
   expect(Number(tope[1])).toBeGreaterThanOrEqual(r.titulo - 1);
+});
+
+test('en el teléfono, la sesión no lleva paisaje y la home sí', async ({ page, context }) => {
+  await sembrar(context);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await irAlArtefacto(page);
+  await respirar(page);
+  const pinta = (sel) => page.evaluate((x) => getComputedStyle(document.querySelector(x), '::before').content, sel);
+  expect(await pinta('[data-pace-session-root]')).toBe('none');
+  expect(await pinta('[data-pace-main-content]')).not.toBe('none');
 });
 
 test('en el teléfono, «Tus rutinas» no toca la × de la biblioteca', async ({ page, context }) => {

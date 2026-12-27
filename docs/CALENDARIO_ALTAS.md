@@ -9,29 +9,33 @@ PACE vive en `pacegrass.app` y sigue abierta en `paceweb.pages.dev`, donde la ti
 - Orígenes: `https://pacegrass.app` y `https://paceweb.pages.dev`
 - Direcciones de vuelta: `https://pacegrass.app/calendario.html` y `https://paceweb.pages.dev/calendario.html`
 
+En el alta de Google del 27 dic. la segunda es la de la vista previa (abajo).
+
 Si un formulario no acepta la de `pages.dev`, pon solo la de `pacegrass.app` y díselo a Claude: en la dirección vieja habría que esconder ese botón.
 
 ## Google (unos 15 minutos)
 
-1. Entra en <https://console.cloud.google.com/> con tu cuenta de Google y acepta las condiciones si te las pide.
-2. Arriba, en el selector de proyectos, pulsa **Proyecto nuevo**. Nombre: `PACE`. Pulsa **Crear** y espera a que quede seleccionado.
-3. En el buscador de arriba escribe **Google Calendar API**, ábrela y pulsa **Habilitar**.
-4. En el menú, ve a **Google Auth Platform** (o **APIs y servicios → Pantalla de consentimiento de OAuth**) y pulsa **Comenzar**:
-   - Nombre de la app: `PACE`. Correo de asistencia: el tuyo.
-   - Público: **Externo**.
-   - Información de contacto: tu correo.
-   - Acepta y pulsa **Crear**.
-5. En **Marca** (o **Branding**), rellena: página principal `https://pacegrass.app`, política de privacidad `https://pacegrass.app/privacy`, y en dominios autorizados `pacegrass.app` y `paceweb.pages.dev`. Guarda.
-6. En **Acceso a datos** (o **Data access**), pulsa **Añadir o quitar permisos**, busca `calendar.events.owned`, márcalo y guarda.
-7. En **Público** (o **Audience**), en **Usuarios de prueba**, añade tu correo y el de los beta testers (hasta 100). Mientras la app esté «en pruebas», solo ellos pueden conectar su Google Calendar.
-8. En **Clientes** (o **Credenciales → Crear credenciales → ID de cliente de OAuth**):
-   - Tipo: **Aplicación web**. Nombre: `PACE web`.
-   - Orígenes de JavaScript autorizados: `https://pacegrass.app` y, con **Añadir URI**, `https://paceweb.pages.dev`
-   - URI de redireccionamiento autorizados: `https://pacegrass.app/calendario.html` y, con **Añadir URI**, `https://paceweb.pages.dev/calendario.html`
-   - Pulsa **Crear**.
-9. Copia el **ID de cliente** (acaba en `.apps.googleusercontent.com`) y pásaselo a Claude.
+Los pasos que se le dieron a Ez el 27 dic. 2026, comprobados con la ayuda de Google. Los nombres de los menús pueden variar un poco.
 
-Para abrirlo a todo el mundo, Google tiene que **verificar** la app, porque el permiso de calendario es de los que revisa. Se pide desde **Público → Publicar app**, y Google suele contestar en unas semanas. Puede pedir demostrar que el dominio es tuyo en Search Console: Claude prepara lo que haga falta cuando llegue ese paso.
+1. [Crea un proyecto](https://console.cloud.google.com/projectcreate) llamado `PACE` y comprueba arriba que queda seleccionado.
+2. Abre [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com) y pulsa **Habilitar**.
+3. Entra en [Marca](https://console.developers.google.com/auth/branding) y pulsa **Comenzar**. Nombre `PACE`, público **Externo** y tu correo. Ese correo lo verá quien conecte su calendario: usa el de PACE.
+4. En esa misma página pon `https://pacegrass.app` como página principal y `https://pacegrass.app/privacy` como privacidad. Guarda.
+5. En [Público](https://console.developers.google.com/auth/audience), añade tu correo en **Usuarios de prueba**. No pulses «Publicar» todavía.
+6. En [Acceso a datos](https://console.developers.google.com/auth/scopes), añade el permiso `calendar.events.owned` y guarda.
+7. En [Clientes](https://console.developers.google.com/auth/clients), crea uno de tipo **Aplicación web** con estas direcciones:
+   - Orígenes de JavaScript: `https://pacegrass.app` y `https://claude-calendario-google.paceweb.pages.dev`
+   - Redireccionamiento: `https://pacegrass.app/calendario.html` y `https://claude-calendario-google.paceweb.pages.dev/calendario.html`
+
+Al terminar, pasa a Claude solo el **ID de cliente**, que acaba en `.apps.googleusercontent.com`. El «secreto de cliente» no se manda: PACE no lo usa.
+
+La segunda dirección es la vista previa de la rama `claude/calendario-google`, para probarlo con una cuenta de verdad antes de tocar la web. Se quita del
+alta antes de pedir la revisión. Con este alta, `paceweb.pages.dev` no queda registrada: allí el botón fallaría, así que hay que esconderlo o añadir también esa
+dirección. Los cambios pueden tardar de cinco minutos a unas horas.
+
+**Para abrirlo a todo el mundo**, Google tiene que revisar la app. Sin revisar, avisa con una pantalla y admite [100 personas en total](https://support.google.com/cloud/answer/7454865),
+sin vuelta atrás. La [revisión](https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification) tarda hasta 10 días y pide el dominio
+confirmado en Search Console, explicar el permiso y un vídeo que lo enseñe.
 
 ## Microsoft (unos 15 minutos)
 
@@ -48,4 +52,4 @@ Microsoft ya no deja registrar apps con una cuenta personal suelta: hace falta u
 5. Ve a **Permisos de API → Agregar un permiso → Microsoft Graph → Permisos delegados**, busca `Calendars.ReadWrite`, márcalo; busca también `offline_access` (está en el grupo **OpenId**), márcalo, y pulsa **Agregar permisos**. El segundo es el que deja a PACE poner el calendario al día solo durante un día sin volver a preguntar («Mantenerlo al día solo»).
 6. Pásale a Claude el identificador del paso 3.
 
-Con una cuenta personal (Outlook.com, Hotmail) funciona en cuanto está dado de alta. En una cuenta de trabajo, la empresa puede exigir que su administrador apruebe apps nuevas: entonces la persona verá un aviso y tendrá que usar «Otro calendario».
+Con una cuenta personal (Outlook.com, Hotmail) funciona en cuanto está dado de alta. En una cuenta de trabajo, Microsoft [no deja de entrada](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/manage-app-consent-policies) que cada persona dé el permiso de calendario, y lo tiene que aprobar el administrador (comprobado el 27 dic. 2026; por eso Google va primero): entonces la persona verá un aviso y tendrá que usar «Otro calendario».
