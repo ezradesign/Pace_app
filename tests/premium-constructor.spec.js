@@ -15,7 +15,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto } = require('./helpers');
+const { sembrar, SIN_PRUEBA, irAlArtefacto } = require('./helpers');
 const { firmar, conLlaveDePrueba } = require('./licencia.helpers');
 
 /* La tercera usa un código de verdad, con la llave de prueba metida en el index.html servido. */
@@ -25,7 +25,7 @@ const invitacion = (page) => page.locator('[data-pace-premium-hoja]');
 const constructor = (page) => page.getByRole('heading', { name: 'Nueva rutina' });
 
 test('después de v1, sin PACE completo, «Tus rutinas» y el evento del constructor abren la invitación', async ({ page, context }) => {
-  await sembrar(context);
+  await sembrar(context, { pasoV1: SIN_PRUEBA });
   await irAlArtefacto(page);
   await page.evaluate(() => { window.PREMIUM_ABIERTO_HASTA_V1 = false; });
   await page.locator('aside[data-pace-sidebar]').getByRole('button', { name: /rutinas/i }).click();

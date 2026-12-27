@@ -31,6 +31,9 @@ test('A3 · volver atrás desde «¿Cómo es tu semana?» no borra lo que ya se 
   await page.goto(RUTA_ARTEFACTO);
   await page.getByRole('button', { name: 'Comenzar' }).click();
   await page.locator(EDITOR).waitFor({ state: 'visible' });
+  /* Con la web vendiendo, el arranque ya guarda que los 14 días esperan (state-paso-v1.js). */
+  await expect.poll(async () => (await leerEstado(page)).pasoV1).toBeTruthy();
+  const alAbrir = await leerEstado(page);
 
   await dia(3).click();                 // miércoles: jornada → media
   await ponerHora(page.locator(EDITOR + ' [data-pace-ritmo-horario="inicio"]'), 480);
@@ -43,7 +46,7 @@ test('A3 · volver atrás desde «¿Cómo es tu semana?» no borra lo que ya se 
   await expect(page.locator(EDITOR + ' [data-pace-ritmo-horario="inicio"]'), 'volver atrás borró la hora').toHaveText('8:00');
 
   /* Sigue sin escribir nada hasta guardar, y lo que guarda es el borrador entero. */
-  expect(await leerEstado(page)).toEqual({});
+  expect(await leerEstado(page)).toEqual(alAbrir);
   await page.locator('[data-pace-semana-guardar]').click();
   const st = await leerEstado(page);
   expect(st.ritmo.semanaTipo[2]).toBe('media');

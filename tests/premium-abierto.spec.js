@@ -15,9 +15,9 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, overlaySuperior, capturarErrores } = require('./helpers');
+const { sembrar, conTiendaCerrada, irAlArtefacto, overlaySuperior, capturarErrores } = require('./helpers');
 
-test.beforeEach(async ({ context }) => { await sembrar(context); });
+test.beforeEach(async ({ context }) => { await conTiendaCerrada(context); await sembrar(context, { pasoV1: null }); });
 
 test('una rutina premium de Estira sale abierta, con su «PACE completo» y sin «Pronto», y se empieza', async ({ page }) => {
   const errores = capturarErrores(page);

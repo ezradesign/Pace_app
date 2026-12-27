@@ -37,6 +37,38 @@ const SEMILLA = {
   copiaAvisoVisto: '*',
 };
 
+/* LA WEB VENDE (27 dic. 2026), y quien ya usaba PACE recibe 14 días de PACE completo y una hoja que lo dice
+   al abrir. Esa hoja la prueba tests/paso-v1.spec.js; en las demás taparía lo que miden. Por eso la semilla
+   es la de alguien con sus 14 días en marcha y la hoja ya vista: todo abierto y nada delante. Con otro
+   `pasoV1` en la semilla manda ese, y con `pasoV1: null` no se pone ninguno (el paso se mide de cero). */
+async function conPruebaVista(context) {
+  await context.addInitScript((clave) => {
+    let e = null;
+    try { e = JSON.parse(localStorage.getItem(clave)); } catch (_) { return; }
+    if (!e || !e.firstSeen || e.pasoV1) return;
+    e.pasoV1 = { at: Date.now(), previo: true, hasta: Date.now() + 14 * 86400000, rutinas: [], avisado: true };
+    localStorage.setItem(clave, JSON.stringify(e));
+  }, CLAVE_ESTADO);
+}
+
+/* Alguien sin PACE completo y sin prueba: lo de pago, cerrado en cuanto la web vende o llega v1. */
+const SIN_PRUEBA = { at: 1, previo: false };
+
+/* LA TIENDA DE LA WEB, CERRADA: sin enlace de pago, como estuvo hasta el 27 dic. 2026 y como quedaría si se
+   apaga la venta. Se llama antes de abrir la página: la app mira la tienda al arrancar. */
+function cerrarTienda() {
+  let tienda;
+  Object.defineProperty(window, 'PACE_TIENDA_WEB', { configurable: true, enumerable: true, get: () => tienda,
+    set: (t) => { if (t !== tienda) t.enlaces = { vida: null, mes: null }; tienda = t; } });
+}
+const conTiendaCerrada = (context) => context.addInitScript(cerrarTienda);
+
+function semilla(extra) {
+  const estado = Object.assign({}, SEMILLA, extra || {});
+  if (estado.pasoV1 === null) delete estado.pasoV1;
+  return estado;
+}
+
 /**
  * Siembra el estado en `localStorage` ANTES de que la app evalue.
  *
@@ -50,7 +82,8 @@ async function sembrar(context, extra) {
     if (!localStorage.getItem(clave)) {
       localStorage.setItem(clave, JSON.stringify(estado));
     }
-  }, [CLAVE_ESTADO, Object.assign({}, SEMILLA, extra || {})]);
+  }, [CLAVE_ESTADO, semilla(extra)]);
+  if (!(extra && extra.pasoV1 === null)) await conPruebaVista(context);
 }
 
 /* SIEMBRA QUE PISA (s162) · el efecto de segundo orden de la trampa de arriba.
@@ -71,7 +104,8 @@ async function sembrar(context, extra) {
 async function sembrarPisando(context, extra) {
   await context.addInitScript(([clave, estado]) => {
     localStorage.setItem(clave, JSON.stringify(estado));
-  }, [CLAVE_ESTADO, Object.assign({}, SEMILLA, extra || {})]);
+  }, [CLAVE_ESTADO, semilla(extra)]);
+  if (!(extra && extra.pasoV1 === null)) await conPruebaVista(context);
 }
 
 /* TRAMPA MEDIDA (s154) · EL TEXTO QUE SE ASERTA ES `textContent`, NO EL QUE SE VE.
@@ -355,7 +389,11 @@ module.exports = {
   estadoYaAbrio,
   RUTA_ARTEFACTO,
   SEMILLA,
+  SIN_PRUEBA,
   sembrar,
+  conPruebaVista,
+  conTiendaCerrada,
+  cerrarTienda,
   sembrarPisando,
   capturarErrores,
   irAlArtefacto,

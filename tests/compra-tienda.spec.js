@@ -16,7 +16,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { capturarErrores, RUTA_ARTEFACTO, CLAVE_ESTADO, abrirTusDatos, sembrar, irAlArtefacto, overlaySuperior, acabarBienvenida } = require('./helpers');
+const { capturarErrores, RUTA_ARTEFACTO, CLAVE_ESTADO, abrirTusDatos, sembrar, conTiendaCerrada, irAlArtefacto, overlaySuperior, acabarBienvenida } = require('./helpers');
 
 const HOJA_COMPLETO = '[data-pace-completo-hoja]';
 
@@ -50,7 +50,8 @@ async function primeraPausa(page) {
   await expect(done, 'GUARD: la sesión no llegó al cierre').toHaveCount(1);
 }
 
-test('con la tienda cerrada no hay nada que comprar: la bienvenida no habla de PACE completo, y tras la primera pausa sale una vez, abierto hasta v1', async ({ page }) => {
+test('con la tienda cerrada no hay nada que comprar: la bienvenida no habla de PACE completo, y tras la primera pausa sale una vez, abierto hasta v1', async ({ page, context }) => {
+  await conTiendaCerrada(context);
   test.setTimeout(90_000);
   const errores = capturarErrores(page);
   await page.clock.install({ time: new Date('2026-11-28T12:00:00+01:00') });
@@ -101,7 +102,8 @@ test('con la tienda cerrada no hay nada que comprar: la bienvenida no habla de P
 });
 
 test('quien ya usaba PACE (sin la marca de esta versión) no ve la tarjeta; Escape cierra la pantalla', async ({ page, context }) => {
-  await sembrar(context);
+  await conTiendaCerrada(context);
+  await sembrar(context, { pasoV1: null });
   await irAlArtefacto(page);
   expect(await page.evaluate(() => window.premiumTrasPausaToca(window.getState())), 'la vio quien ya pasó por los precios en su bienvenida').toBe(false);
   expect(await page.evaluate(() => window.premiumTrasPausaToca(Object.assign({}, window.getState(), { premiumTrasPausa: 'pendiente' })))).toBe(true);
@@ -115,7 +117,8 @@ test('quien ya usaba PACE (sin la marca de esta versión) no ve la tarjeta; Esca
 });
 
 test('sin precios en la tienda del canal no se dice ningún importe', async ({ page, context }) => {
-  await sembrar(context);
+  await conTiendaCerrada(context);
+  await sembrar(context, { pasoV1: null });
   await irAlArtefacto(page);
   /* Como en Android antes de Play Billing: la tienda aún no tiene sus precios. */
   await page.evaluate(() => { window.PACE_TIENDA_WEB.precios = {}; });

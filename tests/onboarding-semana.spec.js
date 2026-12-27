@@ -35,6 +35,9 @@ async function llegarALaSemana(page) {
 test('la bienvenida pregunta la semana: de lunes a viernes jornada, el fin de semana libre', async ({ page }) => {
   const errores = capturarErrores(page);
   await llegarALaSemana(page);
+  /* Con la web vendiendo, el arranque ya guarda que los 14 días esperan (state-paso-v1.js). */
+  await expect.poll(async () => ((await leer(page)) || {}).pasoV1).toBeTruthy();
+  const alAbrir = await leer(page);
 
   await expect(page.locator(BIENVENIDA)).toContainText('¿Cómo es tu semana?');
   await expect(page.locator(BIENVENIDA)).toContainText('Toca un día para cambiarlo');
@@ -46,7 +49,7 @@ test('la bienvenida pregunta la semana: de lunes a viernes jornada, el fin de se
 
   /* Mirar no escribe: ni la bienvenida ni el borrador tocan lo guardado. */
   await page.locator(EDITOR + ' [data-pace-semana-dia="3"]').click();
-  expect(await leer(page)).toBeNull();
+  expect(await leer(page)).toEqual(alAbrir);
   expect(errores).toEqual([]);
 });
 

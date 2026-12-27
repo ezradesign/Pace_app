@@ -14,7 +14,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { capturarErrores, aceptarAvisosPace, abrirTusDatos, terminarBloque, CLAVE_ESTADO } = require('./helpers');
+const { capturarErrores, aceptarAvisosPace, abrirTusDatos, terminarBloque, CLAVE_ESTADO, conPruebaVista } = require('./helpers');
 const { leerContenedor, esperarInit, sembrarEventos } = require('./eventos.helpers');
 
 test.use({ serviceWorkers: 'block' });
@@ -59,6 +59,7 @@ test('exportar, borrar todo y traer la copia deja la cuenta igual: estado y regi
     localStorage.setItem('__sembrado', '1');
     localStorage.setItem(clave, JSON.stringify(estado));
   }, [CLAVE_ESTADO, CUENTA]);
+  await conPruebaVista(context);
   const errores = capturarErrores(page);
   await aceptarAvisosPace(page);
   await page.clock.install({ time: AHORA });

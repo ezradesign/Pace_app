@@ -15,7 +15,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, capturarErrores, MEDIODIA, CLAVE_ESTADO } = require('./helpers');
+const { sembrar, irAlArtefacto, capturarErrores, MEDIODIA, CLAVE_ESTADO, conTiendaCerrada } = require('./helpers');
 
 test.use({ serviceWorkers: 'block' });
 
@@ -31,6 +31,7 @@ const USABA = {
 const ACABADA = Object.assign({}, USABA, { pasoV1: { at: AHORA - 15 * DIA, previo: true, hasta: AHORA - DIA, rutinas: SUYAS, avisado: true } });
 
 async function abrirPace(page, context, estado, { parado } = {}) {
+  await conTiendaCerrada(context);   // la que venda la abre cada prueba
   await context.addInitScript(() => {
     Object.defineProperty(window, 'PREMIUM_ABIERTO_HASTA_V1', { configurable: true, get: () => false, set: () => {} });
   });

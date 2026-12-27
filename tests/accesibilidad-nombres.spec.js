@@ -23,7 +23,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, capturarErrores, irAlArtefacto } = require('./helpers');
+const { sembrar, capturarErrores, irAlArtefacto, conTiendaCerrada } = require('./helpers');
 
 test.describe('nombres y estados en la home', () => {
   test('los minutos del Foco llevan su unidad y dicen cuál está puesto', async ({ page, context }) => {
@@ -129,7 +129,8 @@ test.describe('los diálogos tienen nombre', () => {
     await expect(pestana('today')).toHaveAttribute('aria-pressed', 'false');
   });
 
-  test('«Da de pastar a la vaca» se llama como su título', async ({ page }) => {
+  test('«Da de pastar a la vaca» se llama como su título', async ({ page, context }) => {
+    await conTiendaCerrada(context);   // vendiendo, la web no pide apoyo (Ez, 26 dic. 2026)
     await irAlArtefacto(page);
     await page.getByRole('button', { name: 'Da de pastar a la vaca' }).click();
     await expect(page.getByRole('dialog', { name: 'El núcleo de PACE es gratis.', exact: true })).toBeVisible();

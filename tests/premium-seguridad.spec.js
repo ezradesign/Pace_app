@@ -15,7 +15,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto } = require('./helpers');
+const { sembrar, SIN_PRUEBA, irAlArtefacto } = require('./helpers');
 const { otra, firmar, conLlaveDePrueba } = require('./licencia.helpers');
 
 test.use({ serviceWorkers: 'block' });
@@ -37,7 +37,7 @@ const NADA = { pleno: false, rutina: false, rutinas: false, aprende: false, vari
 
 /* Contra v0.176.0 cae: el booleano lo abría todo. */
 test('S1 · tocar el estado a mano no abre PACE completo', async ({ page, context }) => {
-  await sembrar(context, { premiumUnlocked: true });
+  await sembrar(context, { premiumUnlocked: true, pasoV1: SIN_PRUEBA });
   await irAlArtefacto(page);
   await cerrarPremium(page);
   expect(await lo_que_abre(page), 'el estado sembrado abre PACE completo').toEqual(NADA);
@@ -59,7 +59,7 @@ async function firmaQueNoAcaba(context) {
 test('S2 · un código guardado no cuenta mientras se comprueba su firma', async ({ page, context }) => {
   await conLlaveDePrueba(context);
   await firmaQueNoAcaba(context);
-  await sembrar(context, { licencia: firmar({ tester: 11 }) });
+  await sembrar(context, { licencia: firmar({ tester: 11 }), pasoV1: SIN_PRUEBA });
   await irAlArtefacto(page);
   await cerrarPremium(page);
   await page.waitForTimeout(300);
@@ -71,7 +71,7 @@ test('S2 · si el navegador no puede comprobar la firma, un código falso no cue
   await conLlaveDePrueba(context);
   await context.addInitScript(() => { SubtleCrypto.prototype.verify = () => Promise.reject(new Error('sin WebCrypto')); });
   const falso = firmar({ tester: 12 }, otra.privateKey);
-  await sembrar(context, { licencia: falso });
+  await sembrar(context, { licencia: falso, pasoV1: SIN_PRUEBA });
   await irAlArtefacto(page);
   await cerrarPremium(page);
   await page.waitForTimeout(300);
@@ -83,7 +83,7 @@ test('S2 · si el navegador no puede comprobar la firma, un código falso no cue
    comprobarse hasta la siguiente vez que se abriera la app. */
 test('S2 · un código que llega con la app en marcha cuenta solo cuando su firma vale', async ({ page, context }) => {
   await conLlaveDePrueba(context);
-  await sembrar(context);
+  await sembrar(context, { pasoV1: SIN_PRUEBA });
   await irAlArtefacto(page);
   await cerrarPremium(page);
 

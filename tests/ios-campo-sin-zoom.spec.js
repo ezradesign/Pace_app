@@ -16,7 +16,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto } = require('./helpers');
+const { sembrar, SIN_PRUEBA, irAlArtefacto } = require('./helpers');
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
 const ANDROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
@@ -45,7 +45,7 @@ test.describe('iPhone', () => {
   });
 
   test('el código de PACE completo no amplía la hoja al tocarlo', async ({ page, context }) => {
-    await sembrar(context);
+    await sembrar(context, { pasoV1: SIN_PRUEBA });
     await irAlArtefacto(page);
     await page.locator('button[aria-label="Abrir ajustes"]').filter({ visible: true }).first().click();
     await page.getByRole('button', { name: /Copias, borrar/ }).click();

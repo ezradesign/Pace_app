@@ -14,12 +14,12 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto } = require('./helpers');
+const { sembrar, SIN_PRUEBA, irAlArtefacto } = require('./helpers');
 
 const H = { inicio: 540, comida: 840, comidaDur: 60, salida: 1020 };
 
 test('sin pagar y con cualquier aro: nunca dos sentadas seguidas y la larga de pie, aunque haya que repetir algo de pie', async ({ page, context }) => {
-  await sembrar(context, { ritmo: { libre: true } });
+  await sembrar(context, { ritmo: { libre: true }, pasoV1: SIN_PRUEBA });
   await irAlArtefacto(page);
   const r = await page.evaluate((H) => {
     const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');

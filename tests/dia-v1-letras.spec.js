@@ -16,7 +16,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { irAlArtefacto, aceptarAvisosPace, abrirTusDatos, capturarErrores, CLAVE_ESTADO } = require('./helpers');
+const { irAlArtefacto, aceptarAvisosPace, abrirTusDatos, capturarErrores, CLAVE_ESTADO, conTiendaCerrada } = require('./helpers');
 const { firmar, conLlaveDePrueba } = require('./licencia.helpers');
 
 test.use({ serviceWorkers: 'block' });
@@ -153,6 +153,7 @@ test.describe('3B · la hoja de PACE completo sin tienda, el día de v1', () => 
 
 test.describe('4A · la lista del día de v1', () => {
   test('en la app: con el interruptor encendido dice lo de hoy; apagado, nada de la lista habla de v1, en es ni en en', async ({ page, context }) => {
+    await conTiendaCerrada(context);
     await sembrarUnaVez(context, {});
     await irAlArtefacto(page);
     const leer = () => page.evaluate(() => Object.keys(window.PACE_TEXTOS_V1).map((k) => {

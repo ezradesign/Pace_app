@@ -19,7 +19,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto } = require('./helpers');
+const { sembrar, irAlArtefacto, SIN_PRUEBA } = require('./helpers');
 
 const HOY = '2026-10-12';   /* lunes: la carta repasa del 5 al 11 de octubre */
 const S1 = ['2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08', '2026-10-09'];
@@ -237,14 +237,15 @@ test('sin PACE completo no aprende: el día es el de la capa 1 y no hay carta', 
   } });
   await page.clock.install({ time: new Date(2026, 9, 13, 8, 0) });
   await irAlArtefacto(page);
-  const r = await page.evaluate(() => {
+  const r = await page.evaluate((sinPrueba) => {
     const ids = () => ritmoPlan(getState()).m.items.flatMap((it) => (it.platos || []).map((p) => p.id));
     const abierto = { neck: ids().includes('move.neck.3'), carta: !!ritmoCartaPendiente(getState()) };
     window.PREMIUM_ABIERTO_HASTA_V1 = false;
+    window.setState({ pasoV1: sinPrueba });
     try {
       return { abierto, cerrado: { neck: ids().includes('move.neck.3'), carta: !!ritmoCartaPendiente(getState()), mem: ritmoMemoria(getState(), '2026-10-13', null, null).aprendido } };
     } finally { window.PREMIUM_ABIERTO_HASTA_V1 = true; }
-  });
+  }, SIN_PRUEBA);
   expect(r.abierto, 'hasta v1, abierto: Cuello descansa y la carta espera').toEqual({ neck: false, carta: true });
   expect(r.cerrado, 'sin PACE completo').toEqual({ neck: true, carta: false, mem: null });
 });

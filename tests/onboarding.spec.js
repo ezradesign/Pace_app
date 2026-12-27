@@ -17,7 +17,8 @@ test('con estado limpio la app abre EN el onboarding, montado sobre la home', as
   await page.goto(RUTA_ARTEFACTO);
   await page.locator('[data-pace-dial-number]').waitFor({ state: 'visible' });
 
-  expect(await page.evaluate(() => localStorage.getItem('pace.state.v2'))).toBeNull();
+  /* Con la web vendiendo, el primer arranque ya guarda que sus 14 días esperan; de la bienvenida, nada. */
+  expect(await page.evaluate(() => (JSON.parse(localStorage.getItem('pace.state.v2')) || {}).firstSeen || null)).toBeNull();
 
   /* La bienvenida, por sus piezas y no por un recorte de texto. Sin
      «prefiero saltarlo» mientras los Caminos estén ocultos: caminos-ocultos.spec.js. */
