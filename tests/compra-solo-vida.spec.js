@@ -448,7 +448,10 @@ test.describe('/premium y la tienda cuentan lo mismo', () => {
     await expect(compra).toHaveText('Comprar');
     await expect(compra).toHaveAttribute('href', 'https://buy.stripe.example/test_vida');
     for (const e of await page.locator('[data-venta=apagada]').all()) await expect(e).toBeHidden();
-    const nota = page.locator('.plato [data-venta=encendida]');
+    const nota = page.locator('.plato [data-venta=encendida]:not([data-premium-prueba])');
+    /* Vendiendo, la prueba se cuenta en la portada, junto al precio y en las preguntas (Ez, 26 dic. 2026). */
+    await expect(page.locator('[data-premium-prueba]')).toHaveText('Antes, pruébalo 14 días, sin tarjeta.');
+    for (const x of ['Pruébalo gratis 14 días, sin tarjeta. Después, un solo pago, para siempre.', '¿Puedo probarlo antes?']) await expect(page.getByText(x)).toBeVisible();
     await expect(nota).toHaveText('En las apps de Android y de iPhone sigue abierto hasta la versión 1.');
     await expect(page.getByText('Te escribimos el día que llegue a Google Play y a la App Store. Después borramos tu correo.')).toBeVisible();
 
@@ -457,6 +460,13 @@ test.describe('/premium y la tienda cuentan lo mismo', () => {
     await expect(nota).toHaveText('In the Android and iPhone apps it stays open until version 1.');
     await page.locator('[data-idioma]').click();
     await expect(compra).toHaveText('Comprar');
+  });
+
+  test('PACE completo empieza por la semana que se adapta, y devolver lleva a /desistir', async ({ page }) => {
+    await page.goto('/premium/');
+    expect(await page.locator('.completo .filas b').allTextContents()).toEqual(['Una semana a tu medida', 'Pausas que cambian de un día a otro',
+      'Tu mes, tu año y qué te ayuda', 'Tus propias rutinas', 'Las rutinas más profundas']);
+    await expect(page.locator('[data-premium-devolver] a')).toHaveAttribute('href', '/desistir/');
   });
 
   test.describe('a 360 px', () => {

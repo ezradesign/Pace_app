@@ -215,6 +215,10 @@
        que el motor escribe y con el kill de reduced-motion se volvia TRANSICION.
        Medido: 381 con reduced-motion contra 379 sin el, cazado por la tolerancia
        de 1 px que dejo s162. Misma familia que sus 14 px y los 11 de s156. */
+    /* Y EL INTERIOR ENTERO (auditoria del 26 dic. 2026): lleva un transform con --pace-dial-d
+       y el CICLO va dentro. Al elegir el dia con reduced-motion se media en su sitio anterior,
+       el aro se quedaba en 446 en vez de 431 y la tarjeta tapaba «Empezar jornada». */
+    [data-pace-dial-fit] [data-pace-dial-interior],
     [data-pace-timer-wrap],
     [data-pace-dial-fit] [data-pace-dial-label],
     [data-pace-dial-fit] [data-pace-dial-number],

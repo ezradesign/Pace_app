@@ -37,12 +37,12 @@ que ese nombra: son historia y solo se abren si hace falta.
 **El rumbo (Ez, un mes):** vender en la web a 9,99 € de por vida y abrir la lista de correo, sin funciones nuevas. Windows, solo si
 hay señales; Android e iPhone, detrás.
 
-**Los 14 días de prueba, montados (0.231.0, 26 dic.).** «A en las dos» de Ez, en la rama `claude/prueba-14-dias`, que lleva dentro el
-PR #36. Espera su «júntalo». Con la venta apagada no se nota: empiezan el día que se ponga el enlace de Stripe. Cómo funciona, en la primera
+**Los 14 días de prueba, montados (0.231.0, 26 dic.).** «A en las dos» de Ez, en `main` con el PR #37, que llevaba dentro el
+PR #36. Con la venta apagada no se nota: empiezan el día que se ponga el enlace de Stripe. Cómo funciona, en la primera
 fila de `docs/product/decisiones/cobro.md`; lo que se pidió, en `docs/proposals/prueba-14-dias-26dic/LEEME.md`. **El siguiente paso:** que Ez
 pregunte a su gestor si se puede vender sin publicar nombre, domicilio y NIF (LSSI, artículo 10); hasta entonces, lista y venta cerradas.
 
-**`main` = 0.230.0**, publicada, con la venta apagada. Entró el 24 dic., todo con el sí de Ez y sin nada a medias:
+**`main` = 0.231.0**, con la venta apagada. Antes, el 24 dic., entró esto, todo con el sí de Ez y sin nada a medias:
 
 | Versión | Qué | PR |
 |---|---|---|
@@ -53,7 +53,9 @@ pregunte a su gestor si se puede vender sin publicar nombre, domicilio y NIF (LS
 | 0.229.0 | El logo lleva a la portada en la web, y antes pregunta | #26 |
 | 0.230.0 | La barra lateral con un paisaje arriba, uno distinto cada día (la «D arriba» de ocho dibujos) | #32 |
 
-La siguiente versión libre es la **0.232.0**.
+**0.232.0, los arreglos de la auditoría** (Ez, 26 dic.: «Sí, los arreglos y el reparto»), en `claude/arreglos-auditoria-26dic` (PR #38):
+empiezan también sin pausa, /premium los cuenta y las herramientas de compilar quedan sin avisos (sobran los PR #19 y #20). Dentro van también
+dos fallos de la segunda auditoría («Sí, los dos»): el botón tapado con «reducir movimiento» y la pausa abierta tarde. Espera su «júntalo». El reparto gratis/PACE completo no cambia. La siguiente versión libre es la **0.233.0**.
 
 El 26 dic. entraron sin versión nueva, con el «Juntalos» de Ez: el #29 (el código de la compra, también por correo), el #33 (el relevo y la prueba de los lunes) y el #34 (la prueba de la voz).
 

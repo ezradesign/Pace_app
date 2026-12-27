@@ -36,6 +36,10 @@
    primera pausa entera, con la tarjeta que lo dice (`pacePruebaV1Empezar`, ui/PremiumTrasPausa.jsx):
    { at: ahora, previo: false, prueba: 'empezada', hasta: at + 14 días }. Lo que se hace en esos días
    no se queda después: las que se conservan son de quien ya usaba PACE.
+   SIN NINGUNA PAUSA TAMBIÉN EMPIEZAN (Ez, 26 dic. 2026): quien solo usa el Foco lo tenía todo abierto
+   para siempre. Pasados tres días desde que llegó, empiezan la siguiente vez que tiene PACE delante
+   (`pacePruebaV1Mirar`), nunca mientras no está: quien vuelve al mes tiene sus 14 enteros. Como no hay
+   tarjeta que lo diga, lleva `sola: true` y lo dice el sobre (shell/Sobre.prueba.js).
 
    LO QUE ABRE: durante la prueba, lo mismo que abría `PREMIUM_ABIERTO_HASTA_V1`
    (`paceAbiertoAhora`, state-entitlement.jsx); después, solo las rutinas de la lista
@@ -53,6 +57,8 @@
 
 /* El saneador (state-core.sanea.js) carga antes y lleva el mismo 14 escrito. */
 var PACE_PASO_V1_DIAS = 14;
+/* Lo que se espera a la primera pausa antes de empezarlos sin ella. */
+var PACE_PRUEBA_V1_ESPERA_DIAS = 3;
 /* `promesa`: la del cálculo en marcha, para quien llegue mientras se hace (la hoja del aviso). */
 var _pacePasoV1 = { calculando: false, promesa: null };
 
@@ -163,12 +169,24 @@ function pacePruebaV1Espera() {
     && (!window.paceTiendaCanal || window.paceTiendaCanal() === 'web'));
 }
 
-/* La primera pausa entera los empieza. Con un código o una compra no hay nada que probar. */
-function pacePruebaV1Empezar() {
+/* La primera pausa entera los empieza; `sola`, sin ella. Con un código o una compra no hay nada que probar. */
+function pacePruebaV1Empezar(sola) {
   if (!pacePruebaV1Espera() || (window.hasPremiumEntitlement && window.hasPremiumEntitlement())) return false;
   var at = Date.now();
-  setState({ pasoV1: Object.assign({}, pacePasoV1Leer(), { at: at, prueba: 'empezada', hasta: at + PACE_PASO_V1_DIAS * 86400000 }) });
+  setState({ pasoV1: Object.assign({}, pacePasoV1Leer(), { at: at, prueba: 'empezada', hasta: at + PACE_PASO_V1_DIAS * 86400000 },
+    sola === true ? { sola: true } : null) });
   return true;
+}
+
+/* ¿Toca empezarlos sin pausa? Con PACE a la vista y sin una sesión delante: si la pausa se está
+   haciendo, los empieza su tarjeta. Con la landing delante no se guarda nada (state-core.jsx). */
+function pacePruebaV1Mirar() {
+  try {
+    if (!pacePruebaV1Espera() || document.hidden || window.PACE_CARA === 'landing') return false;
+    if (Date.now() - pacePasoV1Leer().at < PACE_PRUEBA_V1_ESPERA_DIAS * 86400000) return false;
+    if (document.querySelector('[data-pace-session-root]')) return false;
+    return pacePruebaV1Empezar(true);
+  } catch (e) { return false; }
 }
 
 /* ¿Dura la prueba? También mientras espera a empezar. */
@@ -258,9 +276,12 @@ function pacePasoV1Conservar(actual, entrante) {
 }
 
 try { pacePasoV1(); } catch (e) {}
+/* Al minuto de abrir y cada minuto, como los demás vigilantes: para entonces la firma de un código
+   guardado ya está comprobada. */
+setInterval(pacePruebaV1Mirar, 60 * 1000);
 
 Object.assign(window, {
-  PACE_PASO_V1_DIAS, pacePasoV1, pacePasoV1Leer, pacePasoV1Rutinas, pacePruebaV1Espera, pacePruebaV1Empezar, pacePruebaV1Vigente, pacePruebaV1Hasta, pacePasoV1Conserva,
+  PACE_PASO_V1_DIAS, pacePasoV1, pacePasoV1Leer, pacePasoV1Rutinas, pacePruebaV1Espera, pacePruebaV1Empezar, pacePruebaV1Mirar, pacePruebaV1Vigente, pacePruebaV1Hasta, pacePasoV1Conserva,
   pacePasoV1PorAvisar, pacePasoV1Avisado, pacePasoV1Conservar,
   PACE_FIN_PRUEBA_EN_SOBRE, pacePasoV1Acabada, pacePasoV1FinPorVer, pacePasoV1FinVisto,
 });

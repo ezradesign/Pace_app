@@ -57,3 +57,26 @@ test('la retención de Respira no tiembla: ninguna animación sigue en bucle', a
     .map((a) => a.animationName || String(a)));
   expect(enBucle).toEqual([]);
 });
+
+/* Auditoría del 26 dic. 2026: con reduced-motion, al ELEGIR el día en la misma visita el aro se
+   quedaba con su tamaño de antes y la tarjeta del día tapaba «Empezar jornada». Al recargar se
+   iba, y por eso home-geometria.spec.js, que carga con el día ya puesto, no lo veía. */
+for (const v of [{ width: 1366, height: 768 }, { width: 1440, height: 900 }]) {
+  test('al elegir el día, «Empezar jornada» se ve entero · ' + v.width + 'x' + v.height, async ({ page, context }) => {
+    await sembrar(context, {});
+    await page.setViewportSize(v);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.install({ time: new Date('2026-10-14T09:00:00+02:00') });
+    await irAlArtefacto(page);
+    await page.locator('button').filter({ hasText: /^Jornada entera/ }).filter({ visible: true }).first().click();
+    const cta = page.locator('[data-pace-cta]').filter({ visible: true });
+    await expect(cta).toHaveText('Empezar jornada');
+    await page.clock.runFor(1500);
+    const tapado = await cta.evaluate((b) => {
+      const c = b.getBoundingClientRect();
+      const e = document.elementFromPoint(c.left + c.width / 2, c.bottom - 3);
+      return !(e === b || b.contains(e));
+    });
+    expect(tapado, 'la tarjeta del día tapa el botón').toBe(false);
+  });
+}

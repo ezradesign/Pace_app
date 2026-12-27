@@ -308,7 +308,8 @@
       <h1 data-en="Active breaks for people who work at a desk.">Pausas&nbsp;activas para quien trabaja sentado.</h1>
       <p class="lede" data-en="Focus, breathing, mobility and water. At your pace. No account, ads or tracking. Your data stays on your device.">Foco, respiración, movilidad y agua, a tu ritmo. Sin cuenta, sin anuncios, sin rastreo: lo tuyo se queda en tu equipo.</p>
       <div class="botones"><a class="boton lleno" href="#precio" data-en="PACE Complete, €9.99">PACE completo, 9,99 €</a><a class="boton hueco" href="/" data-en="Open PACE, it is free">Abrir PACE, es gratis</a></div>
-      <p class="nota" data-en="One payment, yours for good. 14 days to return it.">Un solo pago, para siempre. 14 días para devolverlo.</p>
+      <p class="nota" data-venta="apagada" data-en="One payment, yours for good. 14 days to return it.">Un solo pago, para siempre. 14 días para devolverlo.</p>
+      <p class="nota" data-venta="encendida" hidden data-en="Try it free for 14 days, no card. Then one payment, yours for good.">Pruébalo gratis 14 días, sin tarjeta. Después, un solo pago, para siempre.</p>
       <div class="lam molino" aria-hidden="true"></div>
     </div>
     <div class="foto">
@@ -363,11 +364,11 @@
       <h2 data-en="PACE Complete">PACE completo</h2>
       <p class="sub" data-en="for when you want more">para cuando quieras más</p>
       <ul class="filas">
-        <li style="--c:var(--breathe)"><span class="nodo"><svg class="gl" aria-hidden="true"><use href="#g-loto"/></svg></span><span><b data-en="More in-depth routines">Las rutinas más profundas</b><small data-en="from Breathe, Move and Stretch">de Respira, Mueve y Estira</small></span></li>
+        <li style="--c:var(--breathe)"><span class="nodo"><svg class="gl" aria-hidden="true"><use href="#g-sobre"/></svg></span><span><b data-en="A week tailored to you">Una semana a tu medida</b><small data-en="PACE learns it and tells you every Monday, in a letter">PACE la aprende y te lo cuenta cada lunes, en una carta</small></span></li>
         <li style="--c:var(--extra)"><span class="nodo"><svg class="gl" aria-hidden="true"><use href="#g-giro"/></svg></span><span><b data-en="Breaks that change from day to day">Pausas que cambian de un día a otro</b><small data-en="without having to pick them">sin tener que elegirlas</small></span></li>
-        <li style="--c:var(--move)"><span class="nodo"><svg class="gl" aria-hidden="true"><use href="#g-lapiz"/></svg></span><span><b data-en="Your own routines">Tus propias rutinas</b><small data-en="from the catalog">con el catálogo</small></span></li>
-        <li style="--c:var(--breathe)"><span class="nodo"><svg class="gl" aria-hidden="true"><use href="#g-sobre"/></svg></span><span><b data-en="A week tailored to you">Una semana a tu medida</b><small data-en="the Monday letter">la carta del lunes</small></span></li>
         <li style="--c:var(--focus)"><span class="nodo"><svg class="gl" aria-hidden="true"><use href="#g-datos"/></svg></span><span><b data-en="Your month, your year and what helps">Tu mes, tu año y qué te ayuda</b><small data-en="in your stats">en tus estadísticas</small></span></li>
+        <li style="--c:var(--move)"><span class="nodo"><svg class="gl" aria-hidden="true"><use href="#g-lapiz"/></svg></span><span><b data-en="Your own routines">Tus propias rutinas</b><small data-en="from the catalog">con el catálogo</small></span></li>
+        <li style="--c:var(--breathe)"><span class="nodo"><svg class="gl" aria-hidden="true"><use href="#g-loto"/></svg></span><span><b data-en="More in-depth routines">Las rutinas más profundas</b><small data-en="from Breathe, Move and Stretch">de Respira, Mueve y Estira</small></span></li>
       </ul>
     </div>
   </section>
@@ -382,6 +383,7 @@
         <p class="sub" data-en="launch price, VAT included">precio de lanzamiento, IVA incluido</p>
         <a class="boton lleno" href="#avisame" data-en="Notify me">Avísame</a>
         <p class="nota" data-venta="apagada" data-en="It opens very soon.">Se abre muy pronto.</p>
+        <p class="nota" data-venta="encendida" data-premium-prueba hidden data-en-html="First, &lt;a href=&quot;/&quot;&gt;try it for 14 days&lt;/a&gt;, no card.">Antes, <a href="/">pruébalo 14 días</a>, sin tarjeta.</p>
         <p class="nota" data-venta="encendida" hidden data-en="In the Android and iPhone apps it stays open until version 1." data-v1="" data-v1-en="">En las apps de Android y de iPhone sigue abierto hasta la versión 1.</p>
       </div>
     </div>
@@ -419,13 +421,14 @@
     </div>
     <div>
       <h2 data-en="If it is not for you, we refund it">Si no te convence, te lo devolvemos</h2>
-      <p data-en="You have 14 days from the purchase. Write to us and we return your money, no questions asked.">Tienes 14 días desde la compra. Nos escribes y te devolvemos el dinero, sin preguntas.</p>
+      <p data-premium-devolver data-en-html="You have 14 days from the purchase. Ask for it in &lt;a href=&quot;/desistir/&quot;&gt;a short form&lt;/a&gt; and we return your money, no questions asked.">Tienes 14 días desde la compra. Lo pides en <a href="/desistir/">un formulario corto</a> y te devolvemos el dinero, sin preguntas.</p>
     </div>
   </section>
 
   <section>
     <span class="nodo parada" style="--c:var(--focus)" aria-hidden="true"><svg class="gl" aria-hidden="true"><use href="#g-duda"/></svg></span>
     <h2 data-en="Questions">Preguntas</h2>
+    <details data-venta="encendida" hidden><summary data-en="Can I try it first?">¿Puedo probarlo antes?</summary><p data-en="Yes. When you start using PACE on the web, you have PACE Complete for 14 days, with no card. They begin with your first break or, without one, after three days. Then you buy it or carry on for free: nothing is charged by itself.">Sí. Al empezar a usar PACE en la web tienes PACE completo 14 días, sin tarjeta. Empiezan con tu primera pausa o, si no haces ninguna, a los tres días. Después lo compras o sigues gratis: nada se cobra solo.</p></details>
     <details><summary data-en="Do I need an account?">¿Necesito una cuenta?</summary><p data-en="No. PACE has no accounts. When you buy, you get a code that unlocks PACE Complete in your browser.">No. PACE no tiene cuentas. Al comprar recibes un código que abre PACE completo en tu navegador.</p></details>
     <details><summary data-en="What if I change computer or browser?">¿Y si cambio de ordenador o de navegador?</summary><p data-premium-recuperar data-en-html="Open your activation link in the new browser, or import a copy from “Your data”. If you lose your code, &lt;a href=&quot;/recuperar/&quot;&gt;recover it&lt;/a&gt; with your email and receipt number.">Abre el enlace de tu código en el nuevo, o llévalo dentro de la copia de «Tus datos». Si lo pierdes, <a href="/recuperar/">lo recuperas</a> con tu correo y el número del recibo.</p></details>
     <details><summary data-en="Does it work on Android and iPhone?">¿Sirve en Android y en iPhone?</summary><p data-en="What you buy on the web unlocks PACE on the web. It does not work in the Android and iPhone apps: there, PACE Complete is bought on Google Play and the App Store, with version 1." data-v1="Lo que compras en la web abre PACE en la web. No vale en las apps de Android y de iPhone: allí, PACE completo se compra en Google Play y en la App Store." data-v1-en="What you buy on the web unlocks PACE on the web. It does not work in the Android and iPhone apps: there, PACE Complete is bought on Google Play and the App Store.">Lo que compras en la web abre PACE en la web. No vale en las apps de Android y de iPhone: allí, PACE completo se compra en Google Play y en la App Store, con la versión 1.</p></details>
@@ -433,7 +436,7 @@
          sus límites; en la web va en pruebas y no se vende (13A del 30 oct., «por el momento»). -->
     <details><summary data-en="And the calendar?">¿Y el calendario?</summary><p data-en="On Android, PACE Complete keeps your day up to date in your phone calendar while PACE is open; adding your day and working around your meetings is free. On the web, the calendar is in testing and is not part of what you buy.">En Android, PACE completo mantiene tu día al día en el calendario del móvil mientras PACE está abierto; llevar el día y esquivar tus reuniones es gratis. En la web, el calendario está en pruebas y no entra en lo que compras.</p></details>
     <details><summary data-en="What happens to my data?">¿Qué pasa con mis datos?</summary><p data-en="Your data stays on your device. Buying PACE Complete or activating a code doesn’t upload your activity history.">Se quedan en tu equipo. Ni la compra ni el código mandan tu práctica a ningún sitio.</p></details>
-    <details><summary data-en="Can I get a refund?">¿Puedo devolverlo?</summary><p data-en="Yes. Contact us within 14 days of purchase for a refund. No reason needed.">Sí, en los 14 días siguientes, sin preguntas. Escríbenos y lo devolvemos.</p></details>
+    <details><summary data-en="Can I get a refund?">¿Puedo devolverlo?</summary><p data-en-html="Yes, within 14 days of purchase, no reason needed. Ask for it &lt;a href=&quot;/desistir/&quot;&gt;here&lt;/a&gt; and we return your money.">Sí, en los 14 días siguientes, sin preguntas. Lo pides <a href="/desistir/">aquí</a> y te lo devolvemos.</p></details>
     <details><summary data-en="If you cannot afford it right now">Si ahora no puedes pagarlo</summary><p data-en-html="Write to me at &lt;a href=&quot;mailto:hola.ezradesign@gmail.com&quot;&gt;hola.ezradesign@gmail.com&lt;/a&gt; and I will send you a code.">Escríbeme a <a href="mailto:hola.ezradesign@gmail.com">hola.ezradesign@gmail.com</a> y te mando un código.</p></details>
   </section>
 
