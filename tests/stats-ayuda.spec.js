@@ -20,7 +20,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, esperarModalAsentado } = require('./helpers');
+const { sembrar, SIN_PRUEBA, irAlArtefacto, esperarModalAsentado } = require('./helpers');
 
 /* Martes 27 de octubre a las 12:00 en Madrid (ya en horario de invierno). */
 const MARTES = new Date('2026-10-27T12:00:00+01:00');
@@ -227,7 +227,7 @@ test('sin datos, «Todavía es pronto» y ni una cifra; con una sola idea, esa y
 
 for (const [ancho, alto] of [[1280, 720], [360, 718]]) {
   test(`sin PACE completo, «Qué te ayuda» lleva candado y abre la invitación sin cambiar de pestaña (${ancho} px)`, async ({ page, context }) => {
-    await cargar(page, context, null, { width: ancho, height: alto });
+    await cargar(page, context, { pasoV1: SIN_PRUEBA }, { width: ancho, height: alto });
     await page.evaluate(() => { window.PREMIUM_ABIERTO_HASTA_V1 = false; });
     await page.getByRole('button', { name: 'Ver estadísticas' }).click();
     const tab = page.locator('[data-pace-stats-tab="ayuda"]');

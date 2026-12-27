@@ -11,7 +11,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto } = require('./helpers');
+const { sembrar, conTiendaCerrada, irAlArtefacto } = require('./helpers');
 
 test.use({ viewport: { width: 360, height: 718 }, hasTouch: true });
 
@@ -32,7 +32,7 @@ async function medir(page, sel, n) {
     /* Solo dentro de la pantalla del botón medido (una ventana, Ajustes, la barra, la visita…):
        lo que queda debajo de una ventana ya está tapado a propósito. La tarjeta de la visita
        cae sobre «Comienza» u otro botón de la home según la hora. */
-    const raiz = el.closest('[data-pace-visita], [data-pace-modal-card], [data-pace-tweaks-panel], aside, [data-pace-scene-card], [data-pace-session-root]') || document.body;
+    const raiz = el.closest('[data-pace-visita], [data-pace-completo-hoja], [data-pace-modal-card], [data-pace-tweaks-panel], aside, [data-pace-scene-card], [data-pace-session-root]') || document.body;
     const ctrl = (e) => e && e.closest('button, [role="button"], a[href]');
     const robados = [...raiz.querySelectorAll('button, [role="button"], a[href]')].filter(vis).filter((o) => {
       const c = o.getBoundingClientRect();
@@ -71,10 +71,19 @@ test('bienvenida, home, barra y biblioteca', async ({ page, context }) => {
 });
 
 test('la pantalla de PACE completo, fuera de la bienvenida: «Entendido»', async ({ page, context }) => {
+  await conTiendaCerrada(context); /* «Entendido» solo sale sin nada que comprar; si la web vende, van «Comprar» y «Ahora no» */
   await sembrar(context);
   await irAlArtefacto(page);
   await page.evaluate(() => window.paceAbrirCompleto());
   await exigir(page, '[data-pace-onb-comenzar]', 40, '«Entendido» de PACE completo');
+});
+
+test('la pantalla de PACE completo con la web vendiendo: «Comprar» y «Ahora no»', async ({ page, context }) => {
+  await sembrar(context);
+  await irAlArtefacto(page);
+  await page.evaluate(() => window.paceAbrirCompleto());
+  await exigir(page, '[data-pace-onb-vida]', 40, '«Comprar» de PACE completo');
+  await exigir(page, '[data-pace-onb-ahora]', 40, '«Ahora no» de PACE completo');
 });
 
 test('ajustes, estadísticas y apoyo', async ({ page, context }) => {

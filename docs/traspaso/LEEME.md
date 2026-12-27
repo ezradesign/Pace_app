@@ -65,9 +65,10 @@ Todo lo hecho está en GitHub: no queda nada en ninguna máquina.
 1. **Las pruebas del PR #43 en verde.** Fallaban unas 265 y cuatro de los seis trozos se cortaban a los 25 minutos. No era un fallo de la
    app: con la web vendiendo, quien ya usaba PACE ve una vez la hoja de «14 días de PACE completo» (lo decidió Ez), y esa hoja tapaba los
    botones; otras pruebas daban por hecha la tienda cerrada. El arreglo (`tests/helpers.js`: `conPruebaVista`, `SIN_PRUEBA`,
-   `conTiendaCerrada`) deja en verde, en la nube, los 32 archivos de prueba que cambia. **Sin comprobar:** la batería entera con el arreglo (la corre GitHub en
-   el PR #44), los archivos desde `ritmo-pausa` en adelante y las de Safari (`ios-avisos.safari`, `ios-nativo.safari`), que fallaban
-   en el #43 sin que se haya mirado por qué. Si aún cae alguna, primero mirar si lo vería una persona: si es así, se arregla la app.
+   `conTiendaCerrada`) va en el PR #44. Su primera batería (27 dic., noche) dejó 13 en rojo, todas por el mismo motivo y ninguna un fallo de
+   la app: nueve cerraban PACE completo a mano sin contar los 14 días, una buscaba «Entendido» donde ya sale «Comprar», y tres medían la
+   barra lateral con «Da de pastar a la vaca», que no sale cuando la web vende. Arregladas; **mirar que la batería entera acabe en verde**.
+   Safari ya está en verde: en el #43 fallaba una sola, por la misma hoja delante.
 2. **Pasar el arreglo a la rama del #43**: juntar el PR #44 en ella, con el permiso de Ez. No llega a `main`.
 3. **El gestor.** Ez tiene el texto para preguntarle si puede vender sin publicar nombre, domicilio y NIF (LSSI, artículo 10). Falta la
    respuesta. El 26 dic. dijo que los datos legales van con la primera venta; `docs/launch/legal-web.md` los pide **antes** de la compra.

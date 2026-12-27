@@ -50,8 +50,9 @@ const ABIERTA = {
 
 /* De holgado a apretado. 1000 está por encima del tamaño natural (ahí la escala
    tiene que ser exactamente 1); 620 es el suelo que se declara soportado, y
-   sale de un portátil de 1366x768 con barra de navegador y barra de tareas. */
-const ALTURAS = [1000, 836, 800, 714, 660, 620];
+   sale de un portátil de 1366x768 con barra de navegador y barra de tareas. Con la web vendiendo, la barra
+   no lleva «Da de pastar a la vaca» y a 620 ya cabe sin encoger: el 560 es el que la aprieta. */
+const ALTURAS = [1000, 836, 800, 714, 660, 620, 560];
 
 /* CAMBIAR EL VIEWPORT Y ESPERAR A QUE LA SIDEBAR SE ENTERE. Las dos mitades
    costaron un rojo cada una.
@@ -167,7 +168,7 @@ test('la composición es la MISMA en todo monitor: sólo cambia el factor', asyn
 
   /* Y apretando SÍ encoge, o este test no estaría probando nada. */
   const apretada = tomas[tomas.length - 1];
-  expect(apretada.escala, 'a 620 px la sidebar tendría que estar encogida').toBeLessThan(1);
+  expect(apretada.escala, 'a 560 px la sidebar tendría que estar encogida').toBeLessThan(1);
   expect(apretada.marca, 'con escala, la marca tiene que estar a 1').toBe('1');
 });
 
@@ -183,11 +184,11 @@ test('encoger no hunde los objetivos táctiles por debajo de WCAG 2.2 AA', async
   await page.locator('[data-pace-sidebar-escala]').waitFor({ state: 'visible' });
   await asentar(page);
 
-  await page.setViewportSize({ width: 1536, height: 620 });
+  await page.setViewportSize({ width: 1536, height: 560 });
   await asentar(page);
   const m = await medir(page);
 
-  expect(m.escala, 'a 620 px tiene que haber escala, o esto no prueba nada').toBeLessThan(1);
+  expect(m.escala, 'a 560 px tiene que haber escala, o esto no prueba nada').toBeLessThan(1);
   expect(m.semanaAlto, 'el objetivo de la semana baja del mínimo de WCAG 2.2 AA')
     .toBeGreaterThanOrEqual(24);
 });
