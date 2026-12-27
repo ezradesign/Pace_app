@@ -28,7 +28,8 @@ test('con estado limpio la app abre EN el onboarding, montado sobre la home', as
      esencial, que es la primera de las tres promesas de /premium. */
   await expect(page.getByText('Todo local', { exact: true })).toBeVisible();
   await expect(page.getByText('Sin cuentas', { exact: true })).toBeVisible();
-  await expect(page.getByText('Gratis', { exact: true })).toBeVisible();
+  /* Dentro de la bienvenida: la portada, escondida en el mismo index.html, también dice «Gratis». */
+  await expect(page.getByLabel('Bienvenida').getByText('Gratis', { exact: true })).toBeVisible();
   await expect(page.getByText('lo esencial, siempre', { exact: true })).toBeVisible();
   /* En la web lo local vive en el navegador; en Android, en el móvil (android-nativo.spec.js). */
   await expect(page.getByText('en tu navegador', { exact: true })).toBeVisible();
