@@ -32,11 +32,11 @@ prueba funciona entero.
 **Los 14 días de prueba están en `main`** (0.231.0, PR #37, 26 dic.). No se notan hasta que la web venda.
 La 0.232.0 (PR #38, en `main` desde el 27 dic.) los empieza también sin pausa a los tres días y los cuenta en /premium; lleva además dos fallos de la segunda auditoría (el botón tapado con «reducir movimiento» y la pausa abierta tarde). El reparto gratis/PACE completo se queda como está (Ez, 26 dic.).
 La 0.233.0 (PR #39, en `main` desde el 27 dic.) pone en la portada el diseño de /premium.
-La 0.234.0 (rama `claude/paisajes-pausas`) lleva el paisaje a las pausas: espera que Ez la vea y su «júntalo».
+La 0.234.0 (PR #40, rama `claude/paisajes-pausas`) lleva el paisaje a las pausas: espera que Ez la vea y su «júntalo».
 **El calendario de Google en la web** está programado y apagado: falta el ID de cliente que da Ez (`docs/CALENDARIO_ALTAS.md`; Ez, 27 dic.: «Los dos») y probarlo con una cuenta de verdad.
 
 **Para vender en la web** (paso a paso, en `docs/traspaso/LEEME.md`): el código de compra por
-correo y `/desistir` ya funcionan (26 dic.). Falta: 1) que Ez diga si se abre la lista «Avísame», y con qué nombre; 2) el modo real de Stripe. El día que se pegue su enlace en `PACE_TIENDA_WEB.enlaces.vida` y en `ENLACE_VIDA` de
+correo y `/desistir` ya funcionan (26 dic.). **Ez pidió el enlace de pago el 27 dic.; el gestor, después.** Falta: 1) el modo real de Stripe, sin empezar; 2) que Ez diga si se abre la lista «Avísame», y con qué nombre. El día que se pegue su enlace en `PACE_TIENDA_WEB.enlaces.vida` y en `ENLACE_VIDA` de
 /premium, la web se cierra sola y todos tienen sus 14 días. Android e iPhone siguen abiertos (Ez, 9 dic.).
 
 **Lo de abajo, hasta v1, va detrás.** El orden hasta v1 está en `ROADMAP.md` («Lo que queda hasta v1.0», al día el 23 nov.). El tramo de código está hecho: **la
@@ -52,7 +52,10 @@ fecha de v1 la ponen los 12 testers con sus 14 días seguidos, que aún no han e
 ## Espera a Ez
 
 - **Quitar algún dibujo de la barra lateral**, si alguno no le gusta: por su nombre, en `SIDEBAR_TURNO` (`app/shell/Sidebar.lamina.jsx`).
-- **Decir si se abre la lista y la venta.** Su gestor (26 dic.): los datos legales, con la primera venta efectiva; `docs/launch/legal-web.md` los pide antes de cobrar.
+- **Entrar en Stripe** en el navegador interno de Claude, para crear el enlace real de 9,99 € (27 dic.; los pasos, en `LEEME.md`).
+- **Ver los paisajes en las pausas** (PR #40) y dar su «júntalo», o decir qué cambiar.
+- **Dar de alta PACE en Google** y pasar el ID de cliente (`docs/CALENDARIO_ALTAS.md`).
+- **Preguntar al gestor** si se puede vender sin publicar nombre, domicilio y NIF, y decir si se abre la lista. Lo último que dijo (26 dic.): los datos legales, con la primera venta efectiva; `docs/launch/legal-web.md` los pide antes de cobrar.
 - **Afinar la página de venta** cuando la vea con calma (24 dic.).
 - **La «A»**: elegir las reglas de los avisos (R1-R6) antes de montar nada.
 - **Subir la 0.220.0** a la prueba interna de Play (y de ahí a la cerrada) y a TestFlight, con las notas de `SUBIDAS.md`.
