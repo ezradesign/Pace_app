@@ -48,8 +48,7 @@
 /* La tienda de la web. Los importes llevan el IVA dentro (Stripe cobra el de cada
    país y el precio no cambia). `enlaces` son los Payment Links de Stripe: cada
    plan con enlace se vende y el que no lo tiene no existe para la app; con
-   alguno puesto, la tienda se abre. Hoy los dos son `null` y la venta está apagada:
-   `vida` lo enciende Ez cuando pase su dirección, y `mes` vuelve con v1. */
+   alguno puesto, la tienda se abre. Hoy se vende `vida`; `mes` vuelve con v1. */
 var PACE_TIENDA_WEB = {
   /* El de por vida, a 9,99 € como precio de lanzamiento (Ez, 9 dic. 2026). Sin precio tachado: a otro
      precio no se ha vendido nunca, y tachar uno que no se aplicó es un descuento falso. */
@@ -57,7 +56,7 @@ var PACE_TIENDA_WEB = {
     vida: { importe: 9.99, moneda: 'EUR' },
     mes:  { importe: 2.99, moneda: 'EUR', pruebaDias: 7 },
   },
-  enlaces: { vida: null, mes: null },
+  enlaces: { vida: 'https://buy.stripe.com/3cI00kf83awSa9Q4kh6wE02', mes: null },
   gestionar: null, // el portal de Stripe donde se cancela la suscripción
 };
 

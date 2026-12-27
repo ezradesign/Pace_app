@@ -465,7 +465,7 @@
      (el mismo que `PACE_TIENDA_WEB.enlaces.vida`, app/state-compra.js), el plato dice «Comprar» y lleva a
      él, y la nota dice que en las apps sigue abierto hasta v1. Lo que cambia lleva `data-venta`.
      tests/compra-solo-vida.spec.js falla si este enlace y el de la tienda no son el mismo. */
-  var ENLACE_VIDA = null;
+  var ENLACE_VIDA = 'https://buy.stripe.com/3cI00kf83awSa9Q4kh6wE02';
   if (typeof ENLACE_VIDA === 'string' && ENLACE_VIDA) {
     var comprar = document.querySelector('.plato[data-plan="vida"] a.boton');
     comprar.href = ENLACE_VIDA; comprar.textContent = 'Comprar'; comprar.setAttribute('data-en', 'Buy');

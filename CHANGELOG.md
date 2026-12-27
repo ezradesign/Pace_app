@@ -6,6 +6,7 @@ El changelog largo, hasta v0.135.0, está en
 
 | Versión | Fecha | Qué cambia |
 |---|---|---|
+| v0.236.0 | 2026-12-27 | PACE completo se puede comprar en la web, de por vida, por 9,99 €. En la web, todos tienen antes sus 14 días de prueba, sin tarjeta. En Android y en el iPhone sigue abierto hasta v1. |
 | v0.235.0 | 2026-12-27 | En el teléfono, las pausas vuelven a ir sin paisaje (Ez, 27 dic.: «en el móvil no me convencen tanto» y la «B»): el dibujo caía detrás de los botones. En el ordenador sigue igual. |
 | v0.234.0 | 2026-12-27 | El paisaje de la portada te acompaña en la pausa: sigue detrás de Respira, Estira y Mueve, de la cuenta atrás al cierre, más claro y sin pasar por donde se lee (Ez, 27 dic.: «Los dos»). En el teléfono, siete de los dieciséis dibujos quedaban detrás del reloj: ahora asoman por sus hombros, como los otros nueve. Y en las bibliotecas del móvil, el dibujo de la cabecera deja de parecer una mancha y «Tus rutinas» ya no toca la ×. |
 | v0.233.0 | 2026-12-27 | La portada de pacegrass.app, con el diseño de la página de venta (Ez, 27 dic.: «Sí, el mismo diseño»): la app en grande sobre los paisajes, Respira, Estira, Mueve e Hidrátate en sus tarjetas de color, y lo que es gratis y lo que trae PACE completo en dos hojas. Devolver una compra lleva a /desistir también desde ahí. |
