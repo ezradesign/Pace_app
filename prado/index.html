@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>El prado · prueba de PACE</title>
+<link rel="icon" href="/icons/icon-192.png">
+<!-- PACE · «El prado», PROTOTIPO (Ez, 1 ene. 2027: «podemos probarlo»). Página aparte: la app no cambia y nada
+     enlaza aquí. Solo vive en la rama claude/prado-prueba. prado.js pinta, jornada.js cuenta y escritorio.js
+     lo junta. La misma hoja de estilo viste la página y la franja que flota (`.franja`). -->
+<style>
+  @font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 500; font-display: swap; src: url('/fonts/cormorantgaramond-500-italic.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/intertight-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/intertight-500-normal.woff2') format('woff2'); }
+  :root { --papel: #F2EDE0; --tinta: #1F1C17; --tinta-2: #4A453C; --tinta-3: #6C6656; --linea: #C9C0A8; --verde: #50624D; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 16px/1.55 'Inter Tight', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1, h2, .pasos b { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; text-wrap: balance; }
+  button { font: 500 15px/1 'Inter Tight', system-ui, sans-serif; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+  a { color: inherit; }
+
+  .campo { position: relative; }
+  .campo canvas { display: block; width: 100%; height: min(74vh, 41vw); min-height: 250px; -webkit-mask: linear-gradient(#000 90%, transparent); mask: linear-gradient(#000 90%, transparent); }
+  .cartel { position: absolute; z-index: 1; inset: 7% 0 auto; margin: auto; width: min(430px, 90%); text-align: center; }
+  h1 { font-size: clamp(44px, 5.2vw, 76px); line-height: 1; margin: 0 0 12px; letter-spacing: -.01em; }
+  .cartel p { margin: 0 auto 20px; max-width: 36ch; color: var(--tinta-2); }
+  .boton { background: var(--verde); color: #F7F3E9; border: 0; border-radius: 999px; padding: 15px 26px; }
+  .boton:hover { background: #3E5A3A; }
+  #estado:empty { display: none; }
+  @media (max-width: 860px) { .cartel { position: static; padding: 32px 0 8px; } .campo canvas { height: 62vw; } }
+
+  .pasos { list-style: none; margin: 0; padding: 30px clamp(20px, 5vw, 72px) 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 26px 36px; }
+  .pasos li { color: var(--tinta-3); transition: color .6s; }
+  .pasos b { display: block; font-size: 25px; line-height: 1.12; margin-bottom: 6px; }
+  .pasos li[data-ahora], .pasos li[data-ahora] b { color: var(--tinta); }
+  .pasos li b::after { content: ''; display: block; width: 0; height: 2px; margin-top: 8px; background: #C0603F; transition: width .6s; }
+  .pasos li[data-ahora] b::after { width: 34px; }
+
+  .notas { padding: 44px clamp(20px, 5vw, 72px) 80px; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 36px 64px; max-width: 1180px; }
+  h2 { font-size: 30px; line-height: 1.1; margin: 0 0 12px; }
+  .notas p, .notas li { color: var(--tinta-2); max-width: 54ch; }
+  .notas p { margin: 0 0 12px; }
+  .notas ul { margin: 0; padding-left: 18px; } .notas li { margin-bottom: 8px; }
+  .suave { background: none; color: var(--tinta); border: 1px solid var(--linea); border-radius: 999px; padding: 11px 18px; }
+  .suave:hover { border-color: var(--tinta-3); }
+  #diario { grid-column: 1 / -1; }
+  #dias { white-space: pre-wrap; font: 400 14px/1.7 'Inter Tight', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--tinta-2); margin: 0 0 14px; }
+
+  /* La franja. Sin nada encima hasta que se acerca el ratón. */
+  .franja { height: 100vh; overflow: hidden; }
+  .franja canvas { display: block; width: 100vw; height: 100vh; }
+  .franja .mando { position: absolute; inset: 8px 8px auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .franja:hover .mando, .franja:focus-within .mando, .franja[data-voz] .mando { opacity: 1; pointer-events: auto; }
+  .franja .mando span { background: rgba(247, 243, 233, .9); border-radius: 999px; padding: 7px 12px; font-size: 13px; line-height: 1; }
+  .franja[data-voz] .mando span { font: italic 500 21px/1 'Cormorant Garamond', Georgia, serif; }
+  .franja .mando button { background: var(--verde); color: #F7F3E9; border: 0; border-radius: 999px; padding: 9px 14px; font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="campo">
+    <div class="cartel">
+      <h1>El prado</h1>
+      <p>Una vaca pasta en tu escritorio mientras trabajas. La hierba que le queda es el rato que llevas sentado.</p>
+      <button class="boton" id="poner" type="button">Ponerla en mi escritorio</button>
+      <p id="estado" role="status"></p>
+    </div>
+    <canvas id="muestra" role="img" aria-label="Una vaca pasta de derecha a izquierda. Detrás de ella la hierba queda corta. Cuando se acaba, levanta la cabeza y se va a otro paisaje."></canvas>
+  </section>
+
+  <ol class="pasos">
+    <li><b>Trabajas y ella pasta</b>Sin números ni avisos. Con un vistazo sabes cuánto llevas.</li>
+    <li><b>Se acaba la hierba</b>A los 45 minutos levanta la cabeza. Es un buen momento para ti también.</li>
+    <li><b>Si sigues, se va</b>Cinco minutos después camina al prado siguiente y te espera allí.</li>
+    <li><b>Vuelves y la encuentras</b>Hay un paisaje nuevo y una amapola más. Si no te levantas, no pierdes nada.</li>
+  </ol>
+
+  <section class="notas">
+    <div>
+      <h2>La pausa con voz</h2>
+      <p>Pasa el ratón por la franja y pulsa «Pausa con voz». Son unos dos minutos y medio, y te dice todo lo que hay que hacer, así que puedes alejarte de la pantalla. Hay cuatro y se turnan.</p>
+      <p>La voz es provisional, solo para esta prueba. Si algo te duele, para.</p>
+      <button class="suave" id="oir" type="button">Oír una</button>
+    </div>
+    <div>
+      <h2>Antes de empezar</h2>
+      <ul>
+        <li>Funciona en Edge y en Chrome, en el ordenador.</li>
+        <li>El navegador pedirá permiso para saber si usas el ordenador. Solo nota si se mueven el ratón o el teclado. No ve lo que haces y nada sale de aquí.</li>
+        <li>Tres minutos sin tocar nada cuentan como levantarte, aunque estés leyendo o en una llamada.</li>
+        <li>Esta página tiene que seguir abierta. Puedes minimizarla.</li>
+      </ul>
+    </div>
+    <div id="diario" hidden>
+      <h2>Tus días en el prado</h2>
+      <p id="dias"></p>
+      <button class="suave" id="copiar" type="button">Copiar</button>
+    </div>
+  </section>
+</main>
+<script src="/prado/prado.js"></script>
+<script src="/prado/jornada.js"></script>
+<script src="/prado/escritorio.js"></script>
+</body>
+</html>

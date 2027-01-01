@@ -1,0 +1,130 @@
+{
+ "hombros": {
+  "dura": 146.1,
+  "rotulos": [
+   [
+    0.4,
+    "En pie"
+   ],
+   [
+    15.9,
+    "Hombros"
+   ],
+   [
+    44.6,
+    "Círculos con un brazo"
+   ],
+   [
+    74.2,
+    "El otro brazo"
+   ],
+   [
+    101.3,
+    "Abrir las manos"
+   ],
+   [
+    131.3,
+    "Suelta"
+   ],
+   [
+    141.2,
+    "Ya está"
+   ]
+  ]
+ },
+ "piernas": {
+  "dura": 156.2,
+  "rotulos": [
+   [
+    0.4,
+    "En pie"
+   ],
+   [
+    16.7,
+    "De puntillas"
+   ],
+   [
+    52.5,
+    "Marcha en el sitio"
+   ],
+   [
+    92.4,
+    "Gemelo"
+   ],
+   [
+    119.7,
+    "La otra pierna"
+   ],
+   [
+    142.9,
+    "Suelta"
+   ],
+   [
+    151.4,
+    "Ya está"
+   ]
+  ]
+ },
+ "espalda": {
+  "dura": 152.6,
+  "rotulos": [
+   [
+    0.4,
+    "En pie"
+   ],
+   [
+    10.1,
+    "Giro del tronco"
+   ],
+   [
+    49.5,
+    "Abre el pecho"
+   ],
+   [
+    69.8,
+    "La cadera atrás"
+   ],
+   [
+    105.1,
+    "De lado"
+   ],
+   [
+    123.0,
+    "El otro lado"
+   ],
+   [
+    139.1,
+    "Suelta"
+   ],
+   [
+    147.7,
+    "Ya está"
+   ]
+  ]
+ },
+ "paseo": {
+  "dura": 130.8,
+  "rotulos": [
+   [
+    0.4,
+    "Un paseo"
+   ],
+   [
+    44.0,
+    "La ventana"
+   ],
+   [
+    56.0,
+    "Mira lejos"
+   ],
+   [
+    94.9,
+    "Agua"
+   ],
+   [
+    126.0,
+    "Ya está"
+   ]
+  ]
+ }
+}

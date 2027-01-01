@@ -35,7 +35,7 @@ const OUT = path.join(ROOT, 'dist');
    existe; con él, sirve esa página con su 404 (auditoría externa del 16 nov. 2026). */
 /* `og-pace.jpg`: la imagen de la vista previa al compartir (Ez, F7A del 24 nov. 2026), solo en la web. */
 const WEB_ARCHIVOS = ['sw.js', '_headers', 'calendario.html', 'robots.txt', 'sitemap.xml', 'manifest.en.webmanifest', '404.html', 'og-pace.jpg'];
-const WEB_CARPETAS = ['premium', 'beta', 'gracias', 'recuperar', 'desistir'];
+const WEB_CARPETAS = ['premium', 'beta', 'gracias', 'recuperar', 'desistir', 'prado'];
 
 /* Lo que va en `dist/`, en rutas relativas a la raiz. */
 function listaWeb() {
