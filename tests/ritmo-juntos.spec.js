@@ -60,7 +60,7 @@ test('la tabla de casos: con el aro a 10 y a 15 la pausa llega cada 30 min; de 2
   expect(r['jornada 10'].hasta).toBe('17:00');
 });
 
-test('un bloque de 10 que acaba sin pausa detrás no abre la ventana: el aro espera el siguiente y el aviso dice cuándo es la pausa', async ({ page, context }) => {
+test('un bloque de 10 que acaba sin pausa detrás no abre la ventana, y el aviso dice qué bloque sigue y cuándo es la pausa', async ({ page, context }) => {
   const errores = capturarErrores(page);
   await sembrar(context, { ritmo: { horario: HORARIO }, focusMinutes: 10 });
   await page.clock.install({ time: new Date('2026-10-13T09:00:00+02:00') });
@@ -82,6 +82,6 @@ test('un bloque de 10 que acaba sin pausa detrás no abre la ventana: el aro esp
   expect(r.pausa).toBeNull();
   expect(r.abierta).toBeNull();
   expect(r.aviso.title).toBe('notify.ritmo.seguido {"n":1,"total":5}');
-  expect(r.aviso.body).toBe('notify.ritmo.seguido.cuerpo {"hora":"9:30"}');
+  expect(r.aviso.body).toBe('notify.ritmo.seguido.cuerpo {"sig":2,"hora":"9:30"}');
   expect(errores).toEqual([]);
 });

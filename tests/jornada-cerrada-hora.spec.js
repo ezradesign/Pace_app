@@ -10,7 +10,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, capturarErrores } = require('./helpers');
+const { sembrar, irAlArtefacto, capturarErrores, pararJornada } = require('./helpers');
 
 const HOY = '2026-10-14';   // miércoles, horario de verano (+02:00)
 const a = (hhmm) => new Date(HOY + 'T' + hhmm + ':00+02:00');
@@ -40,6 +40,7 @@ async function bloqueYTapa(page, context, lang) {
   await ponerVisibilidad(page, 'visible');
   await expect.poll(() => page.evaluate(() => getState().cycle)).toBe(1);
   await expect(vis(page, '[data-pace-dial-label]'), 'GUARD: quedan bloques').toHaveText(/^(Bloque|Block) 2 /);
+  await pararJornada(page);
   for (let i = 0; i < 200 && await page.evaluate(() => Date.now()) < a('17:40').getTime(); i++) {
     await page.clock.fastForward(Math.min(5 * 60 * 1000, a('17:40').getTime() - await page.evaluate(() => Date.now())));
     await page.waitForTimeout(20);

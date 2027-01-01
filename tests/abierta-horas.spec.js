@@ -183,10 +183,12 @@ test.describe('V1 · si al volver la pausa entera ya pasó, la ventana no sale',
     await page.clock.fastForward(36 * 60 * 1000);   // el bloque acaba de fondo, a las 8:45
     for (let i = 0; i < 6; i++) await page.clock.fastForward(60 * 1000);   // y su pausa, a las 8:50
     await expect.poll(() => page.evaluate(() => ritmoPlan(getState()).hechos)).toBe(1);
-    await page.clock.fastForward((3 * 60 + 18) * 60 * 1000);   // las 12:10
+    /* El bloque 2 arranca solo; tras la segunda pausa sin contestar, PACE espera (1 ene. 2027). De minuto en
+       minuto, como el reloj de verdad: de un salto, el bloque 2 acabaría a las 12:10. */
+    for (let i = 0; i < 198; i++) { await page.clock.fastForward(60 * 1000); await page.waitForTimeout(8); }   // las 12:10
     expect(await volver(page), 'salió «8:45 · Lo que toca ahora» a las 12:10').toBe(false);
     await expect(vis(page, '[data-pace-dial-subtitle]')).not.toHaveText('Pausa terminada');
-    await expect(vis(page, '[data-pace-cta]')).toHaveText('Empezar bloque 2');
+    await expect(vis(page, '[data-pace-cta]')).toHaveText('Empezar bloque 3');
     expect(errores).toEqual([]);
   });
 

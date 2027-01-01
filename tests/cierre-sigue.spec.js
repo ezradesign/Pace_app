@@ -12,7 +12,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, capturarErrores, overlaySuperior, terminarBloque, fijarViewport } = require('./helpers');
+const { sembrar, irAlArtefacto, capturarErrores, overlaySuperior, terminarBloque, fijarViewport, pararJornada } = require('./helpers');
 
 test.use({ serviceWorkers: 'block' });
 
@@ -53,7 +53,7 @@ async function cierreJornada(page, context, tarde = 0) {
   await vis(page, 'button').filter({ hasText: /^Empezar jornada$/ }).first().click();
   await page.clock.runFor(500);
   await terminarBloque(page);
-  if (tarde) await page.clock.runFor(tarde * 60000);   // la ventana de la pausa, abierta mientras se le pasa el tiempo
+  if (tarde) { await pararJornada(page); await page.clock.runFor(tarde * 60000); }   // la ventana de la pausa, abierta mientras se le pasa el tiempo
   await overlaySuperior(page).getByRole('button', { name: 'Hacer la pausa', exact: true }).click();
   await empezarPreview(page);
   await hastaElCierre(page);

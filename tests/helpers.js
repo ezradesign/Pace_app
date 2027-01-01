@@ -333,6 +333,18 @@ async function terminarBloque(page) {
     .catch(() => { throw new Error('GUARD: el bloque no terminó'); });
 }
 
+/* LA JORNADA, PARADA EN LA PAUSA ABIERTA. Desde el 1 ene. 2027 el bloque siguiente arranca solo al acabar la
+   pausa (tests/jornada-sigue.spec.js). Lo que se mira con el aro esperando después de la pausa sigue existiendo
+   (dos pausas sin contestar, el equipo dormido): esto lo deja como PACE lo deja al pararse, sin recorrer antes
+   otra pausa. Se llama con el bloque ya acabado. */
+async function pararJornada(page) {
+  await page.evaluate(() => {
+    const d = getState().ritmo.dia;
+    if (!d || d.pausa == null) throw new Error('GUARD: no hay una pausa abierta que parar');
+    setState((s) => ({ ...s, ritmo: { ...s.ritmo, dia: { ...s.ritmo.dia, sigue: false } } }));
+  });
+}
+
 /* El reloj de la página, a las 12:00 de hoy. Una prueba que adelanta el reloj (una hora oculta, media hora
    dormida) desde la hora de verdad cruza la medianoche si corre de noche: la app apunta la sesión al día
    siguiente y `hoy()`, que mira el día de Node, lee el de antes. A mediodía, ni lo uno ni lo otro. */
@@ -345,6 +357,7 @@ module.exports = {
   esperarEnPagina,
   fijarViewport,
   terminarBloque,
+  pararJornada,
   acabarBienvenida,
   aceptarAvisosPace,
   pulsarComienza,

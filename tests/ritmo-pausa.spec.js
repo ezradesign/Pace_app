@@ -21,7 +21,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, capturarErrores, overlaySuperior, terminarBloque } = require('./helpers');
+const { sembrar, irAlArtefacto, capturarErrores, overlaySuperior, terminarBloque, pararJornada } = require('./helpers');
 
 const NUEVE = new Date('2026-09-18T09:00:00+02:00');
 const JORNADA = { fecha: '2026-09-18', opcion: 'jornada', desde: 540, cicloBase: 0, cambios: {} };
@@ -184,6 +184,7 @@ test('si acortas el pomodoro, el día va con esa duración; y si el bloque acaba
      justas y no «6 min más»: lo que tarde en salir la ventana no puede mover la hora del bloque 2
      (en la CI de v0.169.0, cuando se avanzaba de minuto en minuto, empezó a las 9:35). */
   await page.keyboard.press('Escape');
+  await pararJornada(page);
   await page.clock.fastForward(await page.evaluate(() => { const t = new Date(); t.setHours(9, 34, 0, 0); return t.getTime() - Date.now(); }));
   await page.waitForTimeout(200);
   await page.getByRole('button', { name: 'Empezar bloque 2', exact: true }).click();

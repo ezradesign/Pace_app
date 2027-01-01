@@ -140,7 +140,7 @@ test('salir con la X tras Respira: la barra y la parada ofrecen la Estira, no Re
 });
 
 /* ------------------------------------------------------------------ 2A · 3A · el aro cuenta la pausa */
-test('el aro cuenta la pausa desde que acaba el bloque y, a cero, espera el bloque siguiente sin arrancarlo', async ({ page, context }) => {
+test('el aro cuenta la pausa desde que acaba el bloque y, a cero, arranca el bloque siguiente', async ({ page, context }) => {
   const errores = capturarErrores(page);
   await page.setViewportSize({ width: 360, height: 718 });
   await abrir(page, context, { ritmo: { dia: JORNADA } }, a('09:00'));
@@ -158,10 +158,10 @@ test('el aro cuenta la pausa desde que acaba el bloque y, a cero, espera el bloq
   await minutos(page, 5);
   await segundos(page, 2);
   expect(await page.evaluate(() => getState().focusMode), 'a cero vuelve al foco').toBe('foco');
-  await expect(cta(page)).toHaveText('Empezar bloque 2');
-  await expect(corriendo(page), 'sin arrancar el bloque').toHaveCount(0);
+  await expect(cta(page), 'el bloque no arranca solo (Ez, 1 ene. 2027)').toHaveText('Pausar foco');
+  await expect(corriendo(page)).toHaveCount(1);
   await expect(vis(page, '[data-pace-dial-label]')).toHaveText('Bloque 2 de 9');
-  expect(await page.evaluate(() => getState().ritmo.dia.pausa), 'la parada sigue abierta hasta empezar el bloque').toBe(1);
+  expect(await page.evaluate(() => getState().ritmo.dia.pausa), 'al empezar el bloque la parada se cierra').toBe(null);
   expect(errores).toEqual([]);
 });
 
