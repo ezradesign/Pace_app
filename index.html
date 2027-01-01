@@ -54244,9 +54244,11 @@ function RitmoMovil(_ref9) {let { state, plan, onVer } = _ref9;
   const enComida = !conPausa && typeof ritmoComidaEnCurso === 'function' ? ritmoComidaEnCurso(plan) : null;
 
 
+
+
   useLayoutEffectRP(() => {
     if (typeof window.paceHomeGeometriaYa === 'function') window.paceHomeGeometriaYa();
-  }, [conPausa, !!enComida, !!luego, plan.hechos, plan.m.opcion]);
+  }, [conPausa, !!enComida, !!luego, plan.hechos, plan.m.opcion, state.focusMode]);
   const filas = conPausa ?
   React.createElement(React.Fragment, null, React.createElement(RitmoFilaParada, { it: plan.pausa, rotulo: "ritmo.ahora", corta: true,
     hecha: (plan.estados || {})[ritmoOrdinal(plan.m, plan.pausa)] === 'hecha' }), b ? filaBloque('ritmo.luego') : null) :

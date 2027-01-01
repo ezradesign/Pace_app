@@ -209,3 +209,19 @@ test('dos pestañas: el bloque 2 arranca una vez y las dos lo enseñan', async (
   await hasta(a, hora(await empiezaA(a, 3) - 1));
   expect(await a.evaluate(() => getState().cycle), 'el bloque 2 contó dos veces').toBe(2);
 });
+
+/* En la pausa el aro lleva menos dentro y la tarjeta del día sube. A la vuelta nadie volvía a medir:
+   se quedaba 11 px por encima del pie del botón, en todos los tamaños de ordenador. */
+test('en el ordenador, al volver de la pausa la tarjeta del día no tapa el botón del aro', async ({ page, context }) => {
+  await abrir(page, context);
+  const aire = () => page.evaluate(() => {
+    const linea = [...document.querySelectorAll('[data-pace-ritmo-linea]')].find((e) => e.getBoundingClientRect().height > 0);
+    let t = linea; while (t && getComputedStyle(t).borderTopWidth === '0px') t = t.parentElement;
+    return Math.round(t.getBoundingClientRect().top - document.querySelector('[data-pace-cta]').getBoundingClientRect().bottom);
+  });
+  const antes = await aire();
+  expect(antes, 'GUARD: el botón ya estaba tapado antes de la pausa').toBeGreaterThan(0);
+  await hasta(page, hora(await empiezaA(page, 2)));
+  await expect(rotulo(page)).toHaveText('Bloque 2 de 9');
+  await expect.poll(aire).toBeGreaterThanOrEqual(antes - 2);
+});
