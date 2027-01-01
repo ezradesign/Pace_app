@@ -5,8 +5,8 @@
   var $ = function (s) { return document.querySelector(s); }, franja = null, ritmo = null, voz = null, indice = {};
   fetch('/prado/voz/indice.json').then(function (r) { return r.json(); }).then(function (j) { indice = j; }, function () {});
   function bucle(win, sol, paso) {
-    var vivo = true, antes = 0, t = 0;
-    function tic(ms) { if (!vivo) return; win.requestAnimationFrame(tic); if (ms - antes < 66) return; var dt = Math.min(.25, (ms - antes) / 1000); antes = ms; t += dt; paso(dt, t); }
+    var vivo = true, antes = 0, t = 0, cada = 66;
+    function tic(ms) { if (!vivo) return; win.requestAnimationFrame(tic); if (ms - antes < cada) return; var dt = Math.min(.25, (ms - antes) / 1000); antes = ms; t += dt; cada = paso(dt, t) || 66; }
     sol.listo.then(function () { win.requestAnimationFrame(tic); }); return function () { vivo = false; };
   }
   function escribir(caja, x) {
@@ -22,7 +22,7 @@
     bucle(window, sol, function (dt, t) {
       if (!ve || document.hidden) return; reloj += dt;
       var n = Math.floor(reloj / (B + D)), r = reloj - n * (B + D), pausa = r >= B;
-      escribir(caja, sol.pintar({ n: n, pausa: pausa, p: pausa ? (r - B) / D : r / B, hora: 8.5 + (n * 2.2 + r / (B + D)) % 11 }, dt, t));
+      escribir(caja, sol.pintar({ n: n, pausa: pausa, p: pausa ? (r - B) / D : r / B, hora: 8.5 + (n % 7 + r / (B + D)) * 1.8 }, dt, t));
       var c = !pausa ? 0 : r < B + D * .45 ? 1 : 2; if (!pausa && n > 0 && r < 5) c = 3;
       for (var i = 0; i < pasos.length; i++) pasos[i].toggleAttribute('data-ahora', i === c);
     });
@@ -73,6 +73,7 @@
       e.hora = f.getHours() + f.getMinutes() / 60; e.voz = rotulo();
       var x = sol.pintar(e, dt, t); escribir(d.body, x); compas(x);
       if (Math.floor(t) !== seg) { seg = Math.floor(t); rotular(); if (seg % 30 === 0) ritmo.guardar(a); }
+      return e.pausa || sol.z > 0 || sol.velo > 0 ? 66 : 200;      // mientras trabajas casi nada se mueve: cinco dibujos por segundo bastan
     });
     w.addEventListener('pagehide', function () { parar(); callar(); ritmo.guardar(solAhora()); franja = null; decir(); });
     franja = { w: w, sol: sol, tocar: tocar }; decir();

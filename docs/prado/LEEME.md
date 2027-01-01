@@ -11,6 +11,9 @@ aro de PACE siempre fue un sol: aquí cruza el paisaje de la hora en 45 minutos,
 - Va por el reloj: no mira si estás delante (decisión 3 de docs/desktop/PRODUCT.md, rama feat/desktop) y no pide permisos.
 - Todo lo que se ve es de la app. La vaca queda al fondo, pequeña, como firma.
 - `prado/sol/sol.js` pinta y lleva el día; `prado/sol/franja.js` es la ventana, la voz y la página. Usa `prado/prado.js`.
+- **El valle** (14:44, Ez: «para eso habría que hacer paisajes acordes»): un solo lugar de 12.600 puntos de ancho, montado con piezas de los
+  19 paisajes por `docs/prado/valle.py`. El día sale de la señal del camino y llega al pueblo de noche, y cada pausa tiene su sitio. El
+  sol pasa por detrás de los montes. Siete sitios, unas seis horas; luego vuelve a empezar. Lo que faltaría dibujar: `ENCARGOS_VALLE.md`.
 - Guarda `pace.sol.v1`, solo en ese navegador.
 - Las mismas condiciones para seguir o parar que abajo.
 

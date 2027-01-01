@@ -2,7 +2,7 @@
    ===============================================================================
    Ez, al ver la vaca: «le falta mucho del corazón de PACE, quizás la vaca sea demasiado». Aquí lo que se mira
    es el aro, que en PACE siempre fue un sol. Mientras trabajas cruza el paisaje de la hora. Cuando toca parar
-   viene al centro, trae la pausa dentro (Estira, Mueve, Respira o Hidrátate) y respira a cinco y cinco, el
+   se acerca, trae la pausa dentro (Estira, Mueve, Respira o Hidrátate) y respira a cinco y cinco, el
    compás de «Coherente 5·5». No avisa de la pausa: la pausa empieza ahí, sin tocar nada.
 
    El día sigue solo por el reloj, 45 y 5. No se mira si estás o no delante: «no interpretar ausencia de entrada
@@ -15,26 +15,24 @@
   'use strict';
   var MIN = 60000, BLOQUE = 45 * MIN, PAUSA = 5 * MIN, VUELTA = BLOQUE + PAUSA, CLAVE = 'pace.sol.v1';
   var EJ = '/app/glyphs/assets/ejercicios/', TINTA = '#1F1C17', PAPEL = '#F2EDE0';
-  /* Cada pausa: su color en la app, su sitio, su voz y lo que enseña el sol. `f` es la figura del ejercicio. */
+  /* Cada pausa: su color en la app, su sitio del valle (`x`, en puntos de valle.webp), su voz y lo que enseña el sol.
+     El día empieza por el agua: en la oficina la gente se levanta a por agua o café, casi nunca solo a estirar (Time for
+     Break, CHI 2018). */
   var PAUSAS = [
-    { n: 'Estira', c: '#6B7A8F', sitio: 'sauce', voz: 'hombros', pasos: [['encogimiento-de-hombros', 'Hombros arriba, y suelta'], ['circulos-de-hombro', 'Círculos con un brazo'], ['rotacion-externa', 'Abre las manos']] },
-    { n: 'Hidrátate', c: '#5F8A9B', sitio: 'fuente', voz: 'paseo', gota: true, pasos: [[null, 'Un vaso de agua, de pie']] },
-    { n: 'Respira', c: '#C97A5D', sitio: 'breath', loto: true, pasos: [[null, '']] },
-    { n: 'Mueve', c: '#9A7B4F', sitio: 'puente', voz: 'piernas', pasos: [['elevacion-de-talones', 'De puntillas, y baja'], ['sentadilla-a-silla', 'Siéntate y levántate'], ['gemelo-en-pared', 'Gemelo en la pared']] },
-    { n: 'Estira', c: '#6B7A8F', sitio: 'otono', voz: 'espalda', pasos: [['rotacion-toracica-de-pie', 'Gira el tronco'], ['bisagra-de-cadera', 'La cadera atrás'], ['inclinacion-de-tronco', 'Inclínate a un lado']] },
-    { n: 'Hidrátate', c: '#5F8A9B', sitio: 'lago', voz: 'paseo', gota: true, pasos: [[null, 'Agua, y mira lejos']] },
-    { n: 'Respira', c: '#C97A5D', sitio: 'tea', loto: true, pasos: [[null, '']] }
+    { n: 'Hidrátate', c: '#5F8A9B', x: 2760, voz: 'paseo', gota: true, pasos: [[null, 'Un vaso de agua, de pie']] },
+    { n: 'Estira', c: '#6B7A8F', x: 4560, voz: 'hombros', pasos: [['encogimiento-de-hombros', 'Hombros arriba, y suelta'], ['circulos-de-hombro', 'Círculos con un brazo'], ['rotacion-externa', 'Abre las manos']] },
+    { n: 'Respira', c: '#C97A5D', x: 6400, loto: true, pasos: [[null, '']] },
+    { n: 'Mueve', c: '#9A7B4F', x: 7930, voz: 'piernas', pasos: [['elevacion-de-talones', 'De puntillas, y baja'], ['sentadilla-a-silla', 'Siéntate y levántate'], ['gemelo-en-pared', 'Gemelo en la pared']] },
+    { n: 'Estira', c: '#6B7A8F', x: 9020, voz: 'espalda', pasos: [['rotacion-toracica-de-pie', 'Gira el tronco'], ['bisagra-de-cadera', 'La cadera atrás'], ['inclinacion-de-tronco', 'Inclínate a un lado']] },
+    { n: 'Hidrátate', c: '#5F8A9B', x: 10400, voz: 'paseo', gota: true, pasos: [[null, 'Agua, y mira lejos']] },
+    { n: 'Respira', c: '#C97A5D', x: 12120, loto: true, pasos: [[null, '']] }
   ];
+  var VACAS = [1130, 3080, 5720, 8370, 10840];      // dónde pasta, siempre al fondo
   /* Qué figura acompaña a cada rótulo de la pausa hablada. */
   var DE_LA_VOZ = { 'Hombros': 'encogimiento-de-hombros', 'Círculos con un brazo': 'circulos-de-hombro', 'El otro brazo': 'circulos-de-hombro', 'Abrir las manos': 'rotacion-externa',
     'De puntillas': 'elevacion-de-talones', 'Gemelo': 'gemelo-en-pared', 'La otra pierna': 'gemelo-en-pared', 'Giro del tronco': 'rotacion-toracica-de-pie', 'La cadera atrás': 'bisagra-de-cadera', 'De lado': 'inclinacion-de-tronco', 'El otro lado': 'inclinacion-de-tronco' };
   /* Las de brazos y tronco se ven de cintura para arriba: en una franja pequeña, entera no se leería. */
   var BUSTO = { 'encogimiento-de-hombros': .45, 'circulos-de-hombro': .45, 'rotacion-externa': .43, 'rotacion-toracica-de-pie': .46, 'inclinacion-de-tronco': .45 };
-  /* El paisaje del bloque, según la hora, como en la home. */
-  function paisaje(h, n) {
-    var l = h < 7 || h >= 20 ? ['dusk', 'pueblo-noche'] : h < 12 ? ['dawn', 'trigal', 'invierno'] : h < 16 ? ['midday', 'trigal', 'vinedo'] : ['afternoon', 'vinedo', 'weekend'];
-    return l[n % l.length];
-  }
   function mezcla(a, b, k) { return a + (b - a) * k; }
   function suave(k) { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }
 
@@ -60,10 +58,14 @@
   };
   Ritmo.prototype.guardar = function (a) { this.d.van = this.estado(a).n; try { localStorage.setItem(CLAVE, JSON.stringify(this.d)); } catch (e) {} };
 
-  /* EL DIBUJO. Usa el lienzo, los paisajes y la vaca del primer prototipo (prado.js). */
+  /* EL DIBUJO. Un solo lugar, «El valle», montado con piezas de los paisajes de la app (docs/prado/valle.py): cada día sale de
+     la señal del camino y llega al pueblo, y cada pausa tiene su sitio. El lienzo y la vaca son del primer prototipo. */
+  var ALTO = 760, ANCHO = 12600, LEJOS = 8200;
   function Sol(lienzo, op) {
-    this.l = new Prado(lienzo, Object.assign({ vaca: .1, suelo: .74, tope: .9 }, op)); this.z = 0; this.figuras = {}; this.fx = null; this.fk = 1; this.ant = null; this.cual = null; this.cr = 1;
-    var yo = this; this.listo = Promise.all([this.l.listo, Prado.imagen('/app/breathe/assets/loto.webp').then(function (i) { yo.loto = tintar(i, '#A85E43'); })]);
+    this.l = new Prado(lienzo, Object.assign({ vaca: .1, suelo: .74, tope: .9 }, op)); this.z = 0; this.figuras = {}; this.fx = null; this.fk = 1;
+    var yo = this, V = '/prado/sol/'; this.valle = {};
+    this.listo = Promise.all([this.l.listo, Prado.imagen('/app/breathe/assets/loto.webp').then(function (i) { yo.loto = tintar(i, '#A85E43'); })].concat(['lejos', 'valle', 'tapa', 'tapa-lejos'].map(function (n) { return Prado.imagen(V + n + '.webp').then(function (i) { yo.valle[n] = i; }); })));
+    this.cam = null; this.capa = document.createElement('canvas');
     this.vaca = new Vaca(); 
   }
   function tintar(i, color) {
@@ -85,10 +87,12 @@
   /* `e`: { n, pausa, p, hora, voz (el rótulo que suena) }. Devuelve lo que hay que escribir al lado del sol. */
   Sol.prototype.pintar = function (e, dt, t) {
     var L = this.l; if (!L.medir()) return null;
-    var g = L.g, w = L.w, h = L.h, P = PAUSAS[e.n % PAUSAS.length], fondo = e.pausa ? P.sitio : paisaje(e.hora, e.n);
-    if (fondo !== this.cual) { this.ant = this.cual; this.cual = fondo; this.cr = this.ant ? 0 : 1; }
-    this.cr = Math.min(1, this.cr + dt / 2.2);
+    var g = L.g, w = L.w, h = L.h, N = PAUSAS.length, i = e.n % N, P = PAUSAS[i], esc = h / ALTO, ve = w / esc;
     this.z = Math.max(0, Math.min(1, this.z + (e.pausa ? dt : -dt) / 2.6));
+    /* Dónde mira: durante el bloque se anda de un sitio al siguiente, tan despacio que no se ve mover. */
+    var hasta = P.x - .85 * ve, de = i ? PAUSAS[i - 1].x - .85 * ve : 300, cam = Math.max(0, Math.min(ANCHO - ve, e.pausa ? hasta : mezcla(de, hasta, suave(e.p * .96)))), salto = this.cam != null && Math.abs(cam - this.cam) > ve;
+    if (salto) this.velo = 1; this.velo = Math.max(0, (this.velo || 0) - dt / 2);
+    this.cam = this.cam == null || salto ? cam : this.cam + (cam - this.cam) * Math.min(1, dt * 1.6); cam = this.cam;
     var z = suave(this.z), luz = Prado.luz(e.hora), aire = .5 - .5 * Math.cos(t * Math.PI / 5);
     /* De la mañana a la tarde del bloque: sale por la izquierda, sube y se pone por la derecha. */
     var p = e.pausa ? 1 : e.p; if (!e.pausa && z > 0) p = 0;
@@ -100,18 +104,29 @@
     var R = mezcla(w * .42, w * .6, z), q = g.createRadialGradient(x, y, 0, x, y, R); q.addColorStop(0, 'rgba(' + luz + ',' + (.62 - .12 * (1 - aire) * z) + ')'); q.addColorStop(1, 'rgba(' + luz + ',0)');
     g.fillStyle = q; g.fillRect(0, 0, w, h);
 
-    if (z < .5) this.aro(g, x, y, D, e, col, z, 1, aire, P);
-    var a = L.fondo(this.cual), b = this.cr < 1 && this.ant ? L.fondo(this.ant) : null, f = mezcla(.66, .4, z);
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    if (b) { g.globalAlpha = f * (1 - this.cr); g.drawImage(b, 0, 0); } if (a) { g.globalAlpha = f * this.cr; g.drawImage(a, 0, 0); }
-    g.setTransform(L.d, 0, 0, L.d, 0, 0);
+    if (z < .5) this.detras(g, x, y, D, e, col, z, aire, P, cam, esc);
+    var f = mezcla(.74, .42, z) * (1 - this.velo * .8);
+    g.globalAlpha = f; this.hoja(g, 'lejos', cam * .5, esc, LEJOS, w); this.hoja(g, 'valle', cam, esc, ANCHO, w); g.globalAlpha = 1;
     /* La vaca, al fondo y sin hacer nada. */
-    if (z < 1) { var V = this.vaca; V.mover(dt, t, 'pasta', 0, .1, {}); g.globalAlpha = .8 * (1 - z); L.vaca({ x: L.op.vacax || .55, k: V.k, mira: -1, paso: null, cola: V.rabo }); }
+    if (z < 1) { var V = this.vaca; V.mover(dt, t, 'pasta', 0, .1, {}); g.globalAlpha = .8 * (1 - z); VACAS.forEach(function (q) { var u = (q - cam) * esc / w; if (u > -.15 && u < 1.1) L.vaca({ x: u, k: V.k, mira: -1, paso: null, cola: V.rabo }); }); }
     g.globalAlpha = 1;
     /* Un claro en el paisaje, donde va la palabra. */
     if (z > 0) { g.save(); g.translate(w * .7, h * .52); g.scale(w * .3, h * .42); var cl = g.createRadialGradient(0, 0, .1, 0, 0, 1); cl.addColorStop(0, 'rgba(244,236,218,' + .9 * z + ')'); cl.addColorStop(.55, 'rgba(244,236,218,' + .66 * z + ')'); cl.addColorStop(1, 'rgba(244,236,218,0)'); g.fillStyle = cl; g.beginPath(); g.arc(0, 0, 1, 0, 6.3); g.fill(); g.restore(); }
     if (z >= .5) this.aro(g, x, y, D, e, col, z, 1, aire, P);
     return this.texto(e, P, t, aire);
+  };
+  /* Una hoja del valle, desde donde mira la cámara. La de lejos se repite. */
+  Sol.prototype.hoja = function (g, n, cam, esc, ancho, w) {
+    var im = this.valle[n], k = im.naturalWidth / ancho, ve = w / esc, a = ((cam % ancho) + ancho) % ancho, hecho = 0;
+    while (hecho < ve - .5) { var t = Math.min(ve - hecho, ancho - a); g.drawImage(im, a * k, 0, t * k, im.naturalHeight, hecho * esc, 0, t * esc + .6, ALTO * esc); hecho += t; a = 0; }
+  };
+  /* El sol, por detrás de los montes y de los árboles: se pinta aparte y se le quita lo que tapan. */
+  Sol.prototype.detras = function (g, x, y, D, e, col, z, aire, P, cam, esc) {
+    var L = this.l, c = this.capa, q; if (c.width !== L.c.width || c.height !== L.c.height) { c.width = L.c.width; c.height = L.c.height; }
+    q = c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, c.width, c.height); q.setTransform(L.d, 0, 0, L.d, 0, 0);
+    this.aro(q, x, y, D, e, col, z, 1, aire, P); q.globalAlpha = (1 - z) * .94; q.globalCompositeOperation = 'destination-out';
+    this.hoja(q, 'tapa-lejos', cam * .5, esc, LEJOS, L.w); this.hoja(q, 'tapa', cam, esc, ANCHO, L.w); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, 0, 0); g.setTransform(L.d, 0, 0, L.d, 0, 0);
   };
   Sol.prototype.aro = function (g, x, y, D, e, col, z, alfa, aire, P) {
     var r = D / 2, i, q = g.createRadialGradient(x, y, r * .1, x, y, r);
