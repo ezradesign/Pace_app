@@ -30,8 +30,8 @@ test('con el plan «Una hora», al terminar el bloque 1 el reloj dice los 15:00 
   await page.getByRole('button', { name: /Una hora/ }).filter({ visible: true }).first().click();
   await bloqueDe15(page);
   /* Hasta v0.175.0 el aro contaba aquí la pausa de 5 minutos (Ez, 2A, 14 oct.). Con bloques de
-     15 pegados hasta media hora ya no la hay, y esos minutos de reloj no cambian lo que se ve. */
-  await page.clock.runFor(5 * 60 * 1000 + 2000);
+     15 pegados hasta media hora ya no la hay. El bloque 2 arranca solo al minuto
+     (jornada-sigue.spec.js): esto es lo que se ve hasta entonces. */
   await expect(page.locator('[data-pace-dial-label]')).toHaveText(/Bloque 2 de 3/i);
   await expect(page.locator('[data-pace-dial-number]'), 'el reloj del bloque siguiente').toHaveText('15:00');
   await expect(page.locator('[data-pace-cta]')).toHaveText('Ver ejercicio');

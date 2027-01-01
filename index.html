@@ -4870,7 +4870,9 @@ Object.assign(window.PACE_STRINGS.es, {
   'notify.ritmo.cuerpo': 'Bloque {n} de {total} hecho. El siguiente, a las {hora}.',
   'notify.ritmo.ultimo': 'Bloque {n} de {total} hecho. Con esto cierras el día.',
   'notify.ritmo.seguido': 'Bloque {n} de {total} hecho',
-  'notify.ritmo.seguido.cuerpo': 'Sigue cuando quieras: la pausa, a las {hora}.',
+  'notify.ritmo.seguido.cuerpo': 'Sigue el bloque {sig}. La pausa, a las {hora}.',
+  'notify.ritmo.espera': 'Tu jornada te espera',
+  'notify.ritmo.espera.cuerpo': 'Cuando vuelvas, sigue con el bloque {n} de {total}.',
   'notify.ritmo.comida': 'Hora de comer',
   'notify.ritmo.comida.cuerpo': 'Hasta las {hora}. Luego, el bloque {n}.',
 
@@ -5075,7 +5077,9 @@ Object.assign(window.PACE_STRINGS.en, {
   'notify.ritmo.cuerpo': 'Block {n} of {total} done. The next one at {hora}.',
   'notify.ritmo.ultimo': 'Block {n} of {total} done. Your plan is complete.',
   'notify.ritmo.seguido': 'Block {n} of {total} done',
-  'notify.ritmo.seguido.cuerpo': 'Carry on when you like: your break is at {hora}.',
+  'notify.ritmo.seguido.cuerpo': 'On to block {sig}. Your break is at {hora}.',
+  'notify.ritmo.espera': 'Your day is on hold',
+  'notify.ritmo.espera.cuerpo': 'When you’re back, carry on with block {n} of {total}.',
   'notify.ritmo.comida': 'Time for lunch',
   'notify.ritmo.comida.cuerpo': 'Until {hora}. Then block {n}.',
   'notify.fijo.titulo': 'Focus · block {n} of {total}',
@@ -8186,7 +8190,7 @@ const LS_KEY = 'pace.state.v2';
 
 
 
-const PACE_VERSION = 'v0.235.0';
+const PACE_VERSION = 'v0.236.0';
 
 
 
@@ -13159,7 +13163,7 @@ function ritmoAvisoTras(p, n, t, tn, lang) {
     var pausa = p.m.items.slice(p.m.items.indexOf(it)).find(function (x) {return x.tipo === 'pausa' || x.tipo === 'comida' || x.tipo === 'cierre';});
     return {
       title: tn('notify.ritmo.seguido', { n: n, total: p.total }),
-      body: pausa ? tn('notify.ritmo.seguido.cuerpo', { hora: hora(pausa.desde) }) : ''
+      body: pausa ? tn('notify.ritmo.seguido.cuerpo', { sig: n + 1, hora: hora(pausa.desde) }) : ''
     };
   }
 
@@ -15427,7 +15431,7 @@ function ritmoBloqueEmpezado(minutos) {
   var s = getState();
   var R = ritmoDe(s);
   if (!R.dia) return;
-  var cambios = {};
+  var cambios = { sigue: null };
   var p = ritmoPlan(s);
   if (R.dia.pausa != null) {
     cambios.pausa = null;
@@ -15475,7 +15479,7 @@ function ritmoBloqueEmpezado(minutos) {
   }
 
   if (p && p.desdeAhora != null && cambios.desde == null) cambios.desde = t;
-  if (!Object.keys(cambios).length) return;
+  if (Object.keys(cambios).length === 1 && R.dia.sigue == null) return;
   ritmoGuardar(function (r) {return r.dia ? { dia: Object.assign({}, r.dia, cambios) } : {};});
 }
 
@@ -16282,6 +16286,124 @@ Object.assign(window, {
   ritmoPausaEmpieza, ritmoPausaCuenta, ritmoCierreEnCurso, ritmoPausaHuerfana, ritmoPausaAcabada, ritmoPausaCerrarConElDia, ritmoParadaHasta
 });
 ;Object.assign(window, { ritmoPausaAbierta, ritmoPlatoQueToca, ritmoPausaSigue, RITMO_METAS_DE_FIN, ritmoSigueCierre, ritmoPausaHecha, ritmoModuloDeRutina, ritmoPlatosVistos, ritmoPausaDeLevantarse, ritmoSesionesHoy, RITMO_MODULO_SESION, ritmoMinutosHechos, ritmoMetaHecha, ritmoPausaPorTuCuenta, ritmoSinPausa, ritmoPausaEmpieza, ritmoParadaHasta, ritmoPausaCuenta, ritmoCierreEnCurso, ritmoPausaHuerfana, ritmoPausaAcabada, ritmoPausaCerrarConElDia });
+})();
+</script>
+  <!-- La jornada sigue sola al acabar la pausa, y se para tras dos sin contestar. -->
+  <script>
+;(function () {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var RITMO_SIGUE_GRACIA_MS = 2 * 60 * 1000;
+var RITMO_SIGUE_TOPE = 2;
+var RITMO_SIGUE_JUNTOS_MS = 60 * 1000;
+
+
+function ritmoMsDeHoy(min) {
+  var d = new Date();
+  d.setHours(0, 0, Math.round(min * 60), 0);
+  return d.getTime();
+}
+
+
+
+function ritmoSigueAbierta(s) {
+  var R = ritmoDe(s),dia = R.dia;
+  if (R.libre || !dia || dia.pausa == null) return null;
+  var p = ritmoPlan(s);
+  if (!p || p.cerrado || p.deMas || !p.actual || p.hechos < 1 || dia.pausa !== p.hechos) return null;
+  return { p: p, dia: dia };
+}
+
+
+
+function ritmoSigueMarca(fin) {
+  var a = ritmoSigueAbierta(getState());
+  if (!a) return;
+  var ahora = Date.now();
+  var desde = Math.max(typeof fin === 'number' && fin > 0 && fin <= ahora ? fin : ahora, a.dia.pausaHasta || 0);
+
+  var it = ritmoDetras(a.p.m, a.p.m.focos[a.p.hechos - 1]);
+  if (!a.dia.pausaHasta && it && it.tipo === 'pausa') desde += it.dur * 60000;
+  if (it && it.tipo === 'foco') desde += RITMO_SIGUE_JUNTOS_MS;
+  var sigue = Math.max(desde, ritmoMsDeHoy(a.p.actual.desde));
+  ritmoGuardar(function (r) {return r.dia ? { dia: Object.assign({}, r.dia, { sigue: sigue }) } : {};});
+}
+
+
+
+function ritmoSigueCuando(s) {
+  var dia = ritmoDe(s).dia;
+  if (!dia || typeof dia.sigue !== 'number') return null;
+  var a = ritmoSigueAbierta(s);
+  if (!a) return null;
+  var plan = ritmoMsDeHoy(a.p.actual.desde);
+  return plan > Date.now() ? Math.max(plan, dia.pausaHasta || 0) : dia.sigue;
+}
+
+
+
+function ritmoSigueDecide() {
+  var s = getState(),a = ritmoSigueAbierta(s);
+  if (!a || typeof a.dia.sigue !== 'number') return null;
+  var n = a.dia.sinContestar || 0;
+  if (!ritmoSinPausa(s)) n = ritmoSigueAtendida(a) ? 0 : n + 1;
+  var arranca = n < RITMO_SIGUE_TOPE;
+  ritmoGuardar(function (r) {
+    return r.dia ? { dia: Object.assign({}, r.dia, { sinContestar: n, sigue: arranca ? null : false }) } : {};
+  });
+  return { arranca: arranca, n: a.p.hechos + 1, total: a.p.total };
+}
+function ritmoSigueAtendida(a) {
+  if (a.dia.atendida === a.dia.pausa) return true;
+  var orden = a.p.pausa ? ritmoOrdinal(a.p.m, a.p.pausa) : null;
+  var estado = orden != null ? a.p.estados[orden] : null;
+  return estado === 'hecha' || estado === 'cuenta';
+}
+
+
+function ritmoSigueEstas() {
+  try {
+    var dia = ritmoDe(getState()).dia;
+    if (!dia) return;
+    var abierta = dia.pausa != null && dia.atendida !== dia.pausa;
+    if (!abierta && !dia.sinContestar) return;
+    ritmoGuardar(function (r) {
+      if (!r.dia) return {};
+      var cambio = { sinContestar: 0 };
+      if (r.dia.pausa != null) cambio.atendida = r.dia.pausa;
+      return { dia: Object.assign({}, r.dia, cambio) };
+    });
+  } catch (e) {}
+}
+document.addEventListener('click', ritmoSigueEstas, true);
+document.addEventListener('keydown', ritmoSigueEstas, true);
+
+Object.assign(window, { RITMO_SIGUE_GRACIA_MS, ritmoSigueMarca, ritmoSigueCuando, ritmoSigueDecide, ritmoSigueAtendida, ritmoSigueAbierta, ritmoSigueEstas });
+;Object.assign(window, { RITMO_SIGUE_GRACIA_MS, RITMO_SIGUE_TOPE, RITMO_SIGUE_JUNTOS_MS, ritmoMsDeHoy, ritmoSigueAbierta, ritmoSigueMarca, ritmoSigueCuando, ritmoSigueDecide, ritmoSigueAtendida, ritmoSigueEstas });
 })();
 </script>
   <!-- Las pausas con bloques cortos (22 oct. 2026): la invitación, «a mi ritmo» o tras cada bloque, y sin día. -->
@@ -29292,6 +29414,12 @@ function usePausaALaVista(pendiente, abrir, cerrar, hoy) {
     diaRef.current = null;
     if (cerrarRef.current) cerrarRef.current();
   }, [hoy]);
+
+  useEffectFTP(() => {
+    const alSeguir = () => {if (cerrarRef.current) cerrarRef.current();};
+    window.addEventListener('pace:ritmo-sola', alSeguir);
+    return () => window.removeEventListener('pace:ritmo-sola', alSeguir);
+  }, []);
 }
 
 
@@ -29312,6 +29440,7 @@ function useFocoPestanas(o) {
 
       u.inicioRef.current = focoInicioGuardado(m.inicio, m.endsAt, u.minutos * 60 * 1000) || m.endsAt - u.minutos * 60 * 1000;
       u.seguir(m.endsAt);
+      if (m.sola) window.dispatchEvent(new CustomEvent('pace:ritmo-sola'));
     } else if (m.id && m.id === u.bloqueRef.current) {
       if (m.tipo === 'pausa') u.congelar(m.restanteMs);else
       if (m.tipo === 'reinicia') u.reset();
@@ -35267,6 +35396,85 @@ Object.assign(window, { useAvisosNativos, useOfertaExacta });
 ;Object.assign(window, { useAvisosNativos, useOfertaExacta });
 })();
 </script>
+  <!-- El bloque que arranca solo a su hora. Antes de FocusTimer.jsx. -->
+  <script>
+;(function () {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const { useEffect: useEffectFTG, useRef: useRefFTG } = React;
+
+const SIGUE_REINTENTO_MS = 500;
+const SIGUE_VENTANA_MS = 5 * 60 * 1000;
+
+function sigueHaySesion() {
+  const raiz = document.querySelector('[data-pace-session-root]');
+  return !!raiz && !raiz.querySelector('[data-pace-session-done]');
+}
+
+function useJornadaSigue(_ref) {let { state, status, arrancar, t, tn } = _ref;
+  const vivo = useRefFTG(null);
+  vivo.current = { state, status, arrancar, t, tn };
+  const esperandoRef = useRefFTG(null);
+  useEffectFTG(() => {
+    const cita = ritmoSigueCuando(getState());
+    if (cita == null) {esperandoRef.current = null;return undefined;}
+    let id = null,fuera = false;
+    const otra = (ms) => {id = setTimeout(mirar, ms);};
+    const mirar = () => {
+      if (fuera) return;
+      const s = getState(),v = vivo.current,ahora = Date.now();
+      if (ritmoSigueCuando(s) == null) return;
+      if (ahora < cita) {otra(cita - ahora + 40);return;}
+      if (v.status === 'running' && v.state.focusMode === 'foco' || v.status === 'paused') return;
+      const tarde = ahora - cita;
+      if (esperandoRef.current !== cita && tarde > RITMO_SIGUE_GRACIA_MS) return;
+      const a = ritmoSigueAbierta(s);
+      const eligiendo = tarde < SIGUE_VENTANA_MS && !!a && a.dia.atendida === a.dia.pausa && !!document.querySelector('[data-pace-modal-backdrop]');
+      if (sigueHaySesion() || eligiendo) {esperandoRef.current = cita;otra(SIGUE_REINTENTO_MS);return;}
+
+      ritmoSincronizar();
+      if (v.state.focusMode !== 'foco' || v.state.focusMinutes !== getState().focusMinutes) {otra(SIGUE_REINTENTO_MS);return;}
+      const ir = () => {
+        const r = ritmoSigueDecide();
+        if (!r) return;
+        if (r.arranca) {vivo.current.arrancar();window.dispatchEvent(new CustomEvent('pace:ritmo-sola'));return;}
+        maybeNotifyFocusEnd({ enabled: getState().notifyFocusEnd, bloque: 'espera-' + cita,
+          title: v.t('notify.ritmo.espera'), body: v.tn('notify.ritmo.espera.cuerpo', { n: r.n, total: r.total }) });
+      };
+      const locks = typeof navigator !== 'undefined' ? navigator.locks : null;
+      if (!locks || typeof locks.request !== 'function') {ir();return;}
+      locks.request('pace.foco.sigue.' + cita, { ifAvailable: true }, (candado) => {
+
+
+        if (!candado) {if (!fuera) otra(SIGUE_REINTENTO_MS);return undefined;}
+        const ahoraV = vivo.current;
+        if (ritmoSigueCuando(getState()) == null || ahoraV.state.focusMode !== 'foco' || ahoraV.status === 'running' || ahoraV.status === 'paused') return undefined;
+        ir();
+        return new Promise((r) => {setTimeout(r, PACE_FOCO_CANDADO_MS);});
+      }).catch(() => {});
+    };
+    mirar();
+    return () => {fuera = true;if (id) clearTimeout(id);};
+
+  }, [state.ritmo, state.cycle, state.focusMode, state.focusMinutes, status]);
+}
+
+Object.assign(window, { useJornadaSigue });
+;Object.assign(window, { sigueHaySesion, useJornadaSigue });
+})();
+</script>
   <!-- La cuenta atrás del bloque en el título de la pestaña. Antes de FocusTimer.jsx. -->
   <script>
 ;(function () {
@@ -35770,7 +35978,7 @@ function FocusTimer(_ref) {let { onFinish } = _ref;
 
         try {bloques.marcar(typeof bloquesTerminado === 'function' && bloquesTerminado(minutos));} catch (e) {}
         try {if (!(typeof ritmoSinPausa === 'function' && ritmoSinPausa(getState()))) paceFocoPausaPendiente(bloque, typeof ritmoParadaHasta === 'function' ? ritmoParadaHasta(finBloque) : null);} catch (e) {}
-        try {if (typeof ritmoPausaEmpieza === 'function') ritmoPausaEmpieza(finBloque);} catch (e) {}
+        try {if (typeof ritmoPausaEmpieza === 'function') ritmoPausaEmpieza(finBloque);if (typeof ritmoSigueMarca === 'function') ritmoSigueMarca(finBloque);} catch (e) {}
         try {
           const aviso = typeof ritmoAviso === 'function' ? ritmoAviso(getState(), t, tn, lang) : null;
           maybeNotifyFocusEnd({
@@ -35828,8 +36036,9 @@ function FocusTimer(_ref) {let { onFinish } = _ref;
   const avisarCorreRef = useRefFT(false);
   useEffectFT(() => {
     if (!avisarCorreRef.current || !running || !endsAt) return;
+    const sola = avisarCorreRef.current === 'sola';
     avisarCorreRef.current = false;
-    if (state.focusMode === 'foco') avisarPestanas({ tipo: 'corre', id: bloqueRef.current, endsAt, inicio: inicioBloqueRef.current });
+    if (state.focusMode === 'foco') avisarPestanas({ tipo: 'corre', sola, id: bloqueRef.current, endsAt, inicio: inicioBloqueRef.current });
   }, [running, endsAt]);
 
   const completadoRef = useRefFT(null);
@@ -35938,7 +36147,7 @@ function FocusTimer(_ref) {let { onFinish } = _ref;
 
 
 
-  const startFocusVisual = () => {
+  const startFocusVisual = (sola) => {
     if (status !== 'paused') {
       inicioBloqueRef.current = Date.now();finGuardadoRef.current = null;
       bloqueRef.current = paceFocoNuevoId();
@@ -35949,6 +36158,7 @@ function FocusTimer(_ref) {let { onFinish } = _ref;
 
       if (state.focusMode === 'foco' && typeof paceOrigenSesion === 'function') paceOrigenSesion('aro', !!aro);
     }
+    if (sola === true) return;
     try {playSound('pomodoro.start');} catch (e) {}
     if (state.focusMode === 'foco') {if (status !== 'paused') paceMiniAlEmpezar(state);maybeRequestNotifyPermission(state, set);}
   };
@@ -35959,6 +36169,7 @@ function FocusTimer(_ref) {let { onFinish } = _ref;
 
 
   const handleStartAnotherCycle = () => {startFocusVisual();avisarCorreRef.current = true;reset();start();};
+  useJornadaSigue({ state, status, t, tn, arrancar: () => {startFocusVisual(true);avisarCorreRef.current = 'sola';reset();start();} });
 
   const handlePause = () => {
     if (state.focusMode === 'foco' && endsAt) avisarPestanas({ tipo: 'pausa', id: bloqueRef.current, restanteMs: Math.max(0, endsAt - Date.now()) });
@@ -54033,9 +54244,11 @@ function RitmoMovil(_ref9) {let { state, plan, onVer } = _ref9;
   const enComida = !conPausa && typeof ritmoComidaEnCurso === 'function' ? ritmoComidaEnCurso(plan) : null;
 
 
+
+
   useLayoutEffectRP(() => {
     if (typeof window.paceHomeGeometriaYa === 'function') window.paceHomeGeometriaYa();
-  }, [conPausa, !!enComida, !!luego, plan.hechos, plan.m.opcion]);
+  }, [conPausa, !!enComida, !!luego, plan.hechos, plan.m.opcion, state.focusMode]);
   const filas = conPausa ?
   React.createElement(React.Fragment, null, React.createElement(RitmoFilaParada, { it: plan.pausa, rotulo: "ritmo.ahora", corta: true,
     hecha: (plan.estados || {})[ritmoOrdinal(plan.m, plan.pausa)] === 'hecha' }), b ? filaBloque('ritmo.luego') : null) :

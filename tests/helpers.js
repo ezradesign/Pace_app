@@ -53,6 +53,13 @@ async function sembrar(context, extra) {
   }, [CLAVE_ESTADO, Object.assign({}, SEMILLA, extra || {})]);
 }
 
+/* LOS SELLOS DEL CALENDARIO, YA GANADOS. El 1 de enero, el primer lunes del mes, un solsticio o un
+ * equinoccio dan el suyo al acabar un bloque, y una prueba que cuenta sellos con el reloj en «hoy»
+ * caía ese día (1 ene. 2027, también en main). Es la lista de FECHAS_SENALADAS más el primer lunes
+ * (app/state-achievements.support.jsx). Se pasa a `sembrar` como `achievements`. */
+const SELLOS_DEL_CALENDARIO = Object.fromEntries(['season.solstice.summer', 'season.solstice.winter', 'season.equinox.spring',
+  'season.equinox.autumn', 'secret.new.year', 'secret.first.monday'].map((id) => [id, { unlockedAt: 1 }]));
+
 /* SIEMBRA QUE PISA (s162) · el efecto de segundo orden de la trampa de arriba.
  *
  * `sembrar` escribe SOLO SI FALTA, y eso es correcto por lo de s154. Pero en un
@@ -333,18 +340,32 @@ async function terminarBloque(page) {
     .catch(() => { throw new Error('GUARD: el bloque no terminó'); });
 }
 
+/* LA JORNADA, PARADA EN LA PAUSA ABIERTA. Desde el 1 ene. 2027 el bloque siguiente arranca solo al acabar la
+   pausa (tests/jornada-sigue.spec.js). Lo que se mira con el aro esperando después de la pausa sigue existiendo
+   (dos pausas sin contestar, el equipo dormido): esto lo deja como PACE lo deja al pararse, sin recorrer antes
+   otra pausa. Se llama con el bloque ya acabado. */
+async function pararJornada(page) {
+  await page.evaluate(() => {
+    const d = getState().ritmo.dia;
+    if (!d || d.pausa == null) throw new Error('GUARD: no hay una pausa abierta que parar');
+    setState((s) => ({ ...s, ritmo: { ...s.ritmo, dia: { ...s.ritmo.dia, sigue: false } } }));
+  });
+}
+
 /* El reloj de la página, a las 12:00 de hoy. Una prueba que adelanta el reloj (una hora oculta, media hora
    dormida) desde la hora de verdad cruza la medianoche si corre de noche: la app apunta la sesión al día
    siguiente y `hoy()`, que mira el día de Node, lee el de antes. A mediodía, ni lo uno ni lo otro. */
 const MEDIODIA = (() => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; })();
 
 module.exports = {
+  SELLOS_DEL_CALENDARIO,
   MEDIODIA,
   abrirCajon,
   abrirTusDatos,
   esperarEnPagina,
   fijarViewport,
   terminarBloque,
+  pararJornada,
   acabarBienvenida,
   aceptarAvisosPace,
   pulsarComienza,

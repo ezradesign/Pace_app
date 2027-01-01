@@ -70,7 +70,7 @@ function ritmoAvisoTras(p, n, t, tn, lang) {
     var pausa = p.m.items.slice(p.m.items.indexOf(it)).find(function (x) { return x.tipo === 'pausa' || x.tipo === 'comida' || x.tipo === 'cierre'; });
     return {
       title: tn('notify.ritmo.seguido', { n: n, total: p.total }),
-      body: pausa ? tn('notify.ritmo.seguido.cuerpo', { hora: hora(pausa.desde) }) : '',
+      body: pausa ? tn('notify.ritmo.seguido.cuerpo', { sig: n + 1, hora: hora(pausa.desde) }) : '',
     };
   }
 

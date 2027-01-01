@@ -17,7 +17,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, leerUltimoLogro, capturarErrores } = require('./helpers');
+const { SELLOS_DEL_CALENDARIO, sembrar, irAlArtefacto, leerUltimoLogro, capturarErrores } = require('./helpers');
 
 const aviso = (page) => page.locator('div[aria-live="polite"][aria-atomic="true"]');
 const sinAviso = async (page, porque) => {
@@ -29,12 +29,11 @@ test('el primer Pomodoro: el sello no sale encima de la pausa, se gana igual y s
   const errores = capturarErrores(page);
   /* «después de cada bloque»: sin día y con «a mi ritmo», el bloque de 15 invita y la ventana
      de la pausa, que es lo que aquí se mira, espera a la media hora (22 oct.) */
-  await sembrar(context, { focusMinutes: 15, ejercicioBloques: 'cada' });
+  await sembrar(context, { focusMinutes: 15, ejercicioBloques: 'cada', achievements: SELLOS_DEL_CALENDARIO });
   /* A las 10 de hoy, y no a la hora que sea: el bloque adelanta el reloj 15 min y, si acaba
      entre las 14:00 y las 14:59, gana también «Pausa de mediodía» (secret.lunch), que pasa a
      ser el último sello. Así cayó la suite empezada a las 13:28. Hoy, porque `sembrar` siembra
-     las fechas de hoy; por eso un día señalado (primer lunes del mes, solsticio) aún puede
-     sumar su sello secreto y caer. */
+     las fechas de hoy, y con los sellos de los días señalados ya ganados. */
   const aLasDiez = new Date(); aLasDiez.setHours(10, 0, 0, 0);
   await page.clock.install({ time: aLasDiez });
   await irAlArtefacto(page);

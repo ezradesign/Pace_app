@@ -346,10 +346,12 @@ function RitmoMovil({ state, plan, onVer }) {
      bloque. Decía «Ahora · 15:00 · Foco · bloque 1 de 3» a las 14:20. */
   const enComida = !conPausa && typeof ritmoComidaEnCurso === 'function' ? ritmoComidaEnCurso(plan) : null;
   /* Las filas cambian: el motor de la home decide YA, antes de pintar, si «Luego» cabe (Ez, 1 A2;
-     home-geometry.medidas.js). Así no se ve un fotograma con «Luego» que luego se esconde. */
+     home-geometry.medidas.js). Así no se ve un fotograma con «Luego» que luego se esconde.
+     Con el modo también: el aro lleva menos dentro en la pausa, la tarjeta sube, y sin medir a la
+     vuelta se quedaba arriba, tapando 11 px de «Empezar bloque 2» en el ordenador. */
   useLayoutEffectRP(() => {
     if (typeof window.paceHomeGeometriaYa === 'function') window.paceHomeGeometriaYa();
-  }, [conPausa, !!enComida, !!luego, plan.hechos, plan.m.opcion]);
+  }, [conPausa, !!enComida, !!luego, plan.hechos, plan.m.opcion, state.focusMode]);
   const filas = conPausa
     ? <React.Fragment><RitmoFilaParada it={plan.pausa} rotulo="ritmo.ahora" corta
         hecha={(plan.estados || {})[ritmoOrdinal(plan.m, plan.pausa)] === 'hecha'} />{b ? filaBloque('ritmo.luego') : null}</React.Fragment>

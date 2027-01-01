@@ -13,7 +13,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, capturarErrores, overlaySuperior, terminarBloque } = require('./helpers');
+const { sembrar, irAlArtefacto, capturarErrores, overlaySuperior, terminarBloque, pararJornada } = require('./helpers');
 
 const HOY = '2026-10-14';
 const JORNADA = { fecha: HOY, opcion: 'jornada', desde: 540, cicloBase: 0, cambios: {} };
@@ -85,6 +85,7 @@ test('«Pausa terminada» cuando acaba el tiempo, y no con la comida ni pasando 
   await page.evaluate(() => setState({ focusMode: 'foco' }));
   expect(await terminada(), 'en Foco a mano, la pausa sigue corriendo').toBe(false);
   await page.evaluate(() => setState({ focusMode: 'pausa' }));
+  await pararJornada(page);
   for (let i = 0; i < 6; i++) { await page.clock.fastForward(60 * 1000); await page.waitForTimeout(40); }
   await expect(vis(page, '[data-pace-dial-label]')).toHaveText('Bloque 2 de 9');
   await expect(vis(page, '[data-pace-dial-subtitle]')).toHaveText('Pausa terminada');
@@ -206,6 +207,7 @@ async function cerrada(page, porque) {
 test('pasada la salida el día se cierra, con la página abierta y al recargar, y se sigue por libre', async ({ page, context }) => {
   const errores = capturarErrores(page);
   await hastaLaPausa(page, context);
+  await pararJornada(page);
   await hastaLas(page, '16:55');
   await expect(vis(page, '[data-pace-dial-label]'), 'GUARD: antes de la salida el día sigue').toHaveText('Bloque 2 de 9');
   await hastaLas(page, '17:40');
@@ -233,6 +235,7 @@ test('pasada la salida el día se cierra, con la página abierta y al recargar, 
 
 test('el bloque que empezó antes de la salida acaba con su pausa de cierre, y luego el día se cierra', async ({ page, context }) => {
   await hastaLaPausa(page, context);
+  await pararJornada(page);
   await hastaLas(page, '16:50');
   await cta(page).click();
   await expect(vis(page, '[data-pace-dial-label]'), 'GUARD: el bloque 2 no es el último').toHaveText('Bloque 2 de 2');

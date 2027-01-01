@@ -12,7 +12,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, esperarEnPagina } = require('./helpers');
+const { sembrar, irAlArtefacto, esperarEnPagina, pararJornada } = require('./helpers');
 
 const ARRANQUE = new Date('2026-10-07T10:00:00+02:00');
 const CINCO = 5 * 60 * 1000;
@@ -461,6 +461,7 @@ test('jornada · 3A · acabada la pausa, la tira dice «Pausa terminada» y llev
   await expect(tira(page)).toContainText('Foco');
   await hastaLaPausaDeLaJornada(page, context);
   await expect(tira(page), 'GUARD: la pausa de la jornada').toContainText('Pausa corta');
+  await pararJornada(page);
   for (let i = 0; i < 12 && await page.evaluate(() => !!(getState().ritmo.dia || {}).pausaHasta); i++) {
     await context.clock.fastForward(60000);
     await context.clock.runFor(1500);
