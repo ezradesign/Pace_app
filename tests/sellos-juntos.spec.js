@@ -11,7 +11,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto } = require('./helpers');
+const { SELLOS_DEL_CALENDARIO, sembrar, irAlArtefacto } = require('./helpers');
 
 const aviso = (page) => page.locator('div[aria-live="polite"][aria-atomic="true"]');
 const oir = (page) => page.evaluate(() => {
@@ -58,7 +58,7 @@ test('«Curiosidad» sale al cerrar los Ajustes, sin esperar a una sesión', asy
 });
 
 test('lo ganado en un Foco espera a que acabe, y sale junto con lo del Foco', async ({ page, context }) => {
-  await sembrar(context, { sidebarCollapsed: true, focusMinutes: 15, ejercicioBloques: 'cada' });
+  await sembrar(context, { sidebarCollapsed: true, focusMinutes: 15, ejercicioBloques: 'cada', achievements: SELLOS_DEL_CALENDARIO });
   const aLasDiez = new Date(); aLasDiez.setHours(10, 0, 0, 0);
   await page.clock.install({ time: aLasDiez });
   await irAlArtefacto(page);

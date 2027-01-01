@@ -155,10 +155,11 @@ test('«Empezar» lleva a la pantalla de ejercicio con ese ejercicio solo («Pas
   expect(Object.assign({}, despues, { min: 0 })).toEqual(Object.assign({}, antes, { min: 0 }));
   expect(await page.evaluate(() => localStorage.getItem('pace.cuerpo.v1'))).toBe('otra rutina a medias');
 
-  /* «Volver al inicio»: el aro, con el bloque 3 y sin la invitación */
+  /* «Volver al inicio»: el aro, con el bloque 3 ya en marcha (esperó a que acabara el ejercicio) y sin la invitación */
   await page.keyboard.press('Enter');
   await expect(sesion).toHaveCount(0);
-  await expect(visible(page, '[data-pace-cta]').first()).toHaveText('Empezar bloque 3');
+  await expect(visible(page, '[data-pace-dial-label]').first()).toHaveText(/^Bloque 3 de /);
+  await expect(visible(page, '[data-pace-cta]').first()).toHaveText('Pausar foco');
   await expect(visible(page, '[data-pace-invita]')).toHaveCount(0);
   expect(errores).toEqual([]);
 });

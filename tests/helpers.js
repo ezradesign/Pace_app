@@ -53,6 +53,13 @@ async function sembrar(context, extra) {
   }, [CLAVE_ESTADO, Object.assign({}, SEMILLA, extra || {})]);
 }
 
+/* LOS SELLOS DEL CALENDARIO, YA GANADOS. El 1 de enero, el primer lunes del mes, un solsticio o un
+ * equinoccio dan el suyo al acabar un bloque, y una prueba que cuenta sellos con el reloj en «hoy»
+ * caía ese día (1 ene. 2027, también en main). Es la lista de FECHAS_SENALADAS más el primer lunes
+ * (app/state-achievements.support.jsx). Se pasa a `sembrar` como `achievements`. */
+const SELLOS_DEL_CALENDARIO = Object.fromEntries(['season.solstice.summer', 'season.solstice.winter', 'season.equinox.spring',
+  'season.equinox.autumn', 'secret.new.year', 'secret.first.monday'].map((id) => [id, { unlockedAt: 1 }]));
+
 /* SIEMBRA QUE PISA (s162) · el efecto de segundo orden de la trampa de arriba.
  *
  * `sembrar` escribe SOLO SI FALTA, y eso es correcto por lo de s154. Pero en un
@@ -351,6 +358,7 @@ async function pararJornada(page) {
 const MEDIODIA = (() => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; })();
 
 module.exports = {
+  SELLOS_DEL_CALENDARIO,
   MEDIODIA,
   abrirCajon,
   abrirTusDatos,
