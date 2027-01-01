@@ -1,4 +1,20 @@
-# «El prado»: prototipo (1 ene. 2027)
+# Prototipos de la franja del escritorio (1 ene. 2027)
+
+**El bueno es el segundo, «El sol» (`/prado/sol/`).** El primero, la vaca, queda para comparar.
+
+## 2. «El sol»
+
+Ez, al ver la vaca: «no está mal pero sigue pensando, creo que le falta mucho del corazón de PACE, quizás la vaca sea demasiado». El
+aro de PACE siempre fue un sol: aquí cruza el paisaje de la hora en 45 minutos, y cuando toca parar se acerca, trae la pausa dentro
+(figura, gota o loto) y respira a 5·5. La pausa empieza sin tocar nada; con un toque, la guía la voz. A los 5 minutos el día sigue.
+
+- Va por el reloj: no mira si estás delante (decisión 3 de docs/desktop/PRODUCT.md, rama feat/desktop) y no pide permisos.
+- Todo lo que se ve es de la app. La vaca queda al fondo, pequeña, como firma.
+- `prado/sol/sol.js` pinta y lleva el día; `prado/sol/franja.js` es la ventana, la voz y la página. Usa `prado/prado.js`.
+- Guarda `pace.sol.v1`, solo en ese navegador.
+- Las mismas condiciones para seguir o parar que abajo.
+
+## 1. «El prado»
 
 Dirección A del informe «El rumbo de PACE» (https://claude.ai/artifact/CoYmZ2yFASh7x9Jjn7fQ6n). Ez, 1 ene. 2027: «podemos probarlo,
 si realmente lo de la vaca te convence». Es una prueba: **no se junta en main** y la app no cambia.

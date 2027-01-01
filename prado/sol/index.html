@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A tu ritmo, en tu escritorio · prueba de PACE</title>
+<link rel="icon" href="/icons/icon-192.png">
+<!-- PACE · «El sol», SEGUNDO PROTOTIPO (Ez, 1 ene. 2027: a la vaca «le falta mucho del corazón de PACE»). Página aparte, solo
+     en la rama claude/prado-prueba. sol.js pinta y lleva el día; franja.js es la ventana que flota, la voz y esta página. -->
+<style>
+  @font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 500; font-display: swap; src: url('/fonts/cormorantgaramond-500-italic.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/intertight-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/intertight-500-normal.woff2') format('woff2'); }
+  :root { --papel: #F2EDE0; --tinta: #1F1C17; --tinta-2: #4A453C; --tinta-3: #6C6656; --linea: #C9C0A8; --verde: #50624D; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 16px/1.55 'Inter Tight', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1, h2, .pasos b { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; text-wrap: balance; }
+  button { font: 500 15px/1 'Inter Tight', system-ui, sans-serif; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+  a { color: inherit; }
+
+  main { overflow: hidden; }
+  .cabeza { text-align: center; padding: clamp(28px, 6vh, 64px) 20px 26px; }
+  h1 { font-size: clamp(40px, 5vw, 70px); line-height: 1.02; margin: 0 0 12px; letter-spacing: -.01em; }
+  .cabeza p { margin: 0 auto 20px; max-width: 46ch; color: var(--tinta-2); }
+  .boton { background: var(--verde); color: #F7F3E9; border: 0; border-radius: 999px; padding: 15px 26px; }
+  .boton:hover { background: #3E5A3A; }
+  #estado:empty { display: none; }
+  #demo { position: relative; width: min(1120px, 94vw); margin: 0 auto; aspect-ratio: 2.44; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 18px 50px -24px rgba(58,54,44,.45); container-type: inline-size; }
+  #demo canvas { display: block; width: 100%; height: 100%; }
+
+  /* Lo que dice la pausa, al lado del sol. */
+  .dice { position: absolute; left: 52%; right: 3%; top: 50%; transform: translateY(-50%); opacity: 0; transition: opacity 1.2s; pointer-events: none; }
+  [data-pausa] .dice { opacity: 1; transition-delay: 1.2s; }
+  .dice b { display: block; font: italic 500 11cqw/1 'Cormorant Garamond', Georgia, serif; color: color-mix(in oklab, var(--c, #1F1C17) 62%, #1F1C17); letter-spacing: -.01em; }
+  .dice span { display: block; margin-top: 1.6cqw; font-size: max(13px, 2.5cqw); line-height: 1.3; color: var(--tinta); }
+
+  .pasos { list-style: none; margin: 0; padding: 30px clamp(20px, 5vw, 72px) 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 26px 36px; }
+  .pasos li { color: var(--tinta-3); transition: color .6s; }
+  .pasos b { display: block; font-size: 25px; line-height: 1.12; margin-bottom: 6px; }
+  .pasos li[data-ahora], .pasos li[data-ahora] b { color: var(--tinta); }
+  .pasos li b::after { content: ''; display: block; width: 0; height: 2px; margin-top: 8px; background: #C0603F; transition: width .6s; }
+  .pasos li[data-ahora] b::after { width: 34px; }
+
+  .notas { padding: 40px clamp(20px, 5vw, 72px) 80px; max-width: 760px; color: var(--tinta-2); }
+  .notas p { margin: 0 0 12px; }
+
+  .franja { height: 100vh; overflow: hidden; container-type: inline-size; }
+  .franja canvas { display: block; width: 100vw; height: 100vh; cursor: pointer; }
+  .franja .mando { position: absolute; inset: auto 8px 8px; display: flex; justify-content: flex-end; align-items: center; gap: 6px; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .franja .mando span { margin-right: auto; }
+  .franja:hover .mando, .franja:focus-within .mando { opacity: 1; pointer-events: auto; }
+  .franja .mando span, .franja .mando button { background: rgba(247, 243, 233, .93); color: var(--tinta); border: 0; border-radius: 999px; padding: 8px 12px; font-size: 13px; line-height: 1; }
+  .franja .mando .voz { background: var(--verde); color: #F7F3E9; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="cabeza">
+    <h1>A tu ritmo, en tu escritorio</h1>
+    <p>Mientras trabajas, el sol de PACE cruza el paisaje. Cuando toca parar, se acerca y respira contigo. La pausa ya ha empezado.</p>
+    <button class="boton" id="poner" type="button">Ponerlo en mi escritorio</button>
+    <p id="estado" role="status"></p>
+  </header>
+  <section id="demo" class="escena" role="img" aria-label="Un sol cruza un paisaje dibujado a tinta. Al llegar al final se acerca, crece y trae dentro un ejercicio, una gota de agua o un loto.">
+    <canvas></canvas><div class="dice" aria-hidden="true"><b></b><span></span></div>
+  </section>
+  <ol class="pasos">
+    <li><b>Trabajas</b>El sol sale, sube y se pone en 45 minutos. Con un vistazo sabes cuánto queda.</li>
+    <li><b>Toca parar</b>Se acerca despacio, sin sonido, y trae la pausa dentro: Estira, Mueve, Respira o Hidrátate.</li>
+    <li><b>La haces mirando</b>Copia la figura o respira con el sol. No hay que pulsar nada. Si quieres alejarte, tócalo y te guía la voz.</li>
+    <li><b>El día sigue</b>A los cinco minutos vuelve a salir en otro paisaje, hayas parado o no.</li>
+  </ol>
+  <section class="notas">
+    <p>Funciona en Edge y en Chrome, en el ordenador. Esta página tiene que seguir abierta; puedes minimizarla. No pide permisos y nada sale de aquí.</p>
+    <p>La voz de Respira es la de PACE. La de las demás pausas es provisional. Si algo te duele, para.</p>
+    <p><a href="/prado/">Ver la primera prueba, la de la vaca</a></p>
+  </section>
+</main>
+<script src="/prado/prado.js"></script>
+<script src="/prado/sol/sol.js"></script>
+<script src="/prado/sol/franja.js"></script>
+</body>
+</html>

@@ -69,10 +69,10 @@
     for (i = 0; i < 12; i++) this.flores.push({ x: .06 + ((i * .382) % 1) * .88, y: suelo + (.25 + r() * .6) * (h - suelo), l: alta * (.62 + r() * .3), i: (r() - .5) * .4, f: r() * 6.28 });
   };
   Prado.prototype.fondo = function (n) {
-    var yo = this, k = ((n % PRADOS.length) + PRADOS.length) % PRADOS.length;
+    var yo = this, k = typeof n === 'string' ? n : PRADOS[((n % PRADOS.length) + PRADOS.length) % PRADOS.length][0];
     if (this.fondos[k]) return this.fondos[k].lienzo;
     var f = this.fondos[k] = { lienzo: null };
-    imagen(base + PRADOS[k][0] + '.webp').then(function (i) {
+    imagen(base + k + '.webp').then(function (i) {
       if (yo.fondos[k] !== f) return;
       var l = document.createElement('canvas'), w = yo.w * yo.d, h = yo.h * yo.d;
       l.width = w; l.height = h;
@@ -145,7 +145,7 @@
     g.globalAlpha = 1; g.setTransform(this.d, 0, 0, this.d, 0, 0);
     this.hierba(false, e, t); this.vaca(e); this.hierba(true, e, t);
   };
-  window.Prado = Prado; window.PRADOS = PRADOS;
+  window.Prado = Prado; window.PRADOS = PRADOS; Prado.luz = luzDe; Prado.imagen = imagen;
 
   /* CÓMO SE MUEVE. Recibe en qué está el prado (`fase`, `p`) y decide postura, pasos y rabo. Casi siempre está
      quieta comiendo: lo que se mueve todo el rato, cansa. */
@@ -186,7 +186,7 @@
     this.paso = this.anda ? this.recorre * 15 : null;
     if (t > this.proxCola) { this.cola = t; this.proxCola = t + 5 + Math.random() * 10; }
     var u = this.cola == null ? 9 : t - this.cola;
-    this.rabo = u < 1.5 ? Math.round(2 + 2 * Math.sin(u * 8.4) * (1 - u / 1.5)) : 2;
+    this.rabo = u >= 0 && u < 1.5 ? Math.round(2 + 2 * Math.sin(u * 8.4) * (1 - u / 1.5)) : 2;
   };
   window.Vaca = Vaca;
 })();
