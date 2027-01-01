@@ -34,7 +34,7 @@ function FocusTimer({ onFinish }) {
     if (state.focusMode !== 'foco') {
       /* La de «A tu ritmo» calla si acaba con una sesión delante: Mueve y Estira avisan
          con cuencos, y una campana a mitad de un ejercicio se confundiría con ellos. Al
-         acabar, el aro vuelve al foco con el bloque que toca, sin arrancarlo. En el móvil, si
+         acabar, el aro vuelve al foco con el bloque que toca, y FocusTimer.sigue.jsx lo arranca. En el móvil, si
          el aviso del sistema ya avisó de esta pausa, el sonido es suyo (FocusTimer.avisos.jsx). */
       const callar = enPausaRitmo && !!document.querySelector('[data-pace-session-root]');
       const sonar = () => { try { playSound('pausa.end'); } catch (e) {} };
@@ -87,7 +87,7 @@ function FocusTimer({ onFinish }) {
         /* Con bloques cortos, antes de decidir la ventana: la invitación y la cuenta sin día (22 oct.). */
         try { bloques.marcar(typeof bloquesTerminado === 'function' && bloquesTerminado(minutos)); } catch (e) {}
         try { if (!(typeof ritmoSinPausa === 'function' && ritmoSinPausa(getState()))) paceFocoPausaPendiente(bloque, typeof ritmoParadaHasta === 'function' ? ritmoParadaHasta(finBloque) : null); } catch (e) {}
-        try { if (typeof ritmoPausaEmpieza === 'function') ritmoPausaEmpieza(finBloque); } catch (e) {}
+        try { if (typeof ritmoPausaEmpieza === 'function') ritmoPausaEmpieza(finBloque); if (typeof ritmoSigueMarca === 'function') ritmoSigueMarca(finBloque); } catch (e) {}
         try {
           const aviso = typeof ritmoAviso === 'function' ? ritmoAviso(getState(), t, tn, lang) : null;
           maybeNotifyFocusEnd({
@@ -145,8 +145,9 @@ function FocusTimer({ onFinish }) {
   const avisarCorreRef = useRefFT(false);
   useEffectFT(() => {
     if (!avisarCorreRef.current || !running || !endsAt) return;
+    const sola = avisarCorreRef.current === 'sola';
     avisarCorreRef.current = false;
-    if (state.focusMode === 'foco') avisarPestanas({ tipo: 'corre', id: bloqueRef.current, endsAt, inicio: inicioBloqueRef.current });
+    if (state.focusMode === 'foco') avisarPestanas({ tipo: 'corre', sola, id: bloqueRef.current, endsAt, inicio: inicioBloqueRef.current });
   }, [running, endsAt]);
   /* La home del día nuevo (Ez, 3A del 7 nov. 2026): el «Bloque terminado» de un Foco de ayer se recoge al cambiar de día. */
   const completadoRef = useRefFT(null);
@@ -255,7 +256,7 @@ function FocusTimer({ onFinish }) {
   /* Inicio VISUAL centralizado (s124): sonido de arranque + petición de
      permiso de notificación. Lo comparten un arranque/reanudación normal y
      «Empezar otro ciclo», para idéntica semántica sin tocar el motor. */
-  const startFocusVisual = () => {
+  const startFocusVisual = (sola) => {   // `sola`: la jornada sigue sin un toque (FocusTimer.sigue.jsx), y ya ha sonado el fin de la pausa
     if (status !== 'paused') {
       inicioBloqueRef.current = Date.now(); finGuardadoRef.current = null;   // s172: bloque nuevo, no reanudacion
       bloqueRef.current = paceFocoNuevoId();
@@ -266,6 +267,7 @@ function FocusTimer({ onFinish }) {
          si hay plan (`aro` no es null). Se anota al empezar, no al reanudar. */
       if (state.focusMode === 'foco' && typeof paceOrigenSesion === 'function') paceOrigenSesion('aro', !!aro);
     }
+    if (sola === true) return;
     try { playSound('pomodoro.start'); } catch (e) {}
     if (state.focusMode === 'foco') { if (status !== 'paused') paceMiniAlEmpezar(state); maybeRequestNotifyPermission(state, set); }   // la miniventana, dentro del toque
   };
@@ -276,6 +278,7 @@ function FocusTimer({ onFinish }) {
      acredita, start NO acredita: el 2º bloque empieza en durationSec completo
      sin tocar state.cycle. */
   const handleStartAnotherCycle = () => { startFocusVisual(); avisarCorreRef.current = true; reset(); start(); };
+  useJornadaSigue({ state, status, t, tn, arrancar: () => { startFocusVisual(true); avisarCorreRef.current = 'sola'; reset(); start(); } });
   /* Pausar y reiniciar aquí pausan y reinician el mismo bloque en las otras pestañas. */
   const handlePause = () => {
     if (state.focusMode === 'foco' && endsAt) avisarPestanas({ tipo: 'pausa', id: bloqueRef.current, restanteMs: Math.max(0, endsAt - Date.now()) });

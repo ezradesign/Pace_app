@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PACE · Foco · Cuerpo — v0.235.0</title>
+  <title>PACE · Foco · Cuerpo — v0.236.0</title>
   <!-- Lo que leen los buscadores de la raíz: la frase de la landing. El « — vX.Y.Z» del
        título solo vive aquí, en desarrollo: el build lo quita de index.html (paso 8b). -->
   <meta name="description" content="Pausas activas para quien trabaja sentado. Foco, respiración, movilidad y agua, a tu ritmo. Sin cuenta, sin anuncios, sin rastreo: lo tuyo se queda en tu equipo.">
@@ -283,6 +283,8 @@
   <script type="text/babel" src="app/state-ritmo.support.jsx"></script>
   <!-- La pausa entera (14 oct. 2026): sus platos seguidos y el aro que la cuenta. -->
   <script type="text/babel" src="app/state-ritmo.pausa.jsx"></script>
+  <!-- La jornada sigue sola al acabar la pausa, y se para tras dos sin contestar. -->
+  <script type="text/babel" src="app/state-ritmo.sigue.jsx"></script>
   <!-- Las pausas con bloques cortos (22 oct. 2026): la invitación, «a mi ritmo» o tras cada bloque, y sin día. -->
   <script type="text/babel" src="app/state-ritmo.bloques.jsx"></script>
   <!-- «Ver ejercicio» (22 oct. 2026): los 31 ejercicios de la invitación, cuál toca y sus minutos. -->
@@ -495,6 +497,8 @@
   <script type="text/babel" src="app/focus/FocusTimer.jornada.jsx"></script>
   <!-- Los avisos del móvil: el fin del bloque y el fin de la pausa. Antes de FocusTimer.jsx. -->
   <script type="text/babel" src="app/focus/FocusTimer.avisos.jsx"></script>
+  <!-- El bloque que arranca solo a su hora. Antes de FocusTimer.jsx. -->
+  <script type="text/babel" src="app/focus/FocusTimer.sigue.jsx"></script>
   <!-- La cuenta atrás del bloque en el título de la pestaña. Antes de FocusTimer.jsx. -->
   <script type="text/babel" src="app/focus/FocusTimer.titulo.jsx"></script>
   <!-- La miniventana: el Foco en una tira encima de todas las ventanas. Antes de FocusTimer.jsx. -->

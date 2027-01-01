@@ -126,7 +126,7 @@ function ritmoBloqueEmpezado(minutos) {
   var s = getState();
   var R = ritmoDe(s);
   if (!R.dia) return;
-  var cambios = {};
+  var cambios = { sigue: null };   /* ya empezó: nada que arrancar solo (state-ritmo.sigue.jsx) */
   var p = ritmoPlan(s);
   if (R.dia.pausa != null) {
     cambios.pausa = null;
@@ -174,7 +174,7 @@ function ritmoBloqueEmpezado(minutos) {
   }
   /* Sin empezar, el día se leía desde ahora (state-ritmo.ahora.jsx): empezar a esa misma hora lo fija. */
   if (p && p.desdeAhora != null && cambios.desde == null) cambios.desde = t;
-  if (!Object.keys(cambios).length) return;
+  if (Object.keys(cambios).length === 1 && R.dia.sigue == null) return;
   ritmoGuardar(function (r) { return r.dia ? { dia: Object.assign({}, r.dia, cambios) } : {}; });
 }
 

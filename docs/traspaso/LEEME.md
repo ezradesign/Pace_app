@@ -39,7 +39,11 @@ iPhone, detrás.
 
 **`main` = 0.234.0**, publicada en pacegrass.app y con la batería en verde. **La venta sigue apagada.** El 26 y el 27 dic. entraron, con el sí de Ez:
 los 14 días de prueba (0.231.0, PR #37), los arreglos de la auditoría (0.232.0, #38) y la portada con el diseño de la página de venta
-(0.233.0, #39) y los paisajes en las pausas (0.234.0, #40). El reparto gratis/PACE completo se queda como está. #19 y #20 están cerrados. La siguiente versión libre es la **0.236.0**.
+(0.233.0, #39) y los paisajes en las pausas (0.234.0, #40). El reparto gratis/PACE completo se queda como está. #19 y #20 están cerrados. La siguiente versión libre es la **0.237.0**.
+
+**1 ene. 2027:** `main` = 0.235.0. La 0.236.0 (rama `claude/project-thread-8ilz2i`) hace que la jornada siga sola y espera el «júntalo» de
+Ez; después, Ez publica un post en r/SideProject para recoger opiniones, con el enlace directo `https://pacegrass.app/?go=focus`. El PR #43
+(abrir la venta), que se llamaba 0.236.0, tiene que pasar a 0.237.0 al ponerse al día con `main`.
 
 ### 1. Enlace de pago: lo pidió Ez el 27 dic. («pon el enlace de pago»), y el gestor, después
 

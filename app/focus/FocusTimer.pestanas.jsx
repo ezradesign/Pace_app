@@ -123,6 +123,12 @@ function usePausaALaVista(pendiente, abrir, cerrar, hoy) {
     diaRef.current = null;
     if (cerrarRef.current) cerrarRef.current();
   }, [hoy]);
+  /* Y cuando la jornada sigue sola: la pausa que propone ya pasó (FocusTimer.sigue.jsx). */
+  useEffectFTP(() => {
+    const alSeguir = () => { if (cerrarRef.current) cerrarRef.current(); };
+    window.addEventListener('pace:ritmo-sola', alSeguir);
+    return () => window.removeEventListener('pace:ritmo-sola', alSeguir);
+  }, []);
 }
 
 /* El canal. Devuelve `avisar(mensaje)`, que las acciones de ESTA pestaña llaman; lo que llega de
@@ -143,6 +149,7 @@ function useFocoPestanas(o) {
       /* La hora de empezar viaja con el aviso; de una pestaña con la versión de antes, el final menos la duración. */
       u.inicioRef.current = focoInicioGuardado(m.inicio, m.endsAt, u.minutos * 60 * 1000) || m.endsAt - u.minutos * 60 * 1000;
       u.seguir(m.endsAt);
+      if (m.sola) window.dispatchEvent(new CustomEvent('pace:ritmo-sola'));
     } else if (m.id && m.id === u.bloqueRef.current) {
       if (m.tipo === 'pausa') u.congelar(m.restanteMs);
       else if (m.tipo === 'reinicia') u.reset();

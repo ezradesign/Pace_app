@@ -12,8 +12,8 @@
      `dia.platos` = { ordinal: [ids] } al terminar la sesión, junto a `dia.estados`.
    · 2A · 3A · EL ARO CUENTA LA PAUSA desde que acaba el bloque, la corta y la larga, con
      el modo «Pausa» o «Larga» de siempre hasta `dia.pausaHasta` (ms). La comida no. Al
-     llegar a cero vuelve al foco con el bloque siguiente, sin arrancarlo; «Empezar ya el
-     bloque N» lo arranca antes.
+     llegar a cero vuelve al foco con el bloque siguiente, que arranca solo a su hora
+     (state-ritmo.sigue.jsx); «Empezar ya el bloque N» lo arranca antes.
    · EL CIERRE TAMBIÉN (Ez, 2.1 A del 16 nov. 2026): tras el último bloque el aro cuenta su
      pausa de cierre como «Para cerrar», y la home la propone como cualquier pausa. Antes
      iba directo a «Jornada cerrada» y, cerrada la ventana, el cierre ya no se podía hacer
