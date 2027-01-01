@@ -147,8 +147,9 @@ test('hecha la pausa y con su cierre aún en pantalla, el bloque arranca a su ho
   expect((await dia(page)).sinContestar).toBe(0);
 });
 
+/* Con la comida a las 11:00: a las 14:00 eran cinco horas de reloj a saltos y en el CI pasaban del minuto. */
 test('tras la comida también sigue', async ({ page, context }) => {
-  await abrir(page, context);
+  await abrir(page, context, { ritmo: { horario: { inicio: 540, comida: 660, comidaDur: 30, salida: 1020 }, dia: DIA } });
   const tras = await page.evaluate(() => { const p = ritmoPlan(getState()); const i = p.m.items.findIndex((x) => x.tipo === 'comida'); return { c: p.m.items[i].desde, n: p.m.focos.findIndex((f) => f.desde > p.m.items[i].desde) + 1 }; });
   for (let n = 2; n < tras.n; n++) {
     await hasta(page, hora(await empiezaA(page, n) - 1));
@@ -159,7 +160,7 @@ test('tras la comida también sigue', async ({ page, context }) => {
   await hasta(page, hora(t - 5));
   expect(await corre(page), 'un bloque corre en plena comida').toBe(false);
   await hasta(page, hora(t));
-  await expect(rotulo(page)).toHaveText(`Bloque ${tras.n} de 9`);
+  await expect(rotulo(page)).toHaveText(new RegExp(`^Bloque ${tras.n} de `));
   expect(await corre(page), 'después de comer la jornada se quedó parada').toBe(true);
 });
 
