@@ -1,0 +1,282 @@
+{
+"dura": 253.2,
+"anda": [
+[
+0,
+700
+],
+[
+32.46,
+1420
+],
+[
+32.46,
+1420
+],
+[
+35.96,
+2290
+],
+[
+68.35,
+2290
+],
+[
+71.85,
+2780
+],
+[
+89.41,
+2780
+],
+[
+93.91,
+3520
+],
+[
+127.7,
+3520
+],
+[
+132.7,
+4480
+],
+[
+160.17,
+4480
+],
+[
+164.67,
+5230
+],
+[
+191.65,
+5230
+],
+[
+197.15,
+6440
+]
+],
+"sitios": [
+{
+"t": 0.9,
+"n": "camino",
+"x": 1420,
+"pilar": "Mueve",
+"figura": null
+},
+{
+"t": 35.36,
+"n": "higuera",
+"x": 2290,
+"pilar": "Estira",
+"figura": null
+},
+{
+"t": 71.25,
+"n": "fuente",
+"x": 2780,
+"pilar": "Hidrátate",
+"figura": null
+},
+{
+"t": 93.31,
+"n": "molino",
+"x": 3520,
+"pilar": "Estira",
+"figura": "circulos-de-hombro"
+},
+{
+"t": 132.1,
+"n": "sauce",
+"x": 4480,
+"pilar": "Estira",
+"figura": "inclinacion-de-tronco"
+},
+{
+"t": 164.07,
+"n": "cipreses",
+"x": 5230,
+"pilar": "Mueve",
+"figura": "elevacion-de-talones"
+},
+{
+"t": 196.55,
+"n": "banco",
+"x": 6440,
+"pilar": "Respira",
+"figura": null
+}
+],
+"lineas": [
+{
+"t": 1.5,
+"texto": "Levántate. Deja la pantalla donde está. No te va a hacer falta."
+},
+{
+"t": 7.92,
+"texto": "Estás en un camino de tierra. Es temprano y huele a hierba."
+},
+{
+"t": 13.04,
+"texto": "Echa a andar sin moverte del sitio. Un pie, y luego el otro. Como quien no llega tarde."
+},
+{
+"t": 24.68,
+"texto": "Hay una vaca. Levanta la cabeza, te mira, y sigue a lo suyo."
+},
+{
+"t": 35.96,
+"texto": "Párate. Esto es una higuera, y está llena."
+},
+{
+"t": 39.62,
+"texto": "Los higos buenos están arriba, como siempre. Estira un brazo y ve a por uno."
+},
+{
+"t": 47.81,
+"texto": "Un poco más. Ese."
+},
+{
+"t": 51.92,
+"texto": "Ahora con la otra mano. Hay otro más alto."
+},
+{
+"t": 58.94,
+"texto": "Casi. Estírate."
+},
+{
+"t": 63.78,
+"texto": "Ya lo tienes. Baja los brazos."
+},
+{
+"t": 71.85,
+"texto": "Aquí al lado hay una fuente."
+},
+{
+"t": 75.7,
+"texto": "Si tienes agua a mano, bebe ahora. Sin prisa."
+},
+{
+"t": 85.0,
+"texto": "Y si no, guárdate la sed para la vuelta."
+},
+{
+"t": 93.91,
+"texto": "Se ha levantado viento, y el molino ha echado a andar."
+},
+{
+"t": 98.57,
+"texto": "Ponte como él, con los brazos en cruz. Haz círculos lentos, como las aspas."
+},
+{
+"t": 111.7,
+"texto": "El viento cambia. Ahora, hacia el otro lado."
+},
+{
+"t": 122.82,
+"texto": "Y se para. Suelta los brazos."
+},
+{
+"t": 132.7,
+"texto": "Junto al río hay un sauce. El viento lo tumba hacia un lado."
+},
+{
+"t": 137.77,
+"texto": "Sube un brazo y déjate caer hacia el lado contrario, como él. Sin forzar."
+},
+{
+"t": 148.1,
+"texto": "Vuelve. Y ahora, el otro."
+},
+{
+"t": 156.79,
+"texto": "Y al centro."
+},
+{
+"t": 164.67,
+"texto": "Tres cipreses. No hay nada más alto en todo el valle."
+},
+{
+"t": 168.94,
+"texto": "Ponte de puntillas y crece. Si te apoyas en la mesa, también vale."
+},
+{
+"t": 177.14,
+"texto": "Baja, despacio."
+},
+{
+"t": 181.46,
+"texto": "Otra vez. Más que el de en medio."
+},
+{
+"t": 187.86,
+"texto": "Y baja."
+},
+{
+"t": 197.15,
+"texto": "Has llegado. Hay un banco, y detrás, un loto. Siéntate, si te apetece."
+},
+{
+"t": 205.5,
+"texto": "Coge aire con él, mientras se abre."
+},
+{
+"t": 210.7,
+"texto": "Y suéltalo, mientras se cierra."
+},
+{
+"t": 215.9,
+"texto": "Otra vez."
+},
+{
+"t": 221.1,
+"texto": "Despacio."
+},
+{
+"t": 236.7,
+"texto": "Ya está. Has cogido higos, has movido un molino y has visto un río."
+},
+{
+"t": 241.75,
+"texto": "Y tu mesa sigue ahí, a dos pasos."
+},
+{
+"t": 246.31,
+"texto": "Mañana, el camino sigue por el puente."
+}
+],
+"aire": [
+{
+"t": 205.5,
+"d": 5.2,
+"q": "inhala"
+},
+{
+"t": 210.7,
+"d": 5.2,
+"q": "exhala"
+},
+{
+"t": 215.9,
+"d": 5.2,
+"q": "inhala"
+},
+{
+"t": 221.1,
+"d": 5.2,
+"q": "exhala"
+},
+{
+"t": 226.3,
+"d": 5.2,
+"q": "inhala"
+},
+{
+"t": 231.5,
+"d": 5.2,
+"q": "exhala"
+}
+]
+}

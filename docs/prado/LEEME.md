@@ -46,3 +46,16 @@ si realmente lo de la vaca te convence». Es una prueba: **no se junta en main**
 
 - Edge y Chrome de ordenador, con la pestaña abierta. De verdad iría como app de escritorio, sin el marco del navegador.
 - Leer o escuchar una llamada tres minutos sin tocar nada cuenta como levantarse.
+
+## El paseo y los tres formatos (1 ene., tarde)
+
+Ez, 15:01, al ver el valle: «nada, sigue investigando, aun no has encontrado el formato adecuado para PACE». Las tres pruebas anteriores
+eran la misma: una ventanita que flota y se mira. Se cambia la pregunta: no cómo avisar mejor, sino qué pausa apetece.
+
+- `prado/paseo/`: **«La higuera»**, una pausa contada de cuatro minutos. Cada dibujo del valle pide su movimiento: la higuera, alcanzar; el
+  molino, círculos; el sauce, inclinarse; los cipreses, puntillas; la fuente, agua; el loto, respirar a cinco y cinco. Manda el audio; el
+  dibujo lo sigue. Guion, voz provisional y ambiente: `docs/prado/paseo.py` (deja `la-higuera.mp3` y sus tiempos en `la-higuera.json`).
+- `prado/formatos/`: la hoja que compara el paseo con el almanaque (una hoja al día) y el calendario (PACE sin pantalla). Los dos son dibujos.
+- Por qué: las apps de respirar se quedan en un 0 % de uso a los 15 días (Baumel, JMIR 2019); en un ensayo con 16 personas, una charla con los
+  movimientos dentro se siguió mucho más que un recordatorio (0,68 frente a 0,07; CHI 2026, arXiv 2602.16323); y dos minutos diarios con una
+  goma elástica redujeron el dolor de cuello y hombros igual que doce (198 oficinistas, 10 semanas; Andersen 2011). Ninguno prueba el paseo.

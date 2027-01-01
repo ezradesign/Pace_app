@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>La higuera · un paseo de PACE (prueba)</title>
+<link rel="icon" href="/icons/icon-192.png">
+<!-- PACE · «El paseo», TERCER PROTOTIPO (Ez, 1 ene. 2027, 15:01: «aún no has encontrado el formato adecuado para PACE»).
+     Página aparte, solo en la rama claude/prado-prueba. Ver docs/prado/LEEME.md. -->
+<style>
+  @font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 500; font-display: swap; src: url('/fonts/cormorantgaramond-500-italic.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/intertight-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/intertight-500-normal.woff2') format('woff2'); }
+  :root { --papel: #F2EDE0; --tinta: #1F1C17; --tinta-2: #4A453C; --tinta-3: #6C6656; --verde: #50624D; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 16px/1.5 'Inter Tight', system-ui, sans-serif; -webkit-font-smoothing: antialiased; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 100vh; min-height: 100dvh; overflow: hidden; }
+  #valle { display: block; width: 100%; height: 100%; min-height: 0; }
+  .pie { height: clamp(230px, 34vh, 320px); padding: 0 24px max(18px, env(safe-area-inset-bottom)); display: grid; justify-items: center; align-content: start; text-align: center; position: relative; }
+  h1, #dice { font: italic 500 clamp(32px, 4.3vw, 56px)/1.08 'Cormorant Garamond', Georgia, serif; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+  #dice { font-size: clamp(27px, 3.1vw, 42px); line-height: 1.15; max-width: 19em; min-height: 2.3em; }
+  .pie p { margin: 10px auto 18px; max-width: 44ch; color: var(--tinta-2); }
+  button, .enlace { font: 500 15px/1 'Inter Tight', system-ui, sans-serif; cursor: pointer; border: 0; border-radius: 999px; padding: 15px 26px; }
+  .boton { background: var(--verde); color: #F7F3E9; } .boton:hover { background: #3E5A3A; }
+  .suave { background: none; color: var(--tinta-2); padding: 14px 16px; } .suave:hover { color: var(--tinta); }
+  button:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+  #que { font-weight: 500; margin: 0 0 8px; min-height: 1.5em; }
+  #figura { position: absolute; right: clamp(16px, 6vw, 110px); top: -8px; height: 190px; width: 190px; object-fit: contain; opacity: 0; transition: opacity .8s; } #figura.esta { opacity: .9; }
+  .mando { position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 4px; color: var(--tinta-3); font-size: 14px; }
+  .vista { display: none; } [data-estado=quieto] .v-quieto, [data-estado=parado] .v-parado, [data-estado=fin] .v-fin { display: block; } [data-estado=andando] .v-andando { display: contents; }
+  .sale { animation: sale .7s ease-out both; } @keyframes sale { from { opacity: 0; transform: translateY(6px); } }
+  #aviso:empty { display: none; }
+  @media (max-width: 900px) { #figura { display: none; } .pie { height: clamp(250px, 38vh, 330px); } }
+  @media (prefers-reduced-motion: reduce) { .sale { animation: none; } #figura { transition: none; } }
+</style>
+</head>
+<body data-estado="carga">
+<canvas id="valle" aria-hidden="true"></canvas>
+<main class="pie">
+  <div class="vista v-quieto">
+    <h1>La higuera</h1>
+    <p>Un paseo de cuatro minutos. Sube el volumen, pulsa y levántate. No hace falta que mires.</p>
+    <button type="button" class="boton" id="empezar">Salir a andar</button>
+    <p id="aviso" role="status"></p>
+  </div>
+  <div class="vista v-andando">
+    <div id="que"></div>
+    <div id="dice"></div>
+    <img id="figura" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+    <div class="mando"><button type="button" class="suave" id="parar">Parar</button><button type="button" class="suave" id="callar">Sin sonido</button><span id="queda"></span></div>
+  </div>
+  <div class="vista v-parado">
+    <h1>El camino te espera</h1>
+    <p>Sigues donde lo dejaste.</p>
+    <button type="button" class="boton" id="seguir">Seguir</button>
+  </div>
+  <div class="vista v-fin">
+    <h1>Hasta mañana</h1>
+    <p>Hoy ya has salido. Mañana, el camino sigue por el puente.</p>
+    <button type="button" class="suave" id="otra">Volver a la higuera</button>
+  </div>
+</main>
+<script src="/prado/prado.js"></script>
+<script src="/prado/sol/sol.js"></script>
+<script src="/prado/paseo/paseo.js"></script>
+</body>
+</html>

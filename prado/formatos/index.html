@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tres formatos para PACE (prueba)</title>
+<link rel="icon" href="/icons/icon-192.png">
+<!-- PACE · comparación de formatos para Ez (1 ene. 2027). Solo en la rama claude/prado-prueba. El paseo es de verdad; el
+     almanaque y el calendario son dibujos. Todo lo que se ve es de la app, menos el calendario, que es genérico. -->
+<style>
+  @font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 500; font-display: swap; src: url('/fonts/cormorantgaramond-500-italic.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/intertight-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/intertight-500-normal.woff2') format('woff2'); }
+  :root { --papel: #F2EDE0; --hoja: #F9F5EA; --tinta: #1F1C17; --tinta-2: #4A453C; --tinta-3: #6C6656; --linea: #D6CDB6; --verde: #50624D; --estira: #6B7A8F; --mueve: #9A7B4F; --respira: #C97A5D; --agua: #5F8A9B; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 16px/1.5 'Inter Tight', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1, h2, .hoja b, .hoja i { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; text-wrap: balance; margin: 0; letter-spacing: -.01em; }
+  header { padding: clamp(28px, 6vh, 60px) clamp(20px, 4vw, 64px) 30px; }
+  h1 { font-size: clamp(38px, 4.6vw, 64px); line-height: 1.04; }
+  header p { margin: 10px 0 0; max-width: 58ch; color: var(--tinta-2); }
+  main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0 clamp(20px, 4vw, 64px) 70px; }
+  section { padding: 0 clamp(14px, 1.9vw, 30px); border-left: 1px solid var(--linea); } section:first-child { padding-left: 0; border: 0; } section:last-child { padding-right: 0; }
+  h2 { font-size: clamp(30px, 2.5vw, 38px); line-height: 1.1; margin: 22px 0 8px; }
+  .ver { height: 400px; border-radius: 8px; overflow: hidden; position: relative; }
+  section > p { margin: 0 0 18px; }
+  dl { margin: 22px 0 0; } dt { font-weight: 500; margin-top: 12px; } dd { margin: 0; color: var(--tinta-2); }
+  a { color: inherit; text-underline-offset: 3px; } a:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+  .boton { display: inline-block; background: var(--verde); color: #F7F3E9; text-decoration: none; border-radius: 999px; padding: 15px 24px; font-weight: 500; font-size: 15px; line-height: 1; } .boton:hover { background: #3E5A3A; }
+  .nota { color: var(--tinta-3); font-size: 15px; line-height: 45px; }
+
+  #a img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; }
+  #b .ver { background: #E6DEC9; display: grid; place-items: center; }
+  .hoja { width: min(262px, 82%); height: 356px; background: var(--hoja); box-shadow: 0 2px 0 #fff inset, 0 1px 0 #cfc5ab, 0 4px 0 -1px var(--hoja), 0 5px 0 -1px #cfc5ab, 0 8px 0 -2px var(--hoja), 0 9px 0 -2px #cfc5ab, 0 26px 40px -18px rgba(58,54,44,.5); padding: 14px 18px; text-align: center; display: grid; grid-template-rows: auto auto 1fr auto; }
+  .hoja small { font-size: 13px; color: var(--tinta-3); } .hoja b { font-size: 66px; line-height: .95; display: block; }
+  .hoja img { width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: 50% 100%; }
+  .hoja i { font-size: 20px; line-height: 1.16; padding-top: 8px; display: block; }
+  #c .ver { background: #fff; border: 1px solid #DDD8CB; padding: 12px 14px 0 0; font-size: 13px; line-height: 1.25; }
+  .dia { position: relative; height: 100%; margin-left: 50px; }
+  .dia s { position: absolute; left: 0; right: 0; border-top: 1px solid #ECE8DD; text-decoration: none; } .dia s::before { content: attr(data-h); position: absolute; right: calc(100% + 8px); top: -8px; color: #7C7768; }
+  .dia div { position: absolute; left: 4px; right: 0; border-radius: 5px; padding: 5px 9px; background: #ECEAE4; color: #5D594E; overflow: hidden; }
+  .dia .p { color: #fff; font-weight: 500; display: flex; align-items: center; padding-block: 0; } .dia .p span { font-weight: 400; margin-left: 6px; }
+  @media (max-width: 1000px) { main { grid-template-columns: minmax(0, 1fr); gap: 44px; } section, section:first-child, section:last-child { padding: 0; border: 0; } .ver { height: 380px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tres formatos para PACE</h1>
+  <p>El primero ya se puede hacer. Los otros dos son dibujos, para compararlos.</p>
+</header>
+<main>
+  <section id="a">
+    <div class="ver"><img src="/prado/formatos/paseo.webp" alt="La higuera y la fuente del valle, con el sol detrás de los montes"></div>
+    <h2>A. El paseo</h2>
+    <p>Una pausa que te cuentan. Te levantas y andas por el valle: coges higos, giras como el molino, bebes en la fuente y respiras con el loto. Las cuatro pausas en cuatro minutos, sin catálogo ni avisos.</p>
+    <a class="boton" href="/prado/paseo/">Salir a andar</a>
+    <dl>
+      <dt>Qué se compra</dt><dd>Doce paseos, como quien compra un disco. Los tres primeros, gratis.</dd>
+      <dt>Quién lo hace ya</dt><dd>Zombies, Run! mete el ejercicio dentro de un cuento: diez millones de descargas. Para la oficina no he encontrado ninguno.</dd>
+      <dt>Lo que me preocupa</dt><dd>Todo depende del guion y de la voz. Y un cuento se gasta: hacen falta paseos nuevos.</dd>
+    </dl>
+  </section>
+  <section id="b">
+    <div class="ver"><div class="hoja"><small>Enero de 2028 · sábado</small><b>1</b><img src="/app/paisaje/assets/invierno.webp" alt="Paisaje de invierno"><i>Alcanza algo que esté alto. Hoy no hace falta más.</i></div></div>
+    <h2>B. El almanaque</h2>
+    <p>Una hoja al día: un dibujo, un gesto y una línea. La pasas y ya está. En la pantalla o en papel, con una edición nueva cada año.</p>
+    <span class="nota">Es un dibujo</span>
+    <dl>
+      <dt>Qué se compra</dt><dd>La edición del año. También se regala.</dd>
+      <dt>Quién lo hace ya</dt><dd>Hobonichi ha vendido más de un millón de agendas de 2026. Jacquie Lawson vende un calendario de Adviento digital, a 9,99 $, todos los años desde 2010.</dd>
+      <dt>Lo que me preocupa</dt><dd>Se vende a fin de año, y el de 2027 ya llega tarde. Además, una hoja no te levanta de la silla.</dd>
+    </dl>
+  </section>
+  <section id="c">
+    <div class="ver"><div class="dia">
+      <s data-h="9:00" style="top:4%"></s><s data-h="10:00" style="top:17%"></s><s data-h="11:00" style="top:30%"></s><s data-h="12:00" style="top:43%"></s><s data-h="13:00" style="top:56%"></s><s data-h="14:00" style="top:69%"></s><s data-h="15:00" style="top:82%"></s>
+      <div style="top:4.5%;height:12%">Correo</div><div class="p" style="top:18%;height:6.2%;background:var(--agua)">Hidrátate<span>3 min</span></div><div style="top:24.6%;height:17.8%">Reunión de equipo</div><div class="p" style="top:43.5%;height:6.2%;background:var(--estira)">Estira<span>4 min</span></div><div style="top:50.2%;height:18.2%">Informe</div><div style="top:69.5%;height:12%">Comida</div><div class="p" style="top:83%;height:6.2%;background:var(--respira)">Respira<span>3 min</span></div><div style="top:89.8%;height:16%">Llamada</div>
+    </div></div>
+    <h2>C. El calendario</h2>
+    <p>PACE no tiene pantalla. Por la mañana coloca las pausas en tu calendario, entre tus reuniones. Abres una y empieza.</p>
+    <span class="nota">Es un dibujo</span>
+    <dl>
+      <dt>Qué se compra</dt><dd>Tener el día hecho. Encaja más con empresas que con una compra suelta.</dd>
+      <dt>Quién lo hace ya</dt><dd>Reclaim reserva hábitos en el calendario, comida y descansos incluidos.</dd>
+      <dt>Lo que me preocupa</dt><dd>Es lo más práctico y lo que menos se parece a PACE. Los dibujos y la voz casi no se ven.</dd>
+    </dl>
+  </section>
+</main>
+</body>
+</html>
