@@ -1,0 +1,112 @@
+{
+"titulo": "La higuera",
+"frase": "Dos minutos para los hombros y las piernas. Sube el volumen y ponte de pie. No hace falta que mires.",
+"dura": 105.8,
+"anda": [
+[
+0,
+2270
+],
+[
+104.34,
+2390
+]
+],
+"sitios": [
+{
+"t": 0.9,
+"n": "andar",
+"x": 2330,
+"pilar": "Mueve",
+"figura": null
+},
+{
+"t": 20.46,
+"n": "higos",
+"x": 2330,
+"pilar": "Estira",
+"figura": null
+},
+{
+"t": 52.85,
+"n": "recoger",
+"x": 2330,
+"pilar": "Mueve",
+"figura": "bisagra-de-cadera"
+},
+{
+"t": 77.95,
+"n": "puntillas",
+"x": 2330,
+"pilar": "Mueve",
+"figura": "elevacion-de-talones"
+}
+],
+"lineas": [
+{
+"t": 1.5,
+"texto": "Levántate. Deja la pantalla donde está. No te va a hacer falta."
+},
+{
+"t": 7.92,
+"texto": "Echa a andar sin moverte del sitio. Un pie, y luego el otro. Como quien no llega tarde."
+},
+{
+"t": 21.06,
+"texto": "Párate. Esto es una higuera, y está llena."
+},
+{
+"t": 24.72,
+"texto": "Los higos buenos están arriba, como siempre. Estira un brazo y ve a por uno."
+},
+{
+"t": 32.91,
+"texto": "Un poco más. Ese."
+},
+{
+"t": 37.03,
+"texto": "Ahora con la otra mano. Hay otro más alto."
+},
+{
+"t": 44.04,
+"texto": "Casi. Estírate."
+},
+{
+"t": 48.89,
+"texto": "Ya lo tienes. Baja los brazos."
+},
+{
+"t": 53.45,
+"texto": "Se te ha caído uno. Dobla las rodillas y recógelo, con la espalda larga."
+},
+{
+"t": 62.85,
+"texto": "Y arriba."
+},
+{
+"t": 66.72,
+"texto": "Otro, un poco más allá."
+},
+{
+"t": 73.51,
+"texto": "Y arriba, sin prisa."
+},
+{
+"t": 78.55,
+"texto": "El último está en lo más alto. Ponte de puntillas y estira los dos brazos."
+},
+{
+"t": 88.03,
+"texto": "Más."
+},
+{
+"t": 91.61,
+"texto": "Baja despacio y suelta los hombros."
+},
+{
+"t": 97.87,
+"texto": "Ya está. Tienes higos de sobra. La próxima vez, paramos a beber."
+}
+],
+"aire": []
+}

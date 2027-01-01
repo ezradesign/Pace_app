@@ -1,0 +1,104 @@
+{
+"titulo": "Las flores",
+"frase": "Dos minutos para las manos. Sube el volumen y ponte de pie. No hace falta que mires.",
+"dura": 111.4,
+"anda": [
+[
+0,
+280
+],
+[
+109.89,
+400
+]
+],
+"sitios": [
+{
+"t": 0.9,
+"n": "flores",
+"x": 340,
+"pilar": "Mueve",
+"figura": null
+},
+{
+"t": 16.1,
+"n": "abrir",
+"x": 340,
+"pilar": "Mueve",
+"figura": "abrir-y-cerrar-el-puno"
+},
+{
+"t": 52.66,
+"n": "abeja",
+"x": 340,
+"pilar": "Mueve",
+"figura": "circulos-de-muneca"
+},
+{
+"t": 74.79,
+"n": "palmas",
+"x": 340,
+"pilar": "Estira",
+"figura": null
+}
+],
+"lineas": [
+{
+"t": 1.5,
+"texto": "Levántate y sacude las manos, como si las tuvieras mojadas."
+},
+{
+"t": 9.93,
+"texto": "Estás al principio de un camino. Al borde hay unas flores pequeñas, todavía cerradas."
+},
+{
+"t": 16.7,
+"texto": "Cierra los puños, sin apretar. Así están ahora."
+},
+{
+"t": 22.49,
+"texto": "Y ábrelos despacio, dedo a dedo, hasta que no den más de sí."
+},
+{
+"t": 31.14,
+"texto": "Otra vez. Se cierran."
+},
+{
+"t": 36.03,
+"texto": "Y se abren."
+},
+{
+"t": 41.99,
+"texto": "Una más. Se cierran."
+},
+{
+"t": 46.88,
+"texto": "Y se abren del todo."
+},
+{
+"t": 53.26,
+"texto": "Pasa una abeja. Síguela con las muñecas, en círculos lentos."
+},
+{
+"t": 65.07,
+"texto": "Se lo piensa mejor, y da la vuelta."
+},
+{
+"t": 75.39,
+"texto": "Junta las palmas delante del pecho y baja un poco las manos, hasta notar las muñecas."
+},
+{
+"t": 90.51,
+"texto": "Suelta."
+},
+{
+"t": 94.27,
+"texto": "Esas manos trabajan mucho. Déjalas caer un momento."
+},
+{
+"t": 103.77,
+"texto": "Ya está. La próxima vez, un poco más arriba, hay un árbol."
+}
+],
+"aire": []
+}

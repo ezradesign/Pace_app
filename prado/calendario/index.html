@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cuatro semanas en el valle · PACE (prueba)</title>
+<link rel="icon" href="/icons/icon-192.png">
+<!-- PACE · EL CALENDARIO DE VENTANAS, prototipo. Veinte ventanas en el valle, una al día laborable; detrás de cada una, una
+     pausa de dos minutos contada en ese sitio. No va por fechas: la siguiente espera. Solo en la rama claude/prado-prueba. -->
+<style>
+  @font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 500; font-display: swap; src: url('/fonts/cormorantgaramond-500-italic.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/intertight-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/intertight-500-normal.woff2') format('woff2'); }
+  @property --p { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+  :root { --papel: #F2EDE0; --tinta: #1F1C17; --tinta-2: #4A453C; --tinta-3: #6C6656; --verde: #50624D; --sol: #D98E63; }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 17px/1.5 'Inter Tight', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(300px, 400px) auto; justify-content: center; align-items: center; gap: clamp(28px, 5vw, 84px); padding: 24px clamp(20px, 4vw, 56px); }
+  h1, h2, .num { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; letter-spacing: -.01em; }
+  h1 { font-size: clamp(40px, 4.4vw, 62px); line-height: 1; margin: 0 0 18px; text-wrap: balance; } h2 { font-size: 34px; line-height: 1.1; margin: 0 0 6px; }
+  p { margin: 0 0 12px; color: var(--tinta-2); text-wrap: pretty; }
+  .hoy { margin-top: 30px; min-height: 176px; } .hoy p { margin-bottom: 18px; }
+  button, .enlace { font: 500 15px/1 'Inter Tight', system-ui, sans-serif; cursor: pointer; border: 0; border-radius: 999px; padding: 15px 26px; display: inline-block; text-decoration: none; }
+  .boton { background: var(--verde); color: #F7F3E9; } .boton:hover { background: #3E5A3A; } .suave { background: none; color: var(--tinta-2); padding-inline: 14px; } .suave:hover { color: var(--tinta); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+  small { display: block; margin-top: 22px; font-size: 14px; color: var(--tinta-3); } small a { color: inherit; text-underline-offset: 3px; }
+
+  .hoja { width: min(calc((100vh - 48px) * 1.01), 62vw); display: grid; gap: clamp(4px, .9vh, 9px); }
+  .fila { position: relative; aspect-ratio: 3150 / 760; --p: 0%; transition: --p 2.6s cubic-bezier(.3, .1, .2, 1); }
+  .tinta { position: absolute; inset: 0; background: var(--img) 0 0 / 100% 100%; } .fila > .tinta { opacity: .48; }
+  .vivo { position: absolute; inset: 0; -webkit-mask: linear-gradient(90deg, #000 calc(var(--p) - 7%), transparent var(--p)); mask: linear-gradient(90deg, #000 calc(var(--p) - 7%), transparent var(--p)); background: linear-gradient(var(--papel), transparent 26% 74%, var(--papel)), radial-gradient(120% 130% at var(--de) 90%, var(--cielo), transparent 80%); }
+  .sol { position: absolute; width: 17%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, #E9B48D 0 56%, rgba(233, 180, 141, .34) 57% 60%, rgba(233, 180, 141, .3) 61%, transparent 71%); transition: opacity 1s; animation: late 9s ease-in-out infinite; } .sol.espera { opacity: .4; } @keyframes late { 50% { scale: 1.07; } }
+  .v { position: absolute; top: 0; width: 20%; height: 100%; padding: 0; background: none; border-radius: 4px; perspective: 700px; display: block; }
+  .v i { position: absolute; display: block; width: 54%; height: 50%; left: var(--x); top: var(--y); }
+  .dentro { background: color-mix(in oklab, var(--c) 30%, var(--papel)); border-radius: 3px; overflow: hidden; opacity: 0; } .dentro img, .dentro svg { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; }
+  .hojita { transform-origin: 0 50%; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.5, 0, .2, 1); border-radius: 3px; border: 1px solid rgba(31, 28, 23, .42); border-left-style: dotted; background: color-mix(in oklab, var(--papel) 50%, transparent); }
+  .num { position: absolute; left: 9%; top: 3%; font-size: clamp(17px, 2.5vh, 27px); line-height: 1; color: var(--tinta); }
+  .v:hover .hojita { border-color: var(--tinta); }
+  .es-hoy .hojita { background: var(--img) var(--bx) var(--by) / 926.5% 200%, color-mix(in oklab, #F0C9A8 62%, var(--papel)); border-color: var(--tinta); } .es-hoy:hover .hojita { transform: rotateY(-16deg); }
+  .abierta .dentro { opacity: 1; } .abierta .hojita, .abierta:hover .hojita { transform: rotateY(-128deg); background: #E4DAC4; } .abierta .num { opacity: 0; }
+  .hecha .hojita { border-color: transparent; background: none; } .hecha .num { opacity: 0; } .hecha:hover .hojita, .hecha:focus-visible .hojita { border-color: rgba(31, 28, 23, .42); } 
+  .no { animation: no .4s; } @keyframes no { 25% { translate: -3px; } 75% { translate: 3px; } }
+  @media (max-width: 900px) {
+    main { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 22px; padding: 22px 16px 32px; } .hoja { width: 100%; order: 2; } .col { display: contents; } .alto { order: 1; } .hoy { order: 3; margin: 0; min-height: 0; } h1 { margin-bottom: 10px; } .num { font-size: 16px; top: 4%; } .v i { width: 66%; } 
+  }
+  @media (prefers-reduced-motion: reduce) { .fila, .hojita { transition: none; } .sol, .no { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="col">
+    <div class="alto">
+      <h1>Cuatro semanas en el valle</h1>
+      <p>Veinte ventanas, una al día. Detrás de cada una hay un sitio y un gesto: dos minutos de pie, con voz.</p>
+      <p>Si un día no puedes, la siguiente te espera.</p>
+    </div>
+    <section class="hoy" aria-live="polite">
+      <h2 id="t">&nbsp;</h2>
+      <p id="d">&nbsp;</p>
+      <button type="button" class="boton" id="abrir">Abrirla</button>
+      <a class="enlace boton" id="ir" href="#" hidden>Empezar</a>
+      <button type="button" class="suave" id="luego" hidden>Ahora no</button>
+      <small><a href="/prado/cita/?a=calendario">Ponerla en mi calendario</a>, para que te lleve a la ventana del día.</small>
+    </section>
+  </div>
+  <div class="hoja" id="hoja"></div>
+</main>
+<script src="/prado/calendario/calendario.js"></script>
+</body>
+</html>

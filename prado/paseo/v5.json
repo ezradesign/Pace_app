@@ -1,0 +1,73 @@
+{
+"titulo": "La fuente",
+"frase": "Dos minutos para ir a por agua. Sube el volumen: la voz te espera.",
+"dura": 107.9,
+"anda": [
+[
+0,
+2720
+],
+[
+106.36,
+2840
+]
+],
+"sitios": [
+{
+"t": 0.9,
+"n": "ir",
+"x": 2780,
+"pilar": "Hidrátate",
+"figura": null
+},
+{
+"t": 39.67,
+"n": "beber",
+"x": 2780,
+"pilar": "Hidrátate",
+"figura": null
+},
+{
+"t": 63.05,
+"n": "lejos",
+"x": 2780,
+"pilar": "Hidrátate",
+"figura": null
+}
+],
+"lineas": [
+{
+"t": 1.5,
+"texto": "Hoy se anda de verdad. Levántate y ve a por un vaso de agua."
+},
+{
+"t": 6.26,
+"texto": "Yo te espero aquí, con la fuente."
+},
+{
+"t": 40.27,
+"texto": "Si ya tienes el agua, bebe un poco. De pie, sin prisa."
+},
+{
+"t": 55.6,
+"texto": "La fuente lleva aquí más años que el camino. Nunca ha tenido prisa."
+},
+{
+"t": 63.65,
+"texto": "Busca una ventana, si la hay, y mira lo más lejos que puedas."
+},
+{
+"t": 81.19,
+"texto": "Bebe otro poco."
+},
+{
+"t": 92.41,
+"texto": "Suelta los hombros."
+},
+{
+"t": 98.64,
+"texto": "Ya está. Aquí acaba la primera semana de camino. La próxima vez, hay un molino."
+}
+],
+"aire": []
+}

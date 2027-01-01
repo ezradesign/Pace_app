@@ -1,0 +1,101 @@
+{
+"titulo": "El poste",
+"frase": "Dos minutos para el cuello, la espalda y los ojos. Sube el volumen y ponte de pie. No hace falta que mires.",
+"dura": 109.9,
+"anda": [
+[
+0,
+1490
+],
+[
+108.37,
+1610
+]
+],
+"sitios": [
+{
+"t": 0.9,
+"n": "mirar",
+"x": 1550,
+"pilar": "Estira",
+"figura": null
+},
+{
+"t": 35.25,
+"n": "girar",
+"x": 1550,
+"pilar": "Estira",
+"figura": "rotacion-toracica-de-pie"
+},
+{
+"t": 72.89,
+"n": "lejos",
+"x": 1550,
+"pilar": "Respira",
+"figura": null
+}
+],
+"lineas": [
+{
+"t": 1.5,
+"texto": "Levántate y deja la silla atrás."
+},
+{
+"t": 6.78,
+"texto": "El camino se parte en dos. En medio hay un poste, y el letrero ya no se lee."
+},
+{
+"t": 12.91,
+"texto": "Mira primero hacia un lado. Gira la cabeza despacio, hasta donde vaya sola."
+},
+{
+"t": 22.53,
+"texto": "Vuelve."
+},
+{
+"t": 25.73,
+"texto": "Y ahora, hacia el otro lado."
+},
+{
+"t": 32.65,
+"texto": "Vuelve."
+},
+{
+"t": 35.85,
+"texto": "No se ve bien. Cruza las manos sobre el pecho y gira el tronco, con la cadera al frente."
+},
+{
+"t": 46.95,
+"texto": "Al centro."
+},
+{
+"t": 50.82,
+"texto": "Y al otro lado."
+},
+{
+"t": 58.01,
+"texto": "Al centro. Otra vez, un poco más lejos."
+},
+{
+"t": 66.57,
+"texto": "Y al otro."
+},
+{
+"t": 73.49,
+"texto": "Por un lado se llega al río. Por el otro, también, pero hay una higuera."
+},
+{
+"t": 79.95,
+"texto": "Ponte la mano de visera y busca lo más lejano que veas de verdad, ahí donde estás."
+},
+{
+"t": 93.77,
+"texto": "Parpadea despacio, unas cuantas veces."
+},
+{
+"t": 102.37,
+"texto": "Decidido. Ya está. La próxima vez, vamos por la higuera."
+}
+],
+"aire": []
+}

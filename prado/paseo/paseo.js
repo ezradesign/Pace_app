@@ -8,7 +8,7 @@
   var k = new Sol($('#valle'), { vaca: .1, suelo: .8 }), guion = null, a = new Audio(), t = 0, antes = 0, z = 0, andando = false, acabado = false;
   /* Qué pausa toca. La cita del calendario abre siempre el mismo enlace (/prado/ahora/) y detrás cambia con el día. */
   var SEMANA = ['agua', 'hombros', 'piernas', 'la-higuera', 'espalda', 'respira', 'agua'], TODAS = ['hombros', 'piernas', 'la-higuera', 'espalda', 'respira', 'agua'];
-  var pedida = new URLSearchParams(location.search).get('p'), cual = TODAS.indexOf(pedida) >= 0 ? pedida : document.body.dataset.p === 'hoy' ? SEMANA[new Date().getDay()] : 'la-higuera';
+  var pedida = new URLSearchParams(location.search).get('p'), ventana = /^v[1-5]$/.test(pedida) ? +pedida.slice(1) : 0, cual = ventana ? pedida : TODAS.indexOf(pedida) >= 0 ? pedida : document.body.dataset.p === 'hoy' ? SEMANA[new Date().getDay()] : 'la-higuera';
   a.preload = 'auto'; a.src = '/prado/paseo/' + cual + '.mp3';
   function suave(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
   function mezcla(x, y, u) { return x + (y - x) * u; }
@@ -44,6 +44,11 @@
   function estado(n) { document.body.dataset.estado = n; }
   function empezar() { acabado = false; andando = true; estado('andando'); var s = a.play(); if (s && s.catch) s.catch(function () { parar(); $('#aviso').textContent = 'El navegador no ha dejado sonar el audio. Vuelve a pulsar.'; }); }
   function parar() { a.pause(); andando = false; estado(a.currentTime > 1 && !acabado ? 'parado' : 'quieto'); }
+  /* Si la ha abierto el calendario de ventanas (prado/calendario/), al llegar casi al final queda hecha. */
+  function hecha() {
+    if (!ventana) return; var K = 'pace.calendario.v1', n = new Date(), c; try { c = JSON.parse(localStorage.getItem(K)) || { hechas: 0, visto: 0 }; if (ventana !== c.hechas + 1) return; c.hechas = ventana; c.dia = n.getFullYear() + '-' + (n.getMonth() + 1) + '-' + n.getDate(); localStorage.setItem(K, JSON.stringify(c)); } catch (e) {}
+  }
+  a.addEventListener('timeupdate', function () { if (guion && a.currentTime > guion.dura - 12) hecha(); });
   a.addEventListener('ended', function () { acabado = true; andando = false; estado('fin'); });
   $('#empezar').addEventListener('click', empezar); $('#seguir').addEventListener('click', empezar); $('#otra').addEventListener('click', function () { a.currentTime = 0; empezar(); });
   $('#parar').addEventListener('click', parar);
@@ -57,6 +62,6 @@
     estado('quieto');
     requestAnimationFrame(function tic(ms) { requestAnimationFrame(tic); if (ms - antes < (andando ? 30 : 120)) return; var dt = Math.min(.25, (ms - antes) / 1000); antes = ms; t += dt; pintar(a.currentTime, dt); if (andando) escribir(a.currentTime); });
   });
-  var otra = $('#cambiar'); if (otra) otra.href = '?p=' + TODAS[(TODAS.indexOf(cual) + 1) % TODAS.length];
+  var otra = $('#cambiar'); if (otra && ventana) { otra.textContent = 'Volver'; otra.href = '/prado/calendario/'; $('#volver').hidden = false; } else if (otra) otra.href = '?p=' + TODAS[(TODAS.indexOf(cual) + 1) % TODAS.length];
   window.PASEO = { audio: a, pintar: pintar, escribir: escribir };
 })();

@@ -71,3 +71,20 @@ viernes; `prado/ahora/` es el enlace de dentro, siempre el mismo, y abre una pau
   Outlook de empresa lo bloquea. Las dos cosas pueden convivir: la cita para empezar, lo otro para quien quiera más.
 - Por qué: una hora fija hace que se cumpla más (49 % frente a 26 %) pero se disfrute menos (Tonietto y Malkoc 2016): de ahí «sin prisa». En
   200 sanitarias, con compañeras hacían 2,2 sesiones por semana y solas en casa, 1,0 (Jakobsen 2015): de ahí poder invitar.
+
+## 6. El calendario de ventanas (`/prado/calendario/`), 1 ene., tarde
+
+Ez, tras la cita: «Pues entonces sigue investigando hasta que encontremos el producto perfecto». Junta los tres formatos: el
+calendario (una ventana al día), el almanaque (cada día algo nuevo) y el paseo (la voz cuenta el sitio, y el sitio pide el gesto).
+
+- **Cómo va:** veinte ventanas en el valle, cuatro semanas de lunes a viernes. Se abre una al día y dura unos dos minutos. No va
+  por fechas: la siguiente espera, así que no hay huecos ni rachas. Al acabar, ese trozo del valle se enciende.
+- **Grabadas:** las cinco primeras (`prado/paseo/v1` a `v5`), con `docs/prado/semana.py`. Faltan quince.
+- **Para probar:** `?libre=1` deja abrirlas seguidas (se queda guardado); `?en=12` enseña el valle con doce hechas, sin guardar.
+- **Las tiras:** `docs/prado/calendario.py` las saca de `valle.py`.
+- **En el calendario de verdad:** `/prado/cita/?a=calendario` rellena la misma cita, pero lleva a las ventanas.
+- **Los veinte sitios y su gesto:** flores, manos · árbol, crecer · poste, mirar a los lados · higuera, estirarse y agacharse ·
+  fuente, ir a por agua · molino, brazos · juncos, mecerse · sauce, de lado · cipreses, puntillas · espiga, equilibrio a una pierna ·
+  loto, respirar · escalera, subir rodillas · puente, arquear la espalda · castaño, agarrar y soltar · setas, sentadillas · lago, respirar largo ·
+  barca, remar · pueblo, paseo y agua · farol, descansar la vista · olivo, sentarse sin hacer nada.
+- **Sin comprobar:** la voz la he leído con un transcriptor, no la he oído; no se ha probado en un Windows de verdad ni con personas.

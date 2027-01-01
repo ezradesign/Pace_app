@@ -2,7 +2,8 @@
    Outlook y Apple. No habla con ningún calendario. El enlace de dentro (/prado/ahora/) es siempre el mismo. */
 (function () {
   'use strict';
-  var $ = function (s) { return document.querySelector(s); }, DURA = 5, TITULO = 'Pausa sin prisa', ENLACE = location.origin + '/prado/ahora/';
+  var $ = function (s) { return document.querySelector(s); }, DURA = 5, TITULO = 'Pausa sin prisa', VENTANAS = new URLSearchParams(location.search).get('a') === 'calendario', ENLACE = location.origin + (VENTANAS ? '/prado/calendario/' : '/prado/ahora/');
+  if (VENTANAS) $('.detras').hidden = true;
   var TEXTO = 'Abre la pausa de hoy: ' + ENLACE + '\n\nSi te pilla en mitad de algo, termina y ábrela después. Si hoy no toca, no pasa nada.\n\n¿Con alguien? Invítale a esta cita, como a una reunión.';
   var hora = '11:30';
   function dos(n) { return ('0' + n).slice(-2); }

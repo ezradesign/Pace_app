@@ -1,0 +1,105 @@
+{
+"titulo": "El árbol",
+"frase": "Dos minutos para crecer un poco. Sube el volumen y ponte de pie. No hace falta que mires.",
+"dura": 115.9,
+"anda": [
+[
+0,
+700
+],
+[
+114.39,
+820
+]
+],
+"sitios": [
+{
+"t": 0.9,
+"n": "raices",
+"x": 760,
+"pilar": "Mueve",
+"figura": null
+},
+{
+"t": 38.29,
+"n": "ramas",
+"x": 760,
+"pilar": "Estira",
+"figura": null
+},
+{
+"t": 82.89,
+"n": "viento",
+"x": 760,
+"pilar": "Estira",
+"figura": "inclinacion-de-tronco"
+}
+],
+"lineas": [
+{
+"t": 1.5,
+"texto": "Ponte de pie, con los pies al ancho de las caderas."
+},
+{
+"t": 6.71,
+"texto": "Hay un árbol en una loma. Es joven, y todavía no tiene hojas."
+},
+{
+"t": 12.18,
+"texto": "Haz como él. Primero, las raíces: reparte el peso entre los dos pies."
+},
+{
+"t": 21.31,
+"texto": "Llévalo a un pie, sin levantar el otro."
+},
+{
+"t": 28.47,
+"texto": "Y ahora, al otro."
+},
+{
+"t": 34.75,
+"texto": "Quédate en medio."
+},
+{
+"t": 38.89,
+"texto": "Ahora, las ramas. Sube los brazos por los lados, despacio, hasta donde lleguen."
+},
+{
+"t": 48.52,
+"texto": "Ábrelos un poco más. Que quepa un pájaro."
+},
+{
+"t": 57.02,
+"texto": "Baja igual de despacio."
+},
+{
+"t": 63.64,
+"texto": "Otra vez, hacia arriba. Coge aire."
+},
+{
+"t": 70.77,
+"texto": "Y baja, soltándolo."
+},
+{
+"t": 77.15,
+"texto": "La última. Arriba."
+},
+{
+"t": 83.49,
+"texto": "Viene algo de viento. Mécete un poco, a un lado y a otro, sin mover los pies."
+},
+{
+"t": 97.03,
+"texto": "Se para. Baja los brazos."
+},
+{
+"t": 102.86,
+"texto": "Un árbol no hace nada más en todo el día, y ahí lo tienes."
+},
+{
+"t": 108.67,
+"texto": "Ya está. La próxima vez, el camino se parte en dos."
+}
+],
+"aire": []
+}
