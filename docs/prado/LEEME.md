@@ -59,3 +59,15 @@ eran la misma: una ventanita que flota y se mira. Se cambia la pregunta: no cóm
 - Por qué: las apps de respirar se quedan en un 0 % de uso a los 15 días (Baumel, JMIR 2019); en un ensayo con 16 personas, una charla con los
   movimientos dentro se siguió mucho más que un recordatorio (0,68 frente a 0,07; CHI 2026, arXiv 2602.16323); y dos minutos diarios con una
   goma elástica redujeron el dolor de cuello y hombros igual que doce (198 oficinistas, 10 semanas; Andersen 2011). Ninguno prueba el paseo.
+
+## La cita del calendario (1 ene., 15:40)
+
+Ez: «Lo que más me encaja de estas ideas es el calendario pero sigue investigando». `prado/cita/` pone una sola cita que se repite de lunes a
+viernes; `prado/ahora/` es el enlace de dentro, siempre el mismo, y abre una pausa distinta cada día (`paseo.js`, `SEMANA`).
+
+- **Sin permisos ni altas**: Google, con un enlace que rellena la cita (`recur` y `crm` no están en la ayuda oficial de Google: los documenta
+  la comunidad); Outlook y Apple, con un `.ics`. PACE no lee el calendario, así que no esquiva reuniones: la cita se mueve a mano.
+- **Lo que ya había** (`app/ritmo/ritmo.calendario.*`) escribe el día entero y esquiva reuniones, pero pide permiso, necesita las altas de Ez y el
+  Outlook de empresa lo bloquea. Las dos cosas pueden convivir: la cita para empezar, lo otro para quien quiera más.
+- Por qué: una hora fija hace que se cumpla más (49 % frente a 26 %) pero se disfrute menos (Tonietto y Malkoc 2016): de ahí «sin prisa». En
+  200 sanitarias, con compañeras hacían 2,2 sesiones por semana y solas en casa, 1,0 (Jakobsen 2015): de ahí poder invitar.

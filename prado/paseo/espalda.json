@@ -1,0 +1,124 @@
+{
+"titulo": "Espalda",
+"frase": "Dos minutos y medio, de pie. Sube el volumen y aléjate de la pantalla.",
+"dura": 153.9,
+"anda": [
+[
+0,
+8760
+],
+[
+152.39,
+8920
+]
+],
+"sitios": [
+{
+"t": 0.9,
+"n": "En pie",
+"x": 8800,
+"pilar": "Estira",
+"figura": null
+},
+{
+"t": 10.59,
+"n": "Giro del tronco",
+"x": 8800,
+"pilar": "Estira",
+"figura": "rotacion-toracica-de-pie"
+},
+{
+"t": 49.72,
+"n": "Abre el pecho",
+"x": 8800,
+"pilar": "Estira",
+"figura": null
+},
+{
+"t": 69.76,
+"n": "La cadera atrás",
+"x": 8800,
+"pilar": "Estira",
+"figura": "bisagra-de-cadera"
+},
+{
+"t": 105.03,
+"n": "De lado",
+"x": 8800,
+"pilar": "Estira",
+"figura": "inclinacion-de-tronco"
+},
+{
+"t": 122.74,
+"n": "El otro lado",
+"x": 8800,
+"pilar": "Estira",
+"figura": "inclinacion-de-tronco"
+},
+{
+"t": 138.77,
+"n": "Suelta",
+"x": 8800,
+"pilar": "Estira",
+"figura": null
+},
+{
+"t": 147.43,
+"n": "Ya está",
+"x": 8800,
+"pilar": "Estira",
+"figura": null
+}
+],
+"lineas": [
+{
+"t": 1.5,
+"texto": "Levántate. Deja la silla atrás y busca un poco de sitio. Yo te voy contando."
+},
+{
+"t": 11.19,
+"texto": "Pies al ancho de las caderas. Cruza las manos sobre el pecho."
+},
+{
+"t": 17.88,
+"texto": "Gira el tronco despacio hacia un lado, y vuelve al centro. Después, hacia el otro. La cadera mira siempre al frente."
+},
+{
+"t": 32.77,
+"texto": "Sigue así, despacio."
+},
+{
+"t": 50.32,
+"texto": "Manos en la cintura. Levanta un poco el pecho, sin echar la cabeza atrás. Respira ahí."
+},
+{
+"t": 66.55,
+"texto": "Y vuelve."
+},
+{
+"t": 70.36,
+"texto": "Dobla un poco las rodillas y lleva la cadera hacia atrás, con la espalda larga, como si cerraras un cajón con la cadera. Y sube."
+},
+{
+"t": 81.93,
+"texto": "Cinco veces, sin prisa."
+},
+{
+"t": 105.63,
+"texto": "Estira un brazo hacia el techo e inclínate un poco hacia el otro lado. Respira."
+},
+{
+"t": 123.34,
+"texto": "Cambia de lado."
+},
+{
+"t": 139.37,
+"texto": "Baja los brazos. Suelta el aire, largo."
+},
+{
+"t": 148.03,
+"texto": "Ya está. Vuelve cuando quieras."
+}
+],
+"aire": []
+}

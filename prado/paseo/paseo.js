@@ -6,7 +6,10 @@
   var $ = function (s) { return document.querySelector(s); }, ALTO = 760, ANCHO = 12600, LEJOS = 8200, VACAS = [1130, 3080, 5720];
   var COLOR = { Respira: '#C97A5D', Estira: '#6B7A8F', Mueve: '#9A7B4F', 'Hidrátate': '#5F8A9B' }, EJ = '/app/glyphs/assets/ejercicios/';
   var k = new Sol($('#valle'), { vaca: .1, suelo: .8 }), guion = null, a = new Audio(), t = 0, antes = 0, z = 0, andando = false, acabado = false;
-  a.preload = 'auto'; a.src = '/prado/paseo/la-higuera.mp3';
+  /* Qué pausa toca. La cita del calendario abre siempre el mismo enlace (/prado/ahora/) y detrás cambia con el día. */
+  var SEMANA = ['agua', 'hombros', 'piernas', 'la-higuera', 'espalda', 'respira', 'agua'], TODAS = ['hombros', 'piernas', 'la-higuera', 'espalda', 'respira', 'agua'];
+  var pedida = new URLSearchParams(location.search).get('p'), cual = TODAS.indexOf(pedida) >= 0 ? pedida : document.body.dataset.p === 'hoy' ? SEMANA[new Date().getDay()] : 'la-higuera';
+  a.preload = 'auto'; a.src = '/prado/paseo/' + cual + '.mp3';
   function suave(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
   function mezcla(x, y, u) { return x + (y - x) * u; }
   function donde(s) { var A = guion.anda, i = 0; while (i < A.length - 1 && A[i + 1][0] <= s) i++; if (i === A.length - 1) return A[i][1]; var p = A[i], q = A[i + 1]; return mezcla(p[1], q[1], suave((s - p[0]) / (q[0] - p[0]))); }
@@ -16,7 +19,7 @@
 
   function pintar(s, dt) {
     var L = k.l; if (!L.medir()) return; var g = L.g, w = L.w, h = L.h, esc = h / ALTO, ve = w / esc, p = s / guion.dura;
-    var cam = Math.max(0, donde(s) - ve * (w > 700 ? .5 : .5)), A = guion.aire, r0 = A[0].t - 4, r1 = A[A.length - 1].t + 6, quiere = andando && s > r0 && s < r1 ? 1 : 0;
+    var cam = Math.max(0, donde(s) - ve * (w > 700 ? .5 : .5)), A = guion.aire, r0 = A.length ? A[0].t - 4 : 1e9, r1 = A.length ? A[A.length - 1].t + 6 : 0, quiere = andando && s > r0 && s < r1 ? 1 : 0;
     z = Math.max(0, Math.min(1, z + (quiere ? dt : -dt) / 2.4)); var zz = suave(z), ai = aire(s);
     var x = mezcla((.12 + .7 * p) * w, w * .5, zz), y = mezcla(h * (.5 - .3 * Math.sin(Math.PI * Math.min(1, p * 1.1))), h * .4, zz), D = mezcla(Math.min(h * .2, w * .3), Math.min(h * .62, w * .7), zz) * (1 + .12 * ai * zz), luz = Prado.luz(8.4 + 4 * p);
     g.setTransform(L.d, 0, 0, L.d, 0, 0); g.globalAlpha = 1; g.imageSmoothingQuality = 'high'; g.fillStyle = '#F2EDE0'; g.fillRect(0, 0, w, h);
@@ -47,12 +50,13 @@
   $('#callar').addEventListener('click', function () { a.muted = !a.muted; this.textContent = a.muted ? 'Con sonido' : 'Sin sonido'; });
   document.addEventListener('keydown', function (e) { if (e.code !== 'Space' || e.target.closest('button, a')) return; e.preventDefault(); if (andando) parar(); else empezar(); });
 
-  fetch('/prado/paseo/la-higuera.json').then(function (r) { return r.json(); }).then(function (j) {
-    guion = j; var en = +(new URLSearchParams(location.search).get('en')); if (en) a.currentTime = en;
+  fetch('/prado/paseo/' + cual + '.json').then(function (r) { return r.json(); }).then(function (j) {
+    guion = j; $('#titulo').textContent = j.titulo; $('#frase').textContent = j.frase; document.title = j.titulo + ' · PACE (prueba)'; var en = +(new URLSearchParams(location.search).get('en')); if (en) a.currentTime = en;
     return k.listo;
   }).then(function () {
     estado('quieto');
     requestAnimationFrame(function tic(ms) { requestAnimationFrame(tic); if (ms - antes < (andando ? 30 : 120)) return; var dt = Math.min(.25, (ms - antes) / 1000); antes = ms; t += dt; pintar(a.currentTime, dt); if (andando) escribir(a.currentTime); });
   });
+  var otra = $('#cambiar'); if (otra) otra.href = '?p=' + TODAS[(TODAS.indexOf(cual) + 1) % TODAS.length];
   window.PASEO = { audio: a, pintar: pintar, escribir: escribir };
 })();

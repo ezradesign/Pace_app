@@ -3,7 +3,8 @@
 Sale un solo audio (voz, viento, agua y pasos) y su guion con tiempos, que mueve el dibujo de prado/paseo/.
 Voz provisional: Kokoro-82M (Apache 2.0), «ef_dora». El viento, el agua y los pasos son ruido filtrado aquí mismo. En la
 respiración suena la música de Respira de la app. Si el formato sigue adelante, se graba con la voz de PACE.
-Uso: python docs/prado/paseo.py <kokoro.onnx> <voces.npz>
+Salen también las pausas de un solo sitio que abre la cita del calendario (prado/ahora/).
+Uso: python docs/prado/paseo.py <kokoro.onnx> <voces.npz> [nombre ...]
 """
 import hashlib, json, os, subprocess, sys, tempfile
 import numpy as np
@@ -52,7 +53,7 @@ GUION = [
     ('Mañana, el camino sigue por el puente.', 3)]),
 ]
 
-def main():
+def hacer(nombre_sal, GUION, titulo, frase, x0=700, deriva=0):
     k = []
     def decir(texto):                                             # cada frase se guarda: cambiar una no obliga a repetir las demás
         f = os.path.join(tempfile.gettempdir(), 'paseo-' + hashlib.md5(texto.encode()).hexdigest() + '.npy')
@@ -61,7 +62,7 @@ def main():
             if not k: k.append(Kokoro(sys.argv[1], sys.argv[2]))
             a, sr = k[0].create(texto, voice='ef_dora', speed=.9, lang='es'); assert sr == SR; np.save(f, a)
         return np.load(f)
-    voz, t, lineas, sitios, aire, anda = [], 1.5, [], [], [], [(0, 700)]
+    voz, t, lineas, sitios, aire, anda = [], 1.5, [], [], [], [(0, x0)]
     for nombre, x, pilar, figura, camino, dichos in GUION:
         t += camino; sitios.append(dict(t=round(t - .6, 2), n=nombre, x=x, pilar=pilar, figura=figura))
         if camino: anda += [(round(t - camino, 2), anda[-1][1]), (round(t, 2), x)]
@@ -74,6 +75,7 @@ def main():
             if isinstance(hueco, str): aire.append(dict(t=round(t, 2), d=5.2, q=hueco)); t += 5.2
             else: t += d + hueco
         if nombre == 'camino': anda.append((round(t, 2), x))      # este sitio se cruza andando
+        if deriva and nombre == GUION[-1][0]: anda.append((round(t, 2), x0 + deriva))
     dura = t + 1.5; n = int(dura * SR); T = np.arange(n) / SR; rng = np.random.default_rng(7)
     xs = np.interp(T, [a for a, _ in anda], [b for _, b in anda])
     # el ambiente: ruido filtrado, muy bajo
@@ -93,13 +95,41 @@ def main():
             g = sg.sosfilt(sg.butter(2, [110, 1500], 'band', fs=SR, output='sos'), rng.standard_normal(P)) * env; g = g / np.abs(g).max() * (.060 + .02 * rng.random())
             izq[i:i + P] += g * (1 + .3 * lado); der[i:i + P] += g * (1 - .3 * lado); lado = -lado
         i += int((.66 + .03 * rng.random()) * SR)
-    m = subprocess.run(['ffmpeg', '-loglevel', 'error', '-stream_loop', '-1', '-i', 'app/breathe/musica/sol-calido.mp3', '-t', '60', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-'], capture_output=True, check=True).stdout
-    m = np.frombuffer(m, np.float32).reshape(-1, 2); a = int((sitios[-1]['t'] - 3) * SR); m = m[:n - a]; e = np.minimum(1, np.minimum(np.arange(len(m)) / (6 * SR), (len(m) - np.arange(len(m))) / (4 * SR)))
-    m = m * (e * .11 / max(.05, np.abs(m).max()))[:, None]; izq[a:a + len(m)] += m[:, 0]; der[a:a + len(m)] += m[:, 1]
+    m = subprocess.run(['ffmpeg', '-loglevel', 'error', '-stream_loop', '-1', '-i', 'app/breathe/musica/sol-calido.mp3', '-t', '200', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-'], capture_output=True, check=True).stdout
+    m = np.frombuffer(m, np.float32).reshape(-1, 2); a = int(max(0, (aire[0]['t'] - 12 if aire else dura)) * SR); m = m[:max(0, n - a)]; e = np.minimum(1, np.minimum(np.arange(len(m)) / (6 * SR), (len(m) - np.arange(len(m))) / (4 * SR)))
+    if len(m): m = m * (e * .11 / max(.05, np.abs(m).max()))[:, None]; izq[a:a + len(m)] += m[:, 0]; der[a:a + len(m)] += m[:, 1]
     fin = np.minimum(1, np.minimum(T / 2, (dura - T) / 2)); izq *= fin; der *= fin
     for t0, a in voz: i = int(t0 * SR); izq[i:i + len(a)] += a; der[i:i + len(a)] += a
     s = np.stack([izq, der], 1); print('pico', round(float(np.abs(s).max()), 2), 'dura', round(dura, 1), 'hablado', round(sum(len(a) for _, a in voz) / SR, 1))
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-b:a', '80k', 'prado/paseo/la-higuera.mp3'], input=np.clip(s, -1, 1).astype('<f4').tobytes(), check=True)
-    json.dump(dict(dura=round(dura, 1), anda=anda, sitios=sitios, lineas=lineas, aire=aire), open('prado/paseo/la-higuera.json', 'w'), ensure_ascii=False, indent=0)
-    for q in sitios: print(q['t'], q['n'])
-if __name__ == '__main__': main()
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-b:a', '80k', 'prado/paseo/' + nombre_sal + '.mp3'], input=np.clip(s, -1, 1).astype('<f4').tobytes(), check=True)
+    json.dump(dict(titulo=titulo, frase=frase, dura=round(dura, 1), anda=anda, sitios=sitios, lineas=lineas, aire=aire), open('prado/paseo/' + nombre_sal + '.json', 'w'), ensure_ascii=False, indent=0)
+
+# Las pausas de un solo sitio: las del primer prototipo (docs/prado/voz.py), con la cámara casi quieta.
+FIGURA = {'Hombros': 'encogimiento-de-hombros', 'Círculos con un brazo': 'circulos-de-hombro', 'El otro brazo': 'circulos-de-hombro', 'Abrir las manos': 'rotacion-externa',
+  'De puntillas': 'elevacion-de-talones', 'Gemelo': 'gemelo-en-pared', 'La otra pierna': 'gemelo-en-pared', 'Giro del tronco': 'rotacion-toracica-de-pie',
+  'La cadera atrás': 'bisagra-de-cadera', 'De lado': 'inclinacion-de-tronco', 'El otro lado': 'inclinacion-de-tronco'}
+def de_voz(clave, pilar, x):
+    from voz import PAUSAS
+    g = []
+    for texto, hueco, rotulo in PAUSAS[clave][:-1] + [('Ya está. Vuelve cuando quieras.', 2.5, 'Ya está')]:
+        if rotulo or not g: g.append((rotulo or clave, x, pilar, FIGURA.get(rotulo), 0, []))
+        g[-1][5].append((texto, hueco))
+    return g
+RESPIRA = [('banco', 6440, 'Respira', None, 0, [
+    ('Hoy toca respirar. Siéntate como estés cómodo y suelta los hombros.', 4),
+    ('Coge aire con el loto, mientras se abre.', 'inhala'), ('Y suéltalo, mientras se cierra.', 'exhala'),
+    ('Coge aire.', 'inhala'), ('Suelta.', 'exhala'), ('', 'inhala'), ('', 'exhala'), ('', 'inhala'), ('', 'exhala'),
+    ('Si te has ido a otra cosa, vuelve aquí.', 'inhala'), ('', 'exhala'), ('', 'inhala'), ('', 'exhala'), ('', 'inhala'), ('', 'exhala'),
+    ('Ya casi.', 'inhala'), ('', 'exhala'), ('La última.', 'inhala'), ('Suelta, del todo.', 'exhala'),
+    ('Ya está. Vuelve cuando quieras.', 2.5)])]
+TODO = {
+  'la-higuera': lambda: (GUION, 'La higuera', 'Un paseo de cuatro minutos. Sube el volumen, pulsa y levántate. No hace falta que mires.'),
+  'hombros': lambda: (de_voz('hombros', 'Estira', 4480), 'Hombros', 'Dos minutos y medio, de pie. Sube el volumen y aléjate de la pantalla.', 4400, 160),
+  'piernas': lambda: (de_voz('piernas', 'Mueve', 7900), 'Piernas', 'Dos minutos y medio, de pie. Sube el volumen y aléjate de la pantalla.', 7820, 160),
+  'espalda': lambda: (de_voz('espalda', 'Estira', 8800), 'Espalda', 'Dos minutos y medio, de pie. Sube el volumen y aléjate de la pantalla.', 8760, 160),
+  'agua': lambda: (de_voz('paseo', 'Hidrátate', 2780), 'Agua', 'Dos minutos. Ve a por un vaso de agua y llévate la voz contigo.', 2700, 160),
+  'respira': lambda: (RESPIRA, 'Respira', 'Dos minutos. Sube el volumen y, si quieres, cierra los ojos.', 6400, 80),
+}
+if __name__ == '__main__':
+    sys.path.insert(0, 'docs/prado')
+    for n in sys.argv[3:] or TODO: hacer(n, *TODO[n]())

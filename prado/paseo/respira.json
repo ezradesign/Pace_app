@@ -1,0 +1,158 @@
+{
+"titulo": "Respira",
+"frase": "Dos minutos. Sube el volumen y, si quieres, cierra los ojos.",
+"dura": 109.1,
+"anda": [
+[
+0,
+6400
+],
+[
+107.57,
+6480
+]
+],
+"sitios": [
+{
+"t": 0.9,
+"n": "banco",
+"x": 6440,
+"pilar": "Respira",
+"figura": null
+}
+],
+"lineas": [
+{
+"t": 1.5,
+"texto": "Hoy toca respirar. Siéntate como estés cómodo y suelta los hombros."
+},
+{
+"t": 9.62,
+"texto": "Coge aire con el loto, mientras se abre."
+},
+{
+"t": 14.82,
+"texto": "Y suéltalo, mientras se cierra."
+},
+{
+"t": 20.02,
+"texto": "Coge aire."
+},
+{
+"t": 25.22,
+"texto": "Suelta."
+},
+{
+"t": 51.22,
+"texto": "Si te has ido a otra cosa, vuelve aquí."
+},
+{
+"t": 82.42,
+"texto": "Ya casi."
+},
+{
+"t": 92.82,
+"texto": "La última."
+},
+{
+"t": 98.02,
+"texto": "Suelta, del todo."
+},
+{
+"t": 103.22,
+"texto": "Ya está. Vuelve cuando quieras."
+}
+],
+"aire": [
+{
+"t": 9.62,
+"d": 5.2,
+"q": "inhala"
+},
+{
+"t": 14.82,
+"d": 5.2,
+"q": "exhala"
+},
+{
+"t": 20.02,
+"d": 5.2,
+"q": "inhala"
+},
+{
+"t": 25.22,
+"d": 5.2,
+"q": "exhala"
+},
+{
+"t": 30.42,
+"d": 5.2,
+"q": "inhala"
+},
+{
+"t": 35.62,
+"d": 5.2,
+"q": "exhala"
+},
+{
+"t": 40.82,
+"d": 5.2,
+"q": "inhala"
+},
+{
+"t": 46.02,
+"d": 5.2,
+"q": "exhala"
+},
+{
+"t": 51.22,
+"d": 5.2,
+"q": "inhala"
+},
+{
+"t": 56.42,
+"d": 5.2,
+"q": "exhala"
+},
+{
+"t": 61.62,
+"d": 5.2,
+"q": "inhala"
+},
+{
+"t": 66.82,
+"d": 5.2,
+"q": "exhala"
+},
+{
+"t": 72.02,
+"d": 5.2,
+"q": "inhala"
+},
+{
+"t": 77.22,
+"d": 5.2,
+"q": "exhala"
+},
+{
+"t": 82.42,
+"d": 5.2,
+"q": "inhala"
+},
+{
+"t": 87.62,
+"d": 5.2,
+"q": "exhala"
+},
+{
+"t": 92.82,
+"d": 5.2,
+"q": "inhala"
+},
+{
+"t": 98.02,
+"d": 5.2,
+"q": "exhala"
+}
+]
+}

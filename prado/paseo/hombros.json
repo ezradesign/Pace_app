@@ -1,0 +1,133 @@
+{
+"titulo": "Hombros",
+"frase": "Dos minutos y medio, de pie. Sube el volumen y aléjate de la pantalla.",
+"dura": 147.4,
+"anda": [
+[
+0,
+4400
+],
+[
+145.87,
+4560
+]
+],
+"sitios": [
+{
+"t": 0.9,
+"n": "En pie",
+"x": 4480,
+"pilar": "Estira",
+"figura": null
+},
+{
+"t": 16.26,
+"n": "Hombros",
+"x": 4480,
+"pilar": "Estira",
+"figura": "encogimiento-de-hombros"
+},
+{
+"t": 44.72,
+"n": "Círculos con un brazo",
+"x": 4480,
+"pilar": "Estira",
+"figura": "circulos-de-hombro"
+},
+{
+"t": 74.21,
+"n": "El otro brazo",
+"x": 4480,
+"pilar": "Estira",
+"figura": "circulos-de-hombro"
+},
+{
+"t": 101.26,
+"n": "Abrir las manos",
+"x": 4480,
+"pilar": "Estira",
+"figura": "rotacion-externa"
+},
+{
+"t": 130.99,
+"n": "Suelta",
+"x": 4480,
+"pilar": "Estira",
+"figura": null
+},
+{
+"t": 140.91,
+"n": "Ya está",
+"x": 4480,
+"pilar": "Estira",
+"figura": null
+}
+],
+"lineas": [
+{
+"t": 1.5,
+"texto": "Levántate y aléjate de la pantalla. No hace falta que mires nada: yo te voy contando."
+},
+{
+"t": 10.98,
+"texto": "Pies al ancho de las caderas y brazos sueltos."
+},
+{
+"t": 16.86,
+"texto": "Sube los hombros hacia las orejas, despacio. Aguanta ahí."
+},
+{
+"t": 23.31,
+"texto": "Y suéltalos."
+},
+{
+"t": 27.34,
+"texto": "Otra vez. Arriba."
+},
+{
+"t": 31.68,
+"texto": "Y suelta."
+},
+{
+"t": 35.56,
+"texto": "La última. Arriba."
+},
+{
+"t": 39.89,
+"texto": "Y suelta, del todo."
+},
+{
+"t": 45.32,
+"texto": "Ahora, un brazo. Estíralo y haz círculos lentos hacia delante. Empieza pequeño."
+},
+{
+"t": 61.23,
+"texto": "Lo mismo, hacia atrás."
+},
+{
+"t": 74.81,
+"texto": "Cambia de brazo. Hacia delante."
+},
+{
+"t": 88.73,
+"texto": "Y hacia atrás."
+},
+{
+"t": 101.86,
+"texto": "Dobla los codos, pegados al cuerpo, con las palmas hacia arriba."
+},
+{
+"t": 107.57,
+"texto": "Lleva las manos hacia fuera, sin despegar los codos, y vuelve. Cinco o seis veces, a tu ritmo."
+},
+{
+"t": 131.59,
+"texto": "Deja caer los brazos. Suelta el aire, largo."
+},
+{
+"t": 141.51,
+"texto": "Ya está. Vuelve cuando quieras."
+}
+],
+"aire": []
+}

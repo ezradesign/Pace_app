@@ -1,0 +1,137 @@
+{
+"titulo": "Piernas",
+"frase": "Dos minutos y medio, de pie. Sube el volumen y aléjate de la pantalla.",
+"dura": 157.6,
+"anda": [
+[
+0,
+7820
+],
+[
+156.1,
+7980
+]
+],
+"sitios": [
+{
+"t": 0.9,
+"n": "En pie",
+"x": 7900,
+"pilar": "Mueve",
+"figura": null
+},
+{
+"t": 17.13,
+"n": "De puntillas",
+"x": 7900,
+"pilar": "Mueve",
+"figura": "elevacion-de-talones"
+},
+{
+"t": 52.61,
+"n": "Marcha en el sitio",
+"x": 7900,
+"pilar": "Mueve",
+"figura": null
+},
+{
+"t": 92.33,
+"n": "Gemelo",
+"x": 7900,
+"pilar": "Mueve",
+"figura": "gemelo-en-pared"
+},
+{
+"t": 119.66,
+"n": "La otra pierna",
+"x": 7900,
+"pilar": "Mueve",
+"figura": "gemelo-en-pared"
+},
+{
+"t": 142.78,
+"n": "Suelta",
+"x": 7900,
+"pilar": "Mueve",
+"figura": null
+},
+{
+"t": 151.15,
+"n": "Ya está",
+"x": 7900,
+"pilar": "Mueve",
+"figura": null
+}
+],
+"lineas": [
+{
+"t": 1.5,
+"texto": "Deja lo que tienes entre manos y ponte de pie. Yo te voy contando."
+},
+{
+"t": 9.55,
+"texto": "Busca una mesa o una pared, por si quieres apoyarte."
+},
+{
+"t": 17.73,
+"texto": "Sube los talones despacio, hasta quedarte de puntillas. Y baja igual de lento."
+},
+{
+"t": 26.47,
+"texto": "Sube."
+},
+{
+"t": 29.09,
+"texto": "Y baja."
+},
+{
+"t": 31.88,
+"texto": "Sube."
+},
+{
+"t": 34.5,
+"texto": "Y baja."
+},
+{
+"t": 37.29,
+"texto": "Sube."
+},
+{
+"t": 39.91,
+"texto": "Y baja."
+},
+{
+"t": 42.7,
+"texto": "Dos más, a tu ritmo."
+},
+{
+"t": 53.21,
+"texto": "Ahora camina sin moverte del sitio. Una rodilla y luego la otra, sin correr."
+},
+{
+"t": 72.93,
+"texto": "Vas por la mitad."
+},
+{
+"t": 89.19,
+"texto": "Y para."
+},
+{
+"t": 92.93,
+"texto": "Da un paso atrás con una pierna. El talón de atrás, en el suelo, y esa rodilla estirada. Notarás el gemelo. Quédate ahí."
+},
+{
+"t": 120.26,
+"texto": "Cambia de pierna."
+},
+{
+"t": 143.38,
+"texto": "Vuelve al centro y sacude las piernas."
+},
+{
+"t": 151.75,
+"texto": "Ya está. Vuelve cuando quieras."
+}
+],
+"aire": []
+}

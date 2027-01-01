@@ -1,0 +1,83 @@
+{
+"titulo": "Agua",
+"frase": "Dos minutos. Ve a por un vaso de agua y llévate la voz contigo.",
+"dura": 132.3,
+"anda": [
+[
+0,
+2700
+],
+[
+130.81,
+2860
+]
+],
+"sitios": [
+{
+"t": 0.9,
+"n": "Un paseo",
+"x": 2780,
+"pilar": "Hidrátate",
+"figura": null
+},
+{
+"t": 44.22,
+"n": "La ventana",
+"x": 2780,
+"pilar": "Hidrátate",
+"figura": null
+},
+{
+"t": 56.16,
+"n": "Mira lejos",
+"x": 2780,
+"pilar": "Hidrátate",
+"figura": null
+},
+{
+"t": 94.86,
+"n": "Agua",
+"x": 2780,
+"pilar": "Hidrátate",
+"figura": null
+},
+{
+"t": 125.85,
+"n": "Ya está",
+"x": 2780,
+"pilar": "Hidrátate",
+"figura": null
+}
+],
+"lineas": [
+{
+"t": 1.5,
+"texto": "Esta pausa es un paseo. Levántate y camina por donde puedas: el pasillo, la cocina, la habitación."
+},
+{
+"t": 23.6,
+"texto": "Suelta los hombros. Deja que los brazos se muevan solos."
+},
+{
+"t": 44.82,
+"texto": "Si hay una ventana, acércate."
+},
+{
+"t": 56.76,
+"texto": "Busca lo más lejano que alcances a ver. Quédate mirándolo un rato."
+},
+{
+"t": 84.86,
+"texto": "Parpadea despacio, unas cuantas veces."
+},
+{
+"t": 95.46,
+"texto": "Ahora, un vaso de agua. Bébelo de pie, sin prisa."
+},
+{
+"t": 126.45,
+"texto": "Ya está. Vuelve cuando quieras."
+}
+],
+"aire": []
+}

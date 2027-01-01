@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tu pausa, en el calendario · PACE (prueba)</title>
+<link rel="icon" href="/icons/icon-192.png">
+<!-- PACE · «La cita», CUARTO PROTOTIPO (Ez, 1 ene. 2027, 15:40: «Lo que más me encaja de estas ideas es el calendario pero
+     sigue investigando»). Una sola cita que se repite y un enlace que no cambia; la pausa de detrás, sí. Sin permisos, sin
+     cuenta y sin servidor: un enlace que Google rellena o un archivo .ics. Solo en la rama claude/prado-prueba. -->
+<style>
+  @font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 500; font-display: swap; src: url('/fonts/cormorantgaramond-500-italic.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/intertight-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/intertight-500-normal.woff2') format('woff2'); }
+  :root { --papel: #F2EDE0; --tinta: #1F1C17; --tinta-2: #4A453C; --tinta-3: #6C6656; --linea: #D6CDB6; --verde: #50624D; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 16px/1.5 'Inter Tight', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1, h2, .dias b { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; text-wrap: balance; margin: 0; letter-spacing: -.01em; }
+  h1 { font-size: clamp(42px, 5vw, 70px); line-height: 1.02; } h2 { font-size: clamp(28px, 2.6vw, 38px); line-height: 1.1; }
+  main { max-width: 1320px; margin: 0 auto; padding: clamp(28px, 6vh, 64px) clamp(20px, 4vw, 56px) 70px; }
+  .alta { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 4.5vw, 72px); align-items: center; }
+  .alta p { color: var(--tinta-2); max-width: 44ch; margin: 14px 0 24px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 22px; } legend { font-weight: 500; padding: 0; margin-bottom: 8px; }
+  .horas { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .horas label { position: relative; } .horas input[type=radio] { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .horas span, .horas input[type=time] { display: block; border: 1px solid var(--linea); border-radius: 999px; padding: 11px 17px; line-height: 1.2; background: none; font: inherit; color: inherit; }
+  .horas input:checked + span { border-color: var(--verde); background: var(--verde); color: #F7F3E9; } .horas input:focus-visible + span, a:focus-visible, button:focus-visible, .horas input[type=time]:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+  .botones { display: flex; flex-wrap: wrap; gap: 10px; }
+  .boton { font: 500 15px/1 'Inter Tight', system-ui, sans-serif; border: 1px solid var(--verde); border-radius: 999px; padding: 15px 22px; background: var(--verde); color: #F7F3E9; text-decoration: none; cursor: pointer; } .boton:hover { background: #3E5A3A; }
+  .boton.claro { background: none; color: var(--tinta); } .boton.claro:hover { background: rgba(80,98,77,.1); }
+  .alta small { display: block; margin-top: 14px; font-size: 14px; color: var(--tinta-3); max-width: 50ch; }
+
+  /* Una semana cualquiera: genérica, como la de Google o Outlook. */
+  .semana { background: #fff; border: 1px solid #DDD8CB; border-radius: 8px; padding: 0 14px 0 52px; font-size: 13px; line-height: 1.25; color: #5D594E; overflow: hidden; }
+  .semana .cab { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; padding: 12px 0 9px; }
+  .rejilla { position: relative; height: clamp(360px, 50vh, 470px); display: grid; grid-template-columns: repeat(5, 1fr); }
+  .rejilla s { position: absolute; left: 0; right: 0; border-top: 1px solid #ECE8DD; text-decoration: none; } .rejilla s::before { content: attr(data-h); position: absolute; right: calc(100% + 8px); top: -8px; color: #7C7768; }
+  .col { position: relative; border-left: 1px solid #ECE8DD; } .col div { position: absolute; left: 3px; right: 5px; border-radius: 4px; background: #ECEAE4; padding: 4px 7px; overflow: hidden; }
+  .col .p { background: var(--verde); color: #F7F3E9; font-weight: 500; z-index: 1; transition: top .5s cubic-bezier(.3,.7,.2,1); box-shadow: 0 0 0 2px #fff; white-space: nowrap; text-overflow: ellipsis; padding-block: 0; line-height: 24px; height: 24px; font-size: 12.5px; }
+
+  .detras { margin-top: clamp(44px, 8vh, 90px); } .detras > p { color: var(--tinta-2); margin: 8px 0 22px; max-width: 62ch; }
+  .dias { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+  .dias a { color: inherit; text-decoration: none; display: block; border-radius: 6px; } .dias img { display: block; width: 100%; aspect-ratio: 1.15; object-fit: cover; border-radius: 6px; }
+  .dias b { display: block; font-size: 25px; line-height: 1.1; margin-top: 10px; } .dias a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } .dias span { color: var(--tinta-3); font-size: 14px; }
+  @media (max-width: 900px) { .alta { grid-template-columns: minmax(0, 1fr); } .dias { grid-template-columns: repeat(2, minmax(0, 1fr)); } .semana { padding-left: 46px; padding-right: 8px; font-size: 12px; } .col div { padding-inline: 4px; } }
+  @media (prefers-reduced-motion: reduce) { .col .p { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="alta">
+    <div>
+      <h1>Tu pausa, en el calendario</h1>
+      <p>Una cita corta, de lunes a viernes. La pones una vez. Al abrirla, cada día te espera una pausa distinta. Puedes invitar a quien quieras, como a una reunión.</p>
+      <fieldset>
+        <legend>¿Cuándo te viene bien parar?</legend>
+        <div class="horas">
+          <label><input type="radio" name="h" value="11:30" checked><span>A media mañana</span></label>
+          <label><input type="radio" name="h" value="15:30"><span>Después de comer</span></label>
+          <label><input type="radio" name="h" value="17:00"><span>A media tarde</span></label>
+          <input type="time" id="otra" value="11:30" step="300" aria-label="Otra hora">
+        </div>
+      </fieldset>
+      <div class="botones"><a class="boton" id="google" target="_blank" rel="noopener" href="#">Ponerla en Google</a><button type="button" class="boton claro" id="ics">En Outlook o Apple</button></div>
+      <small id="ayuda">PACE no ve tu calendario ni te pide permiso: solo te da la cita rellena. Va como tiempo libre, así que nadie te verá ocupado.</small>
+    </div>
+    <div class="semana" aria-hidden="true"><div class="cab"><span>lun</span><span>mar</span><span>mié</span><span>jue</span><span>vie</span></div><div class="rejilla" id="rejilla"></div></div>
+  </div>
+  <section class="detras">
+    <h2>Lo que hay detrás</h2>
+    <p>El enlace de la cita es siempre el mismo. Lo que se abre cambia con el día.</p>
+    <div class="dias">
+      <a href="/prado/ahora/?p=hombros"><img src="/prado/cita/hombros.webp" alt=""><b>Hombros</b><span>lunes · Estira</span></a>
+      <a href="/prado/ahora/?p=piernas"><img src="/prado/cita/piernas.webp" alt=""><b>Piernas</b><span>martes · Mueve</span></a>
+      <a href="/prado/ahora/?p=la-higuera"><img src="/prado/cita/la-higuera.webp" alt=""><b>La higuera</b><span>miércoles · un paseo</span></a>
+      <a href="/prado/ahora/?p=espalda"><img src="/prado/cita/espalda.webp" alt=""><b>Espalda</b><span>jueves · Estira</span></a>
+      <a href="/prado/ahora/?p=respira"><img src="/prado/cita/respira.webp" alt=""><b>Respira</b><span>viernes · Respira</span></a>
+    </div>
+  </section>
+</main>
+<script src="/prado/cita/cita.js"></script>
+</body>
+</html>
