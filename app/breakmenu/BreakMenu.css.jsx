@@ -33,6 +33,17 @@
 /* Los glifos de módulo (pulmones, gota, cubiertos) son de 26 px: crecen a la caja. Los de
    ejercicio ya llegan a su tamaño. */
 .pace-break-glifo-mod > svg { width: 74%; height: 74%; }
+/* La pausa de la jornada enseña el ejercicio en grande (1 ene. 2027): a 60 px no se veía qué era. */
+.pace-break-plato[data-grande]:not(.pace-break-sin-glifo) { grid-template-columns: 128px minmax(0, 1fr); }
+.pace-break-plato[data-grande] .pace-break-glifo { width: 128px; height: 128px; }
+.pace-break-plato[data-grande] .pace-break-glifo-mod > svg { width: 50%; height: 50%; }
+/* Con la figura al lado, el texto va centrado con ella. */
+.pace-break-plato[data-grande]:not(.pace-break-sin-glifo) > div:last-child { grid-area: 1 / 2 / span 3; align-self: center; }
+.pace-break-plato[data-grande] > .pace-break-glifo { grid-column: 1; }
+.pace-break-pasos { margin-top: 8px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+.pace-break-necesita { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 10px 2px 0; }
+.pace-break-necesita p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.pace-break-necesita b { font-weight: 500; color: var(--ink); }
 .pace-break-motivo {
   font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500;
   color: var(--cd); line-height: 1.35;
@@ -98,6 +109,17 @@
   .pace-break-acciones .pace-break-pildora { width: 100%; }
   .pace-break-plato { grid-template-columns: 52px minmax(0, 1fr); gap: 0 14px; }
   .pace-break-plato .pace-break-glifo { width: 52px; height: 52px; }
+  .pace-break-plato[data-grande]:not(.pace-break-sin-glifo) { grid-template-columns: 96px minmax(0, 1fr); }
+  .pace-break-plato[data-grande] .pace-break-glifo { width: 96px; height: 96px; }
+}
+/* En los móviles bajos (360 × 640) la ventana entera cabe sin deslizar: la figura cede. */
+@media (max-width: 640px) and (max-height: 720px) {
+  .pace-break-plato[data-grande]:not(.pace-break-sin-glifo) { grid-template-columns: 64px minmax(0, 1fr); }
+  .pace-break-plato[data-grande] .pace-break-glifo { width: 64px; height: 72px; overflow: hidden; }
+  .pace-break-pasos { margin-top: 4px; font-size: 12.5px; }
+  .pace-break-necesita { margin-top: 6px; }
+  .pace-break-plato[data-grande] { padding-top: 10px; padding-bottom: 10px; }
+  .pace-break-necesita p { font-size: 12.5px; line-height: 1.4; }
 }
 `;
   document.head.appendChild(s);

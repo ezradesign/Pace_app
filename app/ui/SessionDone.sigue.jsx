@@ -66,6 +66,34 @@ function usePaceCierreSigue(activo) {
   return sigue;
 }
 
+/* EL CIERRE DE UNA PAUSA SE VA SOLO (1 ene. 2027, prueba). Con la jornada en marcha, acabar el ejercicio
+   dejaba la pantalla esperando un toque de quien seguía de pie. Ahora, a los quince segundos sin tocar
+   nada, vuelve a la home y el día sigue. Un toque o una tecla lo paran del todo (quien contesta «¿Te
+   ayudó?» o lee no tiene prisa). */
+const PACE_CIERRE_SOLO_S = 15, PACE_CIERRE_LEER_S = 45;
+function usePaceCierreSolo(activo, irse) {
+  const [queda, setQueda] = useStateSDS(activo ? PACE_CIERRE_SOLO_S : null);
+  const irseRef = React.useRef(irse);
+  irseRef.current = irse;
+  useEffectSDS(() => {
+    if (!activo) return undefined;
+    let id = null;
+    const parar = () => { clearInterval(id); setQueda(null); quitar(); };
+    const quitar = () => ['pointerdown', 'keydown'].forEach((e) => window.removeEventListener(e, parar, true));
+    ['pointerdown', 'keydown'].forEach((e) => window.addEventListener(e, parar, true));
+    let n = PACE_CIERRE_SOLO_S, leer = false;
+    id = setInterval(() => {
+      /* Con la tarjeta de PACE completo (sale una vez, tras la primera pausa), tiempo para leerla. */
+      if (!leer && document.querySelector('[data-pace-premium-tras-pausa]')) { leer = true; n = Math.max(n, PACE_CIERRE_LEER_S); }
+      n -= 1;
+      if (n <= 0) { clearInterval(id); quitar(); irseRef.current(); return; }
+      setQueda(n);
+    }, 1000);
+    return () => { clearInterval(id); quitar(); };
+  }, []);
+  return queda;
+}
+
 /* La salida del cierre con lo que sigue: el botón de siempre con su nombre nuevo y, debajo, un
    enlace como «Ahora no». `estilo` es el del botón del cierre (SessionDone). */
 function SessionDoneSigue({ sigue, onExit, estilo }) {
@@ -75,11 +103,13 @@ function SessionDoneSigue({ sigue, onExit, estilo }) {
   const libre = sigue.tipo !== 'jornada';   // por libre o tarde: el botón arranca y el enlace vuelve
   const cta = libre ? tn('session.sigue.ciclo', { n: sigue.n })
     : tn(sigue.min === 1 ? 'session.sigue.pausa.uno' : 'session.sigue.pausa', { min: sigue.min });
+  const queda = usePaceCierreSolo(sigue.tipo !== 'libre', libre ? arrancar : volver);
   const otra = libre ? t('session.backToHome') : tn('ritmo.pausa.ya', { n: sigue.n });
   return (
     <div data-pace-cierre-sigue={sigue.tipo} style={sessionDoneSigueStyles.caja}>
       <Button variant="secondary" onClick={libre ? arrancar : volver} style={estilo}>{cta}</Button>
       <button type="button" data-pace-cierre-otra onClick={libre ? volver : arrancar} style={sessionDoneSigueStyles.otra}>{otra}</button>
+      <span data-pace-cierre-solo style={{ ...sessionDoneSigueStyles.solo, visibility: queda == null ? 'hidden' : 'visible' }}>{tn('session.sigue.solo', { n: queda == null ? 0 : queda })}</span>
     </div>
   );
 }
@@ -93,6 +123,7 @@ const sessionDoneSigueStyles = {
     background: 'none', border: 'none', padding: '4px 10px', marginTop: 8,
     textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer',
   },
+  solo: { fontSize: 12, color: 'var(--ink-3)', marginTop: 6 },
 };
 
 Object.assign(window, { paceCierreSigue, usePaceCierreSigue, SessionDoneSigue });

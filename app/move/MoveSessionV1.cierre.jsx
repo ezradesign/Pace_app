@@ -17,14 +17,17 @@ function v1PintaCierre(o) {
   const stats = v1DoneStats(routine, o.reps,
                             `${mins}:${String(secs).padStart(2, '0')}`, t, o.hechos, o.series);
   const doneMeta = kind === 'extra' ? t('session.stretchDone') : t('session.moveDone');
+  /* La primera pausa, al acabar la bienvenida (PrimeraPausa.jsx): su cierre da paso a la jornada. */
+  const primera = !!routine.primera && typeof primeraEmpezarTexto === 'function';
+  const salir = primera ? (r) => { onExit(r); if (r === 'done') window.dispatchEvent(new CustomEvent('pace:ritmo-seguir')); } : onExit;
   return (
     <SessionDone
-      routine={displayRoutine} onExit={onExit} accent={accent} accentSoft={accentSoft}
-      doneMeta={doneMeta} doneCopy={t('move.doneCopy')}
+      routine={displayRoutine} onExit={salir} accent={accent} accentSoft={accentSoft}
+      doneMeta={doneMeta} doneCopy={t(primera ? 'primera.hecha' : 'move.doneCopy')}
       stats={stats}
       rootData={{ 'data-pace-active-sec': o.activeSec }}
       buttonStyle={{ background: accent, borderColor: accent }}
-      doneButtonLabel={inPath ? t('session.next') : undefined}
+      doneButtonLabel={inPath ? t('session.next') : primera && !o.sinContar ? primeraEmpezarTexto(t) : undefined}
       atmosphere={atmo}
       feedback={inPath || routine.hacerla ? undefined : <SessionFeedback routineId={routine.id} kind={kind} accent={accent} />}
       sinContar={o.sinContar}

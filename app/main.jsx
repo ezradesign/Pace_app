@@ -155,6 +155,7 @@ function PaceApp() {
     abrirBiblioteca: abrirBiblioteca,
     abrirAgua: () => setOpenHydrate(true),
     empezarRespira: handleStartBreathe,
+    cerrarPausa: () => setOpenBreakMenu(false),
     previsualizar: setPreviewRoutine,
     seguirCuerpo: (routine, kind, reanudar) => {   // Mueve o Estira a medias (sesiones-9)
       setOpenLibrary(null);
@@ -232,12 +233,13 @@ function PaceApp() {
     if (choice === 'breathe' || choice === 'extra' || choice === 'move') anotarPuerta('pausa', !!desdeMenu);
     /* s187 · CON RUTINA CONCRETA se entra en ELLA y no en su biblioteca -- es la
        diferencia entre proponer y volver a preguntar-, y por las MISMAS puertas:
-       `handleStartBreathe` con su modal, y el preview de cuerpo (§18.3). Sin
+       `handleStartBreathe` con su modal, y la sesión de cuerpo. Sin
        rutina, todo sigue igual. */
     if (rutina && rutina.id) {
       if (choice === 'breathe') { handleStartBreathe(rutina); return; }
       if (choice === 'extra' || choice === 'move') {
-        setPreviewRoutine({ routine: rutina, kind: choice === 'extra' ? 'extra' : 'move' });
+        /* Sin la ficha (1 ene. 2027): lo que necesita y «Ver los pasos» van en la propia ventana. */
+        setView({ type: 'move-session', routine: rutina, kind: choice === 'extra' ? 'extra' : 'move' });
         return;
       }
     }
@@ -397,6 +399,8 @@ function PaceApp() {
       {red(null, true, () => { if (getState().firstSeen == null) set({ firstSeen: Date.now() }); }, <Onboarding />)}
       {/* La visita guiada por la home, al cerrar la bienvenida o desde Ajustes (OnboardingVisita.jsx). */}
       {red(null, true, null, <OnbVisita />)}
+      {/* La primera pausa, al cerrar la bienvenida (PrimeraPausa.jsx). */}
+      {red(null, true, null, <PrimeraPausa />)}
 
       {/* Observador de tweak-secrets — monta siempre, retorna null.
           Desbloquea secret.aged / dark.mode / mono / seal / illustrated

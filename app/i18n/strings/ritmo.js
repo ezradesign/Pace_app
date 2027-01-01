@@ -86,6 +86,10 @@ Object.assign(window.PACE_STRINGS.es, {
     'ritmo.aro.cierre':              'Para cerrar',
     'ritmo.cierre.luego':            'Luego, la jornada cerrada',
     'ritmo.pausa.cerrar':            'Cerrar la jornada',
+    /* «5 minutos más» y la jornada que espera (FocusTimer.sigue.jsx, 1 ene. 2027). */
+    'ritmo.aplazada':                'Tu pausa, en',
+    'ritmo.aplazada.sub':            'Acaba lo que tenías entre manos',
+    'ritmo.sola.espera':             '¿Sigues ahí?',
     /* s198 · v0.133.0 (D2, texto V1): el aviso del sistema al acabar un bloque
        con «A tu ritmo» (ritmo/ritmo.aviso.js). */
     'notify.ritmo.titulo':           'Tu pausa: {plato} · {min} min',
@@ -293,6 +297,9 @@ Object.assign(window.PACE_STRINGS.en, {
     'ritmo.aro.cierre':              'Wind down',
     'ritmo.cierre.luego':            'Then, your day is done',
     'ritmo.pausa.cerrar':            'Close the day',
+    'ritmo.aplazada':                'Your break, in',
+    'ritmo.aplazada.sub':            'Finish what you were doing',
+    'ritmo.sola.espera':             'Still there?',
     'notify.ritmo.titulo':           'Your break: {plato} · {min} min',
     'notify.ritmo.larga':            'Your long break: {plato} · {min} min',
     'notify.ritmo.cierre':           'Wind down: {plato} · {min} min',

@@ -48,6 +48,9 @@ Object.assign(window.PACE_STRINGS.es, {
     'break.ritmo.comida':            'Hora de comer',
     'break.ritmo.conAgua':           'con un vaso de agua',
     'break.ritmo.comer':             'Ir a comer',
+    'break.ritmo.pasos':             'Ver los pasos',
+    'break.ritmo.aplazar':           '5 minutos más',
+    'break.ritmo.vasos':             '{n} de {m} hoy',
 });
 
 Object.assign(window.PACE_STRINGS.en, {
@@ -85,4 +88,7 @@ Object.assign(window.PACE_STRINGS.en, {
     'break.ritmo.comida':            'Lunchtime',
     'break.ritmo.conAgua':           'with a glass of water',
     'break.ritmo.comer':             'Take a lunch break',
+    'break.ritmo.pasos':             'See the steps',
+    'break.ritmo.aplazar':           '5 more minutes',
+    'break.ritmo.vasos':             '{n} of {m} today',
 });

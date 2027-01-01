@@ -108,9 +108,16 @@ const aroEnlaceEstilo = { display: 'inline-flex', alignItems: 'center', justifyC
   whiteSpace: 'nowrap', background: 'none', border: 0, boxShadow: 'none', cursor: 'pointer', color: 'var(--ink-2)',
   fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 16, fontWeight: 400, textDecoration: 'underline', textUnderlineOffset: 3 };
 
+/* «Hacer la pausa» entra directo en el ejercicio (1 ene. 2027): ya se ha elegido hacerla, y la ficha de
+   «Antes de empezar» pedía un toque más. Lo que necesita lo dice la ventana de la pausa; desde la línea
+   del día, que es mirar, la ficha sigue. */
+function aroHacerPausa(plato) {
+  window.dispatchEvent(new CustomEvent('pace:sidebar-action', { detail: { kind: 'suggest', targetId: plato.id, parada: true, directo: true } }));
+}
+
 /* Lo que la jornada le cambia al aro según el momento. `cta`, si manda en el botón;
    `lleno`, si ese botón va relleno aunque el reloj corra; `fila`, la línea de debajo. */
-function aroJornada({ state, t, tn, aro, enPausaRitmo, pausaRitmo, status, empezarYa, porLibre, comida }) {
+function aroJornada({ state, t, tn, aro, enPausaRitmo, pausaRitmo, status, empezarYa, porLibre, comida, aplazada }) {
   if (comida && aro) {
     const p = ritmoPlan(state);
     const q = tn('ritmo.aro.despues.bloque', { n: aro.n }) + (p && p.actual ? ' · ' + ritmoDuracion(ritmoMinutosElegidos(state, p) || p.actual.dur) : '');
@@ -120,6 +127,14 @@ function aroJornada({ state, t, tn, aro, enPausaRitmo, pausaRitmo, status, empez
       fila: <span className="pace-aro-despues" data-pace-aro-despues>{tn('ritmo.aro.despues', { q })}</span>,
     };
   }
+  /* «5 minutos más» (state-ritmo.aplazar.jsx): hacerla ya, o seguir con el bloque. */
+  const platoAplazado = aplazada && aro ? aroPlatoPendiente(state) : null;
+  if (platoAplazado) {
+    return {
+      cta: { label: t('ritmo.aro.hacerPausa'), action: () => aroHacerPausa(platoAplazado) },
+      fila: <button type="button" className="pace-aro-seguir" data-pace-aro-seguir onClick={() => window.dispatchEvent(new CustomEvent('pace:ritmo-seguir'))}>{tn('ritmo.pausa.ya', { n: aro.n })}</button>,
+    };
+  }
   if (enPausaRitmo) {
     const plato = aroPlatoPendiente(state);
     if (!plato) return {};
@@ -127,7 +142,7 @@ function aroJornada({ state, t, tn, aro, enPausaRitmo, pausaRitmo, status, empez
       lleno: true,
       cta: {
         label: t('ritmo.aro.hacerPausa'),
-        action: () => window.dispatchEvent(new CustomEvent('pace:sidebar-action', { detail: { kind: 'suggest', targetId: plato.id, parada: true } })),
+        action: () => aroHacerPausa(plato),
       },
       fila: (
         <button type="button" className="pace-aro-seguir" data-pace-aro-seguir onClick={empezarYa}>
@@ -242,4 +257,4 @@ function AroFila({ cycle, cycleLabel, oculta, fila }) {
   document.head.appendChild(s);
 })();
 
-Object.assign(window, { aroPrevia, useAroPrevia, aroJornada, aroComida, useAroComida, aroEnlaceEstilo, aroPausaTerminada, aroPlatoPendiente, aroDespues, aroCerrado, AroFila });
+Object.assign(window, { aroHacerPausa, aroPrevia, useAroPrevia, aroJornada, aroComida, useAroComida, aroEnlaceEstilo, aroPausaTerminada, aroPlatoPendiente, aroDespues, aroCerrado, AroFila });

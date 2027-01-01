@@ -155,6 +155,8 @@
        tres `matchMedia`. Si se carga despues, esas hojas salen con `undefined`. -->
   <!-- EL LIENZO QUE CRECE. VA ANTES QUE TODO: pone el zoom de la raíz y publica la
        escala, y quien mida la ventana tiene que encontrarla ya puesta. -->
+  <!-- SOLO VISTA PREVIA (claude/experiencia-web): el día en unos minutos con ?prisa=1. No va a main. -->
+  <script type="text/babel" src="app/prueba-prisa.js"></script>
   <script type="text/babel" src="app/main/_lienzo.js"></script>
   <script type="text/babel" src="app/main/_responsive.corte.js"></script>
 
@@ -284,6 +286,7 @@
   <!-- La pausa entera (14 oct. 2026): sus platos seguidos y el aro que la cuenta. -->
   <script type="text/babel" src="app/state-ritmo.pausa.jsx"></script>
   <!-- Las pausas con bloques cortos (22 oct. 2026): la invitación, «a mi ritmo» o tras cada bloque, y sin día. -->
+  <script type="text/babel" src="app/state-ritmo.aplazar.jsx"></script>
   <script type="text/babel" src="app/state-ritmo.bloques.jsx"></script>
   <!-- «Ver ejercicio» (22 oct. 2026): los 31 ejercicios de la invitación, cuál toca y sus minutos. -->
   <script type="text/babel" src="app/state-ritmo.hacerla.jsx"></script>
@@ -500,6 +503,7 @@
   <!-- La miniventana: el Foco en una tira encima de todas las ventanas. Antes de FocusTimer.jsx. -->
   <script type="text/babel" src="app/focus/FocusTimer.mini.paisaje.jsx"></script>
   <script type="text/babel" src="app/focus/FocusTimer.mini.jsx"></script>
+  <script type="text/babel" src="app/focus/FocusTimer.sigue.jsx"></script>
   <script type="text/babel" src="app/focus/FocusTimer.jsx"></script>
   <script type="text/babel" src="app/breathe/BreatheVisual.jsx"></script>
   <!-- Hoja inyectada del loto (s139): keyframes de giro y vela, tinta por
@@ -635,6 +639,7 @@
   <script type="text/babel" src="app/onboarding/OnboardingCompleto.jsx"></script>
   <script type="text/babel" src="app/onboarding/Onboarding.jsx"></script>
   <script type="text/babel" src="app/onboarding/OnboardingVisita.jsx"></script>
+  <script type="text/babel" src="app/onboarding/PrimeraPausa.jsx"></script>
   <!-- «A tu ritmo» (s192): el panel del día que ocupa el sitio de Actividades
        y del Camino sugerido. La hoja primero; RitmoHome, que los compone, al final. -->
   <script type="text/babel" src="app/ritmo/ritmo.css.jsx"></script>

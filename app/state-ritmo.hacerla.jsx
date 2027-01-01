@@ -55,7 +55,11 @@ var HACERLA_REPARTO = [
    o null si su rutina ya no lo tiene. */
 function hacerlaEjercicio(n) {
   var L = HACERLA_REPARTO.length;
-  var e = HACERLA_REPARTO[((n % L) + L) % L];
+  return hacerlaDe(HACERLA_REPARTO[((n % L) + L) % L]);
+}
+
+/* Lo mismo para un [rutina, paso] dado: también lo usa la primera pausa (PrimeraPausa.jsx). */
+function hacerlaDe(e) {
   var c = typeof resolveBodyRoutine === 'function' ? resolveBodyRoutine(e[0]) : null;
   var step = c && c.routine && Array.isArray(c.routine.steps) ? c.routine.steps[e[1]] : null;
   return step ? { rutina: e[0], paso: e[1], modulo: c.source, step: step } : null;
@@ -100,5 +104,5 @@ function hacerlaSumarMinutos(min) {
 }
 
 Object.assign(window, {
-  HACERLA_REPARTO, hacerlaEjercicio, hacerlaSiguiente, hacerlaRutina, hacerlaSegundos, hacerlaSumarMinutos,
+  HACERLA_REPARTO, hacerlaDe, hacerlaEjercicio, hacerlaSiguiente, hacerlaRutina, hacerlaSegundos, hacerlaSumarMinutos,
 });

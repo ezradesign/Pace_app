@@ -1209,6 +1209,15 @@ body:has([data-pace-timer-wrap][data-pace-modo="foco"] [data-pace-dial-running])
   opacity: 1;
 }
 
+/* Y SI NO TOCAS NADA, SOLO EL PAISAJE Y EL ARO (1 ene. 2027, prueba; afina la regla de arriba, que bajaba
+   lo demás sin esconderlo). `data-pace-quieto` lo pone useFocoQuieto (FocusTimer.sigue.jsx) a los cinco
+   segundos sin un gesto y lo quita al primero, así que nada queda fuera del alcance. El día
+   entero vuelve con el ratón, y mientras el aro dice qué viene después; de la columna se quedan el
+   dibujo, la fecha, el agua y la pausa que viene. Solo
+   opacidad: no se mueve nada. Con el foco del teclado dentro, la pieza sigue a la vista. */
+:is([data-pace-topbar], .pace-sb-bib, .pace-sb-pie, [data-pace-sidebar-toggle]) { transition: opacity 600ms var(--ease, ease); }
+body[data-pace-quieto] :is([data-pace-topbar], [data-pace-minutos], [data-pace-activitybar], .pace-sb-bib, .pace-sb-pie, [data-pace-sidebar-toggle]):not(:focus-within) { opacity: 0 !important; }
+
   </style>
   <!-- CSS de Caminos (s148): SenderoBar + escena ilustrada + variante lg +
        orbe. Extraídos de tokens.css al rebasar este las 500 líneas de la
@@ -2075,6 +2084,62 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
        tres `matchMedia`. Si se carga despues, esas hojas salen con `undefined`. -->
   <!-- EL LIENZO QUE CRECE. VA ANTES QUE TODO: pone el zoom de la raíz y publica la
        escala, y quien mida la ventana tiene que encontrarla ya puesta. -->
+  <!-- SOLO VISTA PREVIA (claude/experiencia-web): el día en unos minutos con ?prisa=1. No va a main. -->
+  <script>
+;(function () {
+
+
+
+
+
+
+(function () {
+  var h = location.hostname;
+  if (!(h === '127.0.0.1' || h === 'localhost' || /\.paceweb\.pages\.dev$/.test(h))) return;
+  var prisa = /[?&]prisa=1/.test(location.search);
+  var borrar = function () {
+    Object.keys(localStorage).forEach(function (k) {if (k.indexOf('pace') === 0) localStorage.removeItem(k);});
+  };
+  try {
+    if (!prisa) {
+      var ult = (JSON.parse(localStorage.getItem('pace.state.v2') || '{}') || {}).lastActiveDay;
+      if (ult && new Date(ult) > new Date()) borrar();
+      return;
+    }
+    borrar();
+  } catch (e) {return;}
+
+  var Real = Date,lunes = new Real();
+  lunes.setDate(lunes.getDate() + (8 - lunes.getDay()) % 7);lunes.setHours(9, 5, 0, 0);
+  var adelanto = lunes.getTime() - Real.now(),antes = Real.now();
+  function Reloj() {
+    if (!(this instanceof Reloj)) return new Real(Reloj.now()).toString();
+    return arguments.length ? new (Function.prototype.bind.apply(Real, [null].concat([].slice.call(arguments))))() : new Real(Reloj.now());
+  }
+  Reloj.now = function () {return Real.now() + Math.round(adelanto);};
+  Reloj.parse = Real.parse;Reloj.UTC = Real.UTC;Reloj.prototype = Real.prototype;
+  window.Date = Reloj;
+
+  var hay = function (s) {return !!document.querySelector(s);};
+  var ritmo = function () {
+    if (hay('[data-pace-session-root]')) return 1;
+    if (hay('[data-pace-timer-wrap][data-pace-modo="foco"] [data-pace-dial-running]')) return 90;
+    if (hay('[data-pace-break-ritmo]')) return 10;
+    if (hay('[data-pace-dial-running]') || window.ritmoAplazada && ritmoAplazada(getState())) return 15;
+    return 1;
+  };
+  setInterval(function () {var t = Real.now();adelanto += (t - antes) * (ritmo() - 1);antes = t;}, 100);
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var n = document.createElement('div');
+    n.textContent = 'Prueba rápida: el reloj va acelerado';
+    n.style.cssText = 'position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:9999;pointer-events:none;' +
+    'font:12px/1.4 system-ui;padding:3px 10px;border-radius:99px;background:rgba(40,36,28,.72);color:#f6f1e4';
+    document.body.appendChild(n);
+  });
+})();
+})();
+</script>
   <script>
 ;(function () {
 
@@ -2680,6 +2745,7 @@ Object.assign(window.PACE_STRINGS.es, {
   'session.sigue.ciclo': 'Empezar el bloque {n}',
   'session.sigue.pausa': 'Volver · te quedan {min} min de pausa',
   'session.sigue.pausa.uno': 'Volver · te queda 1 min de pausa',
+  'session.sigue.solo': 'Vuelves solo en {n} s',
   'session.next': 'Siguiente',
   'session.focusDoneMeta': 'Foco completado',
   'session.focusDoneCopy': 'Un tramo de atención sostenida.',
@@ -2908,6 +2974,7 @@ Object.assign(window.PACE_STRINGS.en, {
   'session.sigue.ciclo': 'Start block {n}',
   'session.sigue.pausa': 'Back · {min} min of break left',
   'session.sigue.pausa.uno': 'Back · 1 min of break left',
+  'session.sigue.solo': 'Going back in {n} s',
   'session.next': 'Next',
   'session.focusDoneMeta': 'Focus complete',
   'session.focusDoneCopy': 'A stretch of sustained attention.',
@@ -3973,7 +4040,10 @@ Object.assign(window.PACE_STRINGS.es, {
   'break.antes': 'la de antes, {n} min',
   'break.ritmo.comida': 'Hora de comer',
   'break.ritmo.conAgua': 'con un vaso de agua',
-  'break.ritmo.comer': 'Ir a comer'
+  'break.ritmo.comer': 'Ir a comer',
+  'break.ritmo.pasos': 'Ver los pasos',
+  'break.ritmo.aplazar': '5 minutos más',
+  'break.ritmo.vasos': '{n} de {m} hoy'
 });
 
 Object.assign(window.PACE_STRINGS.en, {
@@ -4010,7 +4080,10 @@ Object.assign(window.PACE_STRINGS.en, {
   'break.antes': 'your last one, {n} min',
   'break.ritmo.comida': 'Lunchtime',
   'break.ritmo.conAgua': 'with a glass of water',
-  'break.ritmo.comer': 'Take a lunch break'
+  'break.ritmo.comer': 'Take a lunch break',
+  'break.ritmo.pasos': 'See the steps',
+  'break.ritmo.aplazar': '5 more minutes',
+  'break.ritmo.vasos': '{n} of {m} today'
 });
 })();
 </script>
@@ -4692,7 +4765,14 @@ Object.assign(window.PACE_STRINGS.es, {
   'visita.columna.titulo': 'A la izquierda',
   'visita.menu.texto': 'Tu semana de un vistazo, el agua de hoy, las bibliotecas de Respira, Estira y Mueve, y tus rutinas.',
   'visita.ajustes.titulo': 'Ajustes',
-  'visita.ajustes.texto': 'El idioma, el sonido, los avisos y tu semana. PACE lo guarda todo en este aparato: en «Tus datos» haces una copia. Aquí repites la visita.'
+  'visita.ajustes.texto': 'El idioma, el sonido, los avisos y tu semana. PACE lo guarda todo en este aparato: en «Tus datos» haces una copia. Aquí repites la visita.',
+
+  'primera.titulo': 'Así es una pausa',
+  'primera.sub': 'Cuarenta segundos, sin levantarte. Copia la figura.',
+  'primera.motivo': 'Para empezar',
+  'primera.probar': 'Probarla ahora',
+  'primera.empezar': 'Empezar mi jornada',
+  'primera.hecha': 'Así son todas. Trabaja tranquilo: la próxima llega sola.'
 });
 
 Object.assign(window.PACE_STRINGS.en, {
@@ -4768,7 +4848,13 @@ Object.assign(window.PACE_STRINGS.en, {
   'visita.columna.titulo': 'On the left',
   'visita.menu.texto': 'Your week at a glance, today’s water, the Breathe, Stretch and Move libraries, and your routines.',
   'visita.ajustes.titulo': 'Settings',
-  'visita.ajustes.texto': 'Language, sound, reminders and your week. PACE keeps everything on this device: make a copy in “Your data”. Take the tour again here.'
+  'visita.ajustes.texto': 'Language, sound, reminders and your week. PACE keeps everything on this device: make a copy in “Your data”. Take the tour again here.',
+  'primera.titulo': 'This is a break',
+  'primera.sub': 'Forty seconds, without getting up. Follow the figure.',
+  'primera.motivo': 'To begin with',
+  'primera.probar': 'Try it now',
+  'primera.empezar': 'Start my day',
+  'primera.hecha': 'They are all like this. Get on with your work: the next one comes on its own.'
 });
 })();
 </script>
@@ -4862,6 +4948,10 @@ Object.assign(window.PACE_STRINGS.es, {
   'ritmo.aro.cierre': 'Para cerrar',
   'ritmo.cierre.luego': 'Luego, la jornada cerrada',
   'ritmo.pausa.cerrar': 'Cerrar la jornada',
+
+  'ritmo.aplazada': 'Tu pausa, en',
+  'ritmo.aplazada.sub': 'Acaba lo que tenías entre manos',
+  'ritmo.sola.espera': '¿Sigues ahí?',
 
 
   'notify.ritmo.titulo': 'Tu pausa: {plato} · {min} min',
@@ -5069,6 +5159,9 @@ Object.assign(window.PACE_STRINGS.en, {
   'ritmo.aro.cierre': 'Wind down',
   'ritmo.cierre.luego': 'Then, your day is done',
   'ritmo.pausa.cerrar': 'Close the day',
+  'ritmo.aplazada': 'Your break, in',
+  'ritmo.aplazada.sub': 'Finish what you were doing',
+  'ritmo.sola.espera': 'Still there?',
   'notify.ritmo.titulo': 'Your break: {plato} · {min} min',
   'notify.ritmo.larga': 'Your long break: {plato} · {min} min',
   'notify.ritmo.cierre': 'Wind down: {plato} · {min} min',
@@ -16301,6 +16394,67 @@ Object.assign(window, {
 
 
 
+var RITMO_APLAZAR_MIN = 5;
+
+function ritmoPausaAplazar(min) {
+  var a = ritmoPausaAbierta();
+  if (!a || a.it.tipo !== 'pausa') return false;
+  var hasta = Date.now() + (min || RITMO_APLAZAR_MIN) * 60000;
+  ritmoGuardar(function (r) {return r.dia ? { dia: Object.assign({}, r.dia, { aplazada: { n: a.n, hasta: hasta } }) } : {};});
+  ritmoPausaAcabada();
+  return true;
+}
+
+
+function ritmoAplazada(s) {
+  var dia = (s && s.ritmo || {}).dia;
+  var ap = dia && dia.aplazada;
+  if (!ap || typeof ap.hasta !== 'number' || s.focusMode !== 'foco') return null;
+  var a = ritmoPausaAbierta(s);
+  if (!a || a.n !== ap.n || (dia.estados || {})[a.n] === 'hecha' || (dia.estados || {})[a.n] === 'cuenta') return null;
+  return { n: ap.n, hasta: ap.hasta };
+}
+
+
+
+function ritmoAplazadaVuelve(ap) {
+  var tarde = Date.now() - ap.hasta > 90000;
+  ritmoGuardar(function (r) {return r.dia ? { dia: Object.assign({}, r.dia, { aplazada: tarde ? null : { n: ap.n, desde: ritmoAhora() } }) } : {};});
+  if (tarde) return;
+  ritmoPausaEmpieza(Date.now());
+  var c = ritmoPausaCuenta(getState());
+  paceFocoPausaPendiente('aplazada-' + ap.hasta, c ? c.hasta : null);
+  paceEnUnaPestana('pace.foco.aplazada.' + ap.hasta, function () {
+    try {playSound('pomodoro.end');} catch (e) {}
+  });
+}
+
+
+function ritmoPausaDesde(pausa) {
+  var ap = (ritmoDe(getState()).dia || {}).aplazada,a = ritmoPausaAbierta();
+  return ap && ap.desde && a && a.n === ap.n ? ap.desde : pausa.desde;
+}
+
+Object.assign(window, { ritmoPausaDesde, RITMO_APLAZAR_MIN, ritmoPausaAplazar, ritmoAplazada, ritmoAplazadaVuelve });
+;Object.assign(window, { RITMO_APLAZAR_MIN, ritmoPausaAplazar, ritmoAplazada, ritmoAplazadaVuelve, ritmoPausaDesde });
+})();
+</script>
+  <script>
+;(function () {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -16457,7 +16611,11 @@ var HACERLA_REPARTO = [
 
 function hacerlaEjercicio(n) {
   var L = HACERLA_REPARTO.length;
-  var e = HACERLA_REPARTO[(n % L + L) % L];
+  return hacerlaDe(HACERLA_REPARTO[(n % L + L) % L]);
+}
+
+
+function hacerlaDe(e) {
   var c = typeof resolveBodyRoutine === 'function' ? resolveBodyRoutine(e[0]) : null;
   var step = c && c.routine && Array.isArray(c.routine.steps) ? c.routine.steps[e[1]] : null;
   return step ? { rutina: e[0], paso: e[1], modulo: c.source, step: step } : null;
@@ -16502,9 +16660,9 @@ function hacerlaSumarMinutos(min) {
 }
 
 Object.assign(window, {
-  HACERLA_REPARTO, hacerlaEjercicio, hacerlaSiguiente, hacerlaRutina, hacerlaSegundos, hacerlaSumarMinutos
+  HACERLA_REPARTO, hacerlaDe, hacerlaEjercicio, hacerlaSiguiente, hacerlaRutina, hacerlaSegundos, hacerlaSumarMinutos
 });
-;Object.assign(window, { HACERLA_REPARTO, hacerlaEjercicio, hacerlaSiguiente, hacerlaRutina, hacerlaSegundos, hacerlaSumarMinutos });
+;Object.assign(window, { HACERLA_REPARTO, hacerlaEjercicio, hacerlaDe, hacerlaSiguiente, hacerlaRutina, hacerlaSegundos, hacerlaSumarMinutos });
 })();
 </script>
   <!-- Lo que las series recuerdan: lo servido estos siete días y lo hecho hoy. -->
@@ -24067,6 +24225,34 @@ function usePaceCierreSigue(activo) {
 
 
 
+
+
+const PACE_CIERRE_SOLO_S = 15,PACE_CIERRE_LEER_S = 45;
+function usePaceCierreSolo(activo, irse) {
+  const [queda, setQueda] = useStateSDS(activo ? PACE_CIERRE_SOLO_S : null);
+  const irseRef = React.useRef(irse);
+  irseRef.current = irse;
+  useEffectSDS(() => {
+    if (!activo) return undefined;
+    let id = null;
+    const parar = () => {clearInterval(id);setQueda(null);quitar();};
+    const quitar = () => ['pointerdown', 'keydown'].forEach((e) => window.removeEventListener(e, parar, true));
+    ['pointerdown', 'keydown'].forEach((e) => window.addEventListener(e, parar, true));
+    let n = PACE_CIERRE_SOLO_S,leer = false;
+    id = setInterval(() => {
+
+      if (!leer && document.querySelector('[data-pace-premium-tras-pausa]')) {leer = true;n = Math.max(n, PACE_CIERRE_LEER_S);}
+      n -= 1;
+      if (n <= 0) {clearInterval(id);quitar();irseRef.current();return;}
+      setQueda(n);
+    }, 1000);
+    return () => {clearInterval(id);quitar();};
+  }, []);
+  return queda;
+}
+
+
+
 function SessionDoneSigue(_ref) {let { sigue, onExit, estilo } = _ref;
   const { t, tn } = useT();
   const arrancar = () => {onExit('done');try {window.dispatchEvent(new CustomEvent('pace:ritmo-seguir'));} catch (e) {}};
@@ -24074,11 +24260,13 @@ function SessionDoneSigue(_ref) {let { sigue, onExit, estilo } = _ref;
   const libre = sigue.tipo !== 'jornada';
   const cta = libre ? tn('session.sigue.ciclo', { n: sigue.n }) :
   tn(sigue.min === 1 ? 'session.sigue.pausa.uno' : 'session.sigue.pausa', { min: sigue.min });
+  const queda = usePaceCierreSolo(sigue.tipo !== 'libre', libre ? arrancar : volver);
   const otra = libre ? t('session.backToHome') : tn('ritmo.pausa.ya', { n: sigue.n });
   return (
     React.createElement("div", { "data-pace-cierre-sigue": sigue.tipo, style: sessionDoneSigueStyles.caja },
     React.createElement(Button, { variant: "secondary", onClick: libre ? arrancar : volver, style: estilo }, cta),
-    React.createElement("button", { type: "button", "data-pace-cierre-otra": true, onClick: libre ? volver : arrancar, style: sessionDoneSigueStyles.otra }, otra)
+    React.createElement("button", { type: "button", "data-pace-cierre-otra": true, onClick: libre ? volver : arrancar, style: sessionDoneSigueStyles.otra }, otra),
+    React.createElement("span", { "data-pace-cierre-solo": true, style: { ...sessionDoneSigueStyles.solo, visibility: queda == null ? 'hidden' : 'visible' } }, tn('session.sigue.solo', { n: queda == null ? 0 : queda }))
     ));
 
 }
@@ -24091,11 +24279,12 @@ const sessionDoneSigueStyles = {
     fontSize: 15, color: 'var(--ink-3)',
     background: 'none', border: 'none', padding: '4px 10px', marginTop: 8,
     textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer'
-  }
+  },
+  solo: { fontSize: 12, color: 'var(--ink-3)', marginTop: 6 }
 };
 
 Object.assign(window, { paceCierreSigue, usePaceCierreSigue, SessionDoneSigue });
-;Object.assign(window, { paceCierreSigue, paceCierrePausaTarde, usePaceCierreSigue, SessionDoneSigue });
+;Object.assign(window, { paceCierreSigue, paceCierrePausaTarde, usePaceCierreSigue, usePaceCierreSolo, SessionDoneSigue });
 })();
 </script>
   <script>
@@ -35035,7 +35224,14 @@ const aroEnlaceEstilo = { display: 'inline-flex', alignItems: 'center', justifyC
 
 
 
-function aroJornada(_ref) {let { state, t, tn, aro, enPausaRitmo, pausaRitmo, status, empezarYa, porLibre, comida } = _ref;
+
+function aroHacerPausa(plato) {
+  window.dispatchEvent(new CustomEvent('pace:sidebar-action', { detail: { kind: 'suggest', targetId: plato.id, parada: true, directo: true } }));
+}
+
+
+
+function aroJornada(_ref) {let { state, t, tn, aro, enPausaRitmo, pausaRitmo, status, empezarYa, porLibre, comida, aplazada } = _ref;
   if (comida && aro) {
     const p = ritmoPlan(state);
     const q = tn('ritmo.aro.despues.bloque', { n: aro.n }) + (p && p.actual ? ' · ' + ritmoDuracion(ritmoMinutosElegidos(state, p) || p.actual.dur) : '');
@@ -35045,6 +35241,14 @@ function aroJornada(_ref) {let { state, t, tn, aro, enPausaRitmo, pausaRitmo, st
       fila: React.createElement("span", { className: "pace-aro-despues", "data-pace-aro-despues": true }, tn('ritmo.aro.despues', { q }))
     };
   }
+
+  const platoAplazado = aplazada && aro ? aroPlatoPendiente(state) : null;
+  if (platoAplazado) {
+    return {
+      cta: { label: t('ritmo.aro.hacerPausa'), action: () => aroHacerPausa(platoAplazado) },
+      fila: React.createElement("button", { type: "button", className: "pace-aro-seguir", "data-pace-aro-seguir": true, onClick: () => window.dispatchEvent(new CustomEvent('pace:ritmo-seguir')) }, tn('ritmo.pausa.ya', { n: aro.n }))
+    };
+  }
   if (enPausaRitmo) {
     const plato = aroPlatoPendiente(state);
     if (!plato) return {};
@@ -35052,7 +35256,7 @@ function aroJornada(_ref) {let { state, t, tn, aro, enPausaRitmo, pausaRitmo, st
       lleno: true,
       cta: {
         label: t('ritmo.aro.hacerPausa'),
-        action: () => window.dispatchEvent(new CustomEvent('pace:sidebar-action', { detail: { kind: 'suggest', targetId: plato.id, parada: true } }))
+        action: () => aroHacerPausa(plato)
       },
       fila:
       React.createElement("button", { type: "button", className: "pace-aro-seguir", "data-pace-aro-seguir": true, onClick: empezarYa },
@@ -35167,8 +35371,8 @@ function AroFila(_ref3) {let { cycle, cycleLabel, oculta, fila } = _ref3;
   document.head.appendChild(s);
 })();
 
-Object.assign(window, { aroPrevia, useAroPrevia, aroJornada, aroComida, useAroComida, aroEnlaceEstilo, aroPausaTerminada, aroPlatoPendiente, aroDespues, aroCerrado, AroFila });
-;Object.assign(window, { aroPlatoPendiente, aroPausaTerminada, aroDespues, aroCerrado, aroComida, useAroComida, aroJornada, aroPrevia, useAroPrevia, AroFila });
+Object.assign(window, { aroHacerPausa, aroPrevia, useAroPrevia, aroJornada, aroComida, useAroComida, aroEnlaceEstilo, aroPausaTerminada, aroPlatoPendiente, aroDespues, aroCerrado, AroFila });
+;Object.assign(window, { aroPlatoPendiente, aroPausaTerminada, aroDespues, aroCerrado, aroComida, useAroComida, aroHacerPausa, aroJornada, aroPrevia, useAroPrevia, AroFila });
 })();
 </script>
   <!-- Los avisos del móvil: el fin del bloque y el fin de la pausa. Antes de FocusTimer.jsx. -->
@@ -35685,6 +35889,136 @@ Object.assign(window, { useMiniventana, paceMiniAbrir, paceMiniAlEmpezar, paceMi
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const { useRef: useRefSola, useEffect: useEffectSola, useState: useStateSola } = React;
+
+const PACE_SOLA_MAX = 3;
+const PACE_SOLA_TARDE_MS = 90 * 1000;
+const PACE_SOLA_CADUCA_MS = 20 * 60 * 1000;
+const PACE_QUIETO_MS = 5000;
+
+
+var _paceSola = 0;
+(function paceSolaEscucha() {
+  const cero = () => {_paceSola = 0;};
+  ['pointerdown', 'keydown'].forEach((e) => window.addEventListener(e, cero, { capture: true, passive: true }));
+})();
+
+
+function paceEnUnaPestana(nombre, hacer) {
+  const locks = typeof navigator !== 'undefined' ? navigator.locks : null;
+  if (!locks || typeof locks.request !== 'function') {hacer();return;}
+  locks.request(nombre, { ifAvailable: true }, (candado) => {
+    if (!candado) return undefined;
+    hacer();
+    return new Promise((r) => setTimeout(r, 3000));
+  }).catch(() => {});
+}
+
+
+
+function useJornadaSola(_ref) {let { status, empezar } = _ref;
+  const pedida = useRefSola(null);
+  const [espera, setEspera] = useStateSola(false);
+  const [, mirar] = useStateSola(0);
+  const empezarRef = useRefSola(empezar);
+  empezarRef.current = empezar;
+
+  const pausaAcabada = (pausa) => {
+    try {window.dispatchEvent(new CustomEvent('pace:cerrar-pausa'));} catch (e) {}
+    if (!pausa || pausa.cierre || Date.now() - pausa.hasta > PACE_SOLA_TARDE_MS) return;
+    if (_paceSola >= PACE_SOLA_MAX) {setEspera(true);return;}
+    pedida.current = { hasta: pausa.hasta, a: Date.now() };
+    mirar((x) => x + 1);
+  };
+
+  useEffectSola(() => {
+    if (status === 'running' && espera) setEspera(false);
+    if (!pedida.current) return undefined;
+    const intentar = () => {
+      const p = pedida.current;
+      if (!p) return;
+      if (Date.now() - p.hasta > PACE_SOLA_CADUCA_MS || getState().focusMode !== 'foco') {pedida.current = null;return;}
+      if (document.querySelector('[data-pace-session-root]')) {p.suena = true;return;}
+
+      if (status !== 'idle') {if (Date.now() - p.a > 2000) pedida.current = null;return;}
+      pedida.current = null;
+      paceEnUnaPestana('pace.foco.sola.' + p.hasta, () => {
+        _paceSola += 1;
+        empezarRef.current({ sola: true, suena: !!p.suena });
+      });
+    };
+    const ya = setTimeout(intentar, 60);
+    const id = setInterval(intentar, 1000);
+    return () => {clearTimeout(ya);clearInterval(id);};
+  });
+  return { pausaAcabada, espera: espera && status !== 'running' };
+}
+
+
+function useAroAplazada(state, status) {
+  const a = status === 'running' || status === 'paused' || typeof ritmoAplazada !== 'function' ? null : ritmoAplazada(state);
+  const [, repinta] = useStateSola(0);
+  const hasta = a ? a.hasta : 0;
+  useEffectSola(() => {
+    if (!hasta) return undefined;
+    const mirar = () => {
+      if (Date.now() < hasta) {repinta((x) => x + 1);return;}
+      const v = ritmoAplazada(getState());
+      if (!v || v.hasta !== hasta) return;
+      ritmoAplazadaVuelve(v);
+    };
+    const id = setInterval(mirar, 1000);
+    const fin = setTimeout(mirar, Math.max(0, hasta - Date.now()) + 20);
+    return () => {clearInterval(id);clearTimeout(fin);};
+  }, [hasta]);
+  return a ? { hasta, queda: Math.max(0, Math.ceil((hasta - Date.now()) / 1000)) } : null;
+}
+
+
+
+
+function useFocoQuieto(activo) {
+  useEffectSola(() => {
+    const b = document.body;
+    if (!activo) {b.removeAttribute('data-pace-quieto');return undefined;}
+    let id = null;
+    const callar = () => {if (!document.querySelector('[role="dialog"], [data-pace-session-root]')) b.setAttribute('data-pace-quieto', '');};
+    const gesto = () => {b.removeAttribute('data-pace-quieto');clearTimeout(id);id = setTimeout(callar, PACE_QUIETO_MS);};
+    const eventos = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'scroll', 'focusin'];
+    eventos.forEach((e) => window.addEventListener(e, gesto, { capture: true, passive: true }));
+    gesto();
+    return () => {
+      clearTimeout(id);
+      eventos.forEach((e) => window.removeEventListener(e, gesto, { capture: true }));
+      b.removeAttribute('data-pace-quieto');
+    };
+  }, [activo]);
+}
+
+Object.assign(window, { PACE_SOLA_MAX, paceEnUnaPestana, useJornadaSola, useAroAplazada, useFocoQuieto });
+;Object.assign(window, { _paceSola, paceEnUnaPestana, useJornadaSola, useAroAplazada, useFocoQuieto });
+})();
+</script>
+  <script>
+;(function () {
+
+
+
+
 const { useEffect: useEffectFT, useRef: useRefFT, useState: useStateFT } = React;
 
 
@@ -35722,7 +36056,7 @@ function FocusTimer(_ref) {let { onFinish } = _ref;
       const callar = enPausaRitmo && !!document.querySelector('[data-pace-session-root]');
       const sonar = () => {try {playSound('pausa.end');} catch (e) {}};
       if (!callar) {if (typeof paceNativoCampana === 'function') paceNativoCampana(endsAt || (enPausaRitmo ? pausaRitmo.hasta : null), sonar);else sonar();}
-      if (enPausaRitmo) {ritmoPausaAcabada();reset();}
+      if (enPausaRitmo) {const p = pausaRitmo;ritmoPausaAcabada();reset();sola.pausaAcabada(p);}
       return;
     }
 
@@ -35886,21 +36220,23 @@ function FocusTimer(_ref) {let { onFinish } = _ref;
 
 
   const aro = state.focusMode === 'foco' && typeof ritmoAro === 'function' ? ritmoAro(state, t, tn) : null;
+  const aplazada = useAroAplazada(state, status);
+  const sola = useJornadaSola({ status, empezar: (o) => handleNormalStart(o) });
   const comidaAro = useAroComida(state, aro, status);const cerrada = !comidaAro && !aro && state.focusMode === 'foco' && status !== 'running' && status !== 'paused' && typeof aroCerrado === 'function' ? aroCerrado(state, t, tn) : null;
 
   const previa = !aro && !comidaAro && !cerrada && status === 'idle' && typeof aroPrevia === 'function' ? aroPrevia(state, t, tn) : null;
   const siguienteDelPlan = status === 'completed' && !!aro;
-  const mostrado = comidaAro ? comidaAro.queda : previa ? previa.min * 60 : siguienteDelPlan ? durationSec : remaining;
+  const mostrado = comidaAro ? comidaAro.queda : aplazada ? aplazada.queda : previa ? previa.min * 60 : siguienteDelPlan ? durationSec : remaining;
   const mins = Math.floor(mostrado / 60);
   const secs = mostrado % 60;
-  const totalSec = comidaAro ? Math.max(1, mostrado) : durationSec;
+  const totalSec = comidaAro || aplazada ? Math.max(1, mostrado) : durationSec;
   const progress = previa ? 0 : 1 - mostrado / totalSec;
 
 
 
 
 
-  const modeLabel = comidaAro ? t('ritmo.comida') : aro ? aro.label : previa ? previa.hasta : cerrada ? cerrada.label : state.focusMode === 'foco' ? t('focus.manual.label') :
+  const modeLabel = comidaAro ? t('ritmo.comida') : aplazada ? t('ritmo.aplazada') : aro ? aro.label : previa ? previa.hasta : cerrada ? cerrada.label : state.focusMode === 'foco' ? t('focus.manual.label') :
   enPausaRitmo && pausaRitmo.cierre ? t('ritmo.aro.cierre') : state.focusMode === 'pausa' ? t('focus.mode.pause') :
   t('focus.mode.long');
 
@@ -35926,6 +36262,7 @@ function FocusTimer(_ref) {let { onFinish } = _ref;
 
   const subtitle = comidaAro ? t('ritmo.comida.lejos') : bloques.subtitulo ? bloques.subtitulo :
   enPausaRitmo ? pausaRitmo.cierre ? t('ritmo.cierre.luego') : tn('ritmo.pausa.luego', { n: pausaRitmo.n, m: pausaRitmo.de }) :
+  aplazada ? t('ritmo.aplazada.sub') : sola.espera ? t('ritmo.sola.espera') :
   aro && aroPausaTerminada(state) ? t('ritmo.aro.pausaTerminada') : cerrada && cerrada.sub ? cerrada.sub :
   previa ? null :
   isFocoMode ?
@@ -35938,7 +36275,8 @@ function FocusTimer(_ref) {let { onFinish } = _ref;
 
 
 
-  const startFocusVisual = () => {
+  const startFocusVisual = (o) => {
+    const auto = !!(o && o.sola);
     if (status !== 'paused') {
       inicioBloqueRef.current = Date.now();finGuardadoRef.current = null;
       bloqueRef.current = paceFocoNuevoId();
@@ -35949,11 +36287,12 @@ function FocusTimer(_ref) {let { onFinish } = _ref;
 
       if (state.focusMode === 'foco' && typeof paceOrigenSesion === 'function') paceOrigenSesion('aro', !!aro);
     }
-    try {playSound('pomodoro.start');} catch (e) {}
+    if (!auto || o.suena) {try {playSound('pomodoro.start');} catch (e) {}}
+    if (auto) return;
     if (state.focusMode === 'foco') {if (status !== 'paused') paceMiniAlEmpezar(state);maybeRequestNotifyPermission(state, set);}
   };
 
-  const handleNormalStart = () => {startFocusVisual();avisarCorreRef.current = true;toggle();};
+  const handleNormalStart = (o) => {startFocusVisual(o);avisarCorreRef.current = true;toggle();};
 
 
 
@@ -35977,7 +36316,7 @@ function FocusTimer(_ref) {let { onFinish } = _ref;
     if (pausaHuerfana) {ritmoPausaAcabada();return;}
     if (!enPausaRitmo) return;
     if (status === 'running' && endsAt === pausaRitmo.hasta) return;
-    if (pausaRitmo.hasta <= Date.now()) {ritmoPausaAcabada();return;}
+    if (pausaRitmo.hasta <= Date.now()) {const p = pausaRitmo;ritmoPausaAcabada();sola.pausaAcabada(p);return;}
     if (status !== 'idle') reset();
     restore(pausaRitmo.hasta);
   }, [enPausaRitmo, pausaHuerfana, pausaRitmo && pausaRitmo.hasta, status]);
@@ -35995,6 +36334,7 @@ function FocusTimer(_ref) {let { onFinish } = _ref;
 
   useEffectFT(() => {
     const alSeguir = () => {
+      if (previa) {conPrevia.empezar();return;}
       if (enPausaRitmo) {empezarYa();return;}
       if (state.focusMode !== 'foco') return;
       if (status === 'completed') handleStartAnotherCycle();else
@@ -36033,7 +36373,7 @@ function FocusTimer(_ref) {let { onFinish } = _ref;
   }
 
   const porLibre = () => {reset();ritmoPorLibre();};
-  const jornada = aroJornada({ state, t, tn, aro, enPausaRitmo, pausaRitmo, status, empezarYa, porLibre, comida: comidaAro });
+  const jornada = aroJornada({ state, t, tn, aro, enPausaRitmo, pausaRitmo, status, empezarYa, porLibre, comida: comidaAro, aplazada });
   if (jornada.cta) {ctaLabel = jornada.cta.label;ctaAction = jornada.cta.action || ctaAction;}
 
 
@@ -36087,6 +36427,7 @@ function FocusTimer(_ref) {let { onFinish } = _ref;
 
 
   useLuzHome({ progress, status, running, focusMode: state.focusMode });
+  useFocoQuieto(running && state.focusMode === 'foco');
 
 
   const innerForAro =
@@ -36124,7 +36465,7 @@ function FocusTimer(_ref) {let { onFinish } = _ref;
       progress: progress,
       mode: state.focusMode,
       modeLabel: modeLabel,
-      hasta: comidaAro ? tn('ritmo.hasta', { h: ritmoHora(comidaAro.hasta) }) : aro ? aro.hasta : cerrada ? cerrada.hecho : null,
+      hasta: comidaAro ? tn('ritmo.hasta', { h: ritmoHora(comidaAro.hasta) }) : aplazada ? null : aro ? aro.hasta : cerrada ? cerrada.hecho : null,
       subtitle: previa ? conPrevia.suelto : subtitle,
       inner: isAro ? innerForAro : null,
       running: running,
@@ -40555,14 +40896,17 @@ function v1PintaCierre(o) {
   const stats = v1DoneStats(routine, o.reps,
   `${mins}:${String(secs).padStart(2, '0')}`, t, o.hechos, o.series);
   const doneMeta = kind === 'extra' ? t('session.stretchDone') : t('session.moveDone');
+
+  const primera = !!routine.primera && typeof primeraEmpezarTexto === 'function';
+  const salir = primera ? (r) => {onExit(r);if (r === 'done') window.dispatchEvent(new CustomEvent('pace:ritmo-seguir'));} : onExit;
   return (
     React.createElement(SessionDone, {
-      routine: displayRoutine, onExit: onExit, accent: accent, accentSoft: accentSoft,
-      doneMeta: doneMeta, doneCopy: t('move.doneCopy'),
+      routine: displayRoutine, onExit: salir, accent: accent, accentSoft: accentSoft,
+      doneMeta: doneMeta, doneCopy: t(primera ? 'primera.hecha' : 'move.doneCopy'),
       stats: stats,
       rootData: { 'data-pace-active-sec': o.activeSec },
       buttonStyle: { background: accent, borderColor: accent },
-      doneButtonLabel: inPath ? t('session.next') : undefined,
+      doneButtonLabel: inPath ? t('session.next') : primera && !o.sinContar ? primeraEmpezarTexto(t) : undefined,
       atmosphere: atmo,
       feedback: inPath || routine.hacerla ? undefined : React.createElement(SessionFeedback, { routineId: routine.id, kind: kind, accent: accent }),
       sinContar: o.sinContar }
@@ -43086,6 +43430,17 @@ Object.assign(window, { HydrateTracker });
 /* Los glifos de módulo (pulmones, gota, cubiertos) son de 26 px: crecen a la caja. Los de
    ejercicio ya llegan a su tamaño. */
 .pace-break-glifo-mod > svg { width: 74%; height: 74%; }
+/* La pausa de la jornada enseña el ejercicio en grande (1 ene. 2027): a 60 px no se veía qué era. */
+.pace-break-plato[data-grande]:not(.pace-break-sin-glifo) { grid-template-columns: 128px minmax(0, 1fr); }
+.pace-break-plato[data-grande] .pace-break-glifo { width: 128px; height: 128px; }
+.pace-break-plato[data-grande] .pace-break-glifo-mod > svg { width: 50%; height: 50%; }
+/* Con la figura al lado, el texto va centrado con ella. */
+.pace-break-plato[data-grande]:not(.pace-break-sin-glifo) > div:last-child { grid-area: 1 / 2 / span 3; align-self: center; }
+.pace-break-plato[data-grande] > .pace-break-glifo { grid-column: 1; }
+.pace-break-pasos { margin-top: 8px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+.pace-break-necesita { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 10px 2px 0; }
+.pace-break-necesita p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.pace-break-necesita b { font-weight: 500; color: var(--ink); }
 .pace-break-motivo {
   font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500;
   color: var(--cd); line-height: 1.35;
@@ -43151,6 +43506,17 @@ Object.assign(window, { HydrateTracker });
   .pace-break-acciones .pace-break-pildora { width: 100%; }
   .pace-break-plato { grid-template-columns: 52px minmax(0, 1fr); gap: 0 14px; }
   .pace-break-plato .pace-break-glifo { width: 52px; height: 52px; }
+  .pace-break-plato[data-grande]:not(.pace-break-sin-glifo) { grid-template-columns: 96px minmax(0, 1fr); }
+  .pace-break-plato[data-grande] .pace-break-glifo { width: 96px; height: 96px; }
+}
+/* En los móviles bajos (360 × 640) la ventana entera cabe sin deslizar: la figura cede. */
+@media (max-width: 640px) and (max-height: 720px) {
+  .pace-break-plato[data-grande]:not(.pace-break-sin-glifo) { grid-template-columns: 64px minmax(0, 1fr); }
+  .pace-break-plato[data-grande] .pace-break-glifo { width: 64px; height: 72px; overflow: hidden; }
+  .pace-break-pasos { margin-top: 4px; font-size: 12.5px; }
+  .pace-break-necesita { margin-top: 6px; }
+  .pace-break-plato[data-grande] { padding-top: 10px; padding-bottom: 10px; }
+  .pace-break-necesita p { font-size: 12.5px; line-height: 1.4; }
 }
 `;
   document.head.appendChild(s);
@@ -43478,15 +43844,17 @@ function _extends() {return _extends = Object.assign ? Object.assign.bind() : fu
 
 
 
+
+
 const BREAK_COLOR = { extra: 'var(--extra)', move: 'var(--move)', breathe: 'var(--breathe)', water: 'var(--hydrate)' };
 
 
 
-function breakGlifo(modulo, rutina) {
+function breakGlifo(modulo, rutina, grande) {
   const glifos = modulo !== 'breathe' && modulo !== 'water' && rutina && window.libraryGlifos ? window.libraryGlifos(rutina) : [];
   if (glifos.length) {
     const movil = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
-    return { nodo: React.createElement(ExerciseGlyph, { id: glifos[0], size: movil ? 52 : 60 }), modulo: false };
+    return { nodo: React.createElement(ExerciseGlyph, { id: glifos[0], size: grande ? movil ? 96 : 128 : movil ? 52 : 60 }), modulo: false };
   }
   if (modulo === 'breathe') return { nodo: React.createElement(ABBreathe, null), modulo: true };
   if (modulo === 'water') return { nodo: React.createElement(ABDrop, null), modulo: true };
@@ -43535,7 +43903,57 @@ function BreakAntes(_ref2) {let { lda, onChoose, estilo } = _ref2;
 
 }
 
-function BreakMenuRitmo(_ref3) {let { open, onClose, onChoose, onSeguir, onPropuesta, prop, plan, opciones, nombre } = _ref3;
+
+
+
+function BreakNecesita(_ref3) {let { rutina, onVer } = _ref3;
+  const { t } = useT();
+  if (!rutina || !Array.isArray(rutina.steps)) return null;
+  const g = typeof moveRutinaGuiada === 'function' ? moveRutinaGuiada(rutina) : rutina;
+  const cosas = (Array.isArray(g.position) ? g.position : []).map((p) => t('preview.pos.' + p)).
+  concat((Array.isArray(g.equipment) ? g.equipment : []).map((e) => t('preview.eq.' + e)));
+  if (g.requiresFloor) cosas.push(t('preview.eq.floor'));
+  return (
+    React.createElement("div", { "data-pace-break-necesita": true, className: "pace-break-necesita" },
+    React.createElement("p", null, cosas.length ? React.createElement("b", null, cosas.join(' · '), ". ") : null, t('preview.aviso')),
+    onVer && React.createElement("button", { type: "button", className: "pace-break-saltar", "data-pace-break-pasos": true, onClick: onVer }, t('break.ritmo.pasos'))
+    ));
+
+}
+
+
+function BreakPasos(_ref4) {let { rutina } = _ref4;
+  const { t, lang } = useT();
+  if (!rutina || !Array.isArray(rutina.steps)) return null;
+  const g = typeof moveRutinaGuiada === 'function' ? moveRutinaGuiada(rutina) : rutina;
+  const nombres = [];
+  g.steps.forEach((s, i) => {
+    if (!s || s.mode === 'rest' || s.name === 'Descanso') return;
+    const clave = typeof v1Clave === 'function' ? v1Clave(g, i, 'name') : rutina.id + '.s' + i + '.name';
+    const n = lang === 'en' && t(clave) !== clave ? t(clave) : s.name;
+    if (nombres.indexOf(n) === -1) nombres.push(n);
+  });
+  return nombres.length ? React.createElement("div", { "data-pace-break-lista": true, className: "pace-break-pasos" }, nombres.join(' · ')) : null;
+}
+
+
+function BreakAgua(_ref5) {let { icono, nombre, estilo } = _ref5;
+  const [state] = usePace();
+  const { t, tn } = useT();
+  const hoy = state.water.today;
+  const [puesto, setPuesto] = React.useState(false);
+  const sumar = () => {addWaterGlass(1);setPuesto(true);try {playSound('hydrate.sip');} catch (e) {}};
+  return (
+    React.createElement("button", { type: "button", "data-pace-break-agua": true, className: "pace-break-agua", style: estilo, onClick: sumar },
+    React.createElement("span", { className: "pace-break-glifo" }, icono),
+    React.createElement("b", null, nombre),
+    React.createElement("span", { className: "pace-break-mas", "aria-live": "polite" }, "\xB7 ", puesto ? tn('break.ritmo.vasos', { n: hoy, m: state.water.goal }) : t('break.ritmo.vaso')),
+    React.createElement("i", { "aria-hidden": "true" }, "+")
+    ));
+
+}
+
+function BreakMenuRitmo(_ref6) {let { open, onClose, onChoose, onSeguir, onPropuesta, prop, plan, opciones, nombre } = _ref6;
   const { t, tn, lang } = useT();
   if (!open || !prop || !plan) return null;
   const agua = (opciones || []).find((o) => o.key === 'water');
@@ -43547,7 +43965,6 @@ function BreakMenuRitmo(_ref3) {let { open, onClose, onChoose, onSeguir, onPropu
 
   const dos = !comida && pausa && pausa.platos && pausa.platos.length > 1;
 
-
   const aTuManera = !comida && !!pausa && pausa.tipo === 'pausa' && typeof ritmoPausaPorTuCuenta === 'function';
 
   const excluir = [rutina && rutina.id].concat((pausa && pausa.platos || []).map((pl) => pl.id)).filter(Boolean);
@@ -43555,35 +43972,39 @@ function BreakMenuRitmo(_ref3) {let { open, onClose, onChoose, onSeguir, onPropu
   const plato = comida ?
   { color: 'var(--ink-2)', boton: 'var(--focus-cta)', glifo: { nodo: React.createElement(ABMeal, null), modulo: true }, nombre: t('break.ritmo.comida'),
     ctx: React.createElement(React.Fragment, null, React.createElement("b", null, pausa ? pausa.dur : ''), React.createElement("u", null, t('lib.min')), pausa && pausa.agua && React.createElement("em", null, t('break.ritmo.conAgua'))) } :
-  { color: BREAK_COLOR[prop.modulo], boton: BREAK_COLOR[prop.modulo], glifo: breakGlifo(prop.modulo, rutina),
+  { color: BREAK_COLOR[prop.modulo], boton: BREAK_COLOR[prop.modulo], glifo: breakGlifo(prop.modulo, rutina, true),
     nombre: dos ? ritmoPlatos(pausa, t, lang) : nombre,
     ctx: rutina ? React.createElement(React.Fragment, null, React.createElement("b", null, dos ? pausa.dur : routineCifraMin(rutina, getState().restBetweenSets)), React.createElement("u", null, t('lib.min')),
     React.createElement("em", null, dos ? tn('ritmo.y', { a: ritmoModulo(pausa.platos[0].modulo, t), b: ritmoModulo(pausa.platos[1].modulo, t) }) :
     t('break.' + (prop.modulo === 'extra' ? 'stretch' : prop.modulo) + '.label')),
     pausa && pausa.agua && React.createElement("em", null, t('break.ritmo.agua'))) : null };
+  const verPasos = rutina && !comida ? () => {
+    onClose();
+    window.dispatchEvent(new CustomEvent('pace:sidebar-action', { detail: { kind: 'suggest', targetId: rutina.id, parada: true } }));
+  } : null;
+
+  const hayMas = plan.hechos < plan.total;
   return (
     React.createElement(Modal, { open: open, onClose: onClose, tagLabel: tn('break.ritmo.tag', { n: plan.hechos, m: plan.total }),
-      title: t('break.ritmo.title'), subtitle: tn('break.ritmo.sub', { h: pausa ? ritmoHora(pausa.desde) : '' }), maxWidth: 720 },
+      title: t('break.ritmo.title'), subtitle: tn('break.ritmo.sub', { h: pausa ? ritmoHora(ritmoPausaDesde(pausa)) : '' }), maxWidth: 720 },
     React.createElement(BreakPlato, { color: plato.color, glifo: plato.glifo, motivo: !comida && pausa && typeof ritmoFrase === 'function' && ritmoFrase(pausa, t, tn) || t('break.prop.' + prop.porque), nombre: plato.nombre, ctx: plato.ctx,
-      datos: { 'data-pace-break-prop': '', 'data-pace-break-ritmo': '' } }),
+      datos: { 'data-pace-break-prop': '', 'data-pace-break-ritmo': '', 'data-grande': comida ? undefined : '' } },
+    !comida && !dos && React.createElement(BreakPasos, { rutina: rutina })
+    ),
+    !comida && React.createElement(BreakNecesita, { rutina: rutina, onVer: verPasos }),
     React.createElement("div", { "data-pace-break-acciones": true, className: "pace-break-acciones", style: { marginTop: 16 } },
     React.createElement("button", { type: "button", className: "pace-break-pildora pace-break-llena", style: { '--cd': letraDe(plato.boton) }, onClick: onPropuesta },
     t(comida ? 'break.ritmo.comer' : 'break.ritmo.hacer')
     ),
+    aTuManera &&
+    React.createElement("button", { type: "button", "data-pace-break-aplazar": true, className: "pace-break-pildora pace-break-tonal", onClick: () => {ritmoPausaAplazar();onClose();} }, t('break.ritmo.aplazar')),
 
-    plan.hechos < plan.total &&
+    comida && hayMas &&
     React.createElement("button", { type: "button", className: "pace-break-pildora pace-break-tonal", onClick: onSeguir }, tn('break.ritmo.seguir', { n: plan.hechos + 1 }))
 
     ),
 
-    agua && !comida &&
-    React.createElement("button", { type: "button", "data-pace-break-agua": true, className: "pace-break-agua", style: { marginTop: 16 }, onClick: () => onChoose('water') },
-    React.createElement("span", { className: "pace-break-glifo" }, agua.icon),
-    React.createElement("b", null, agua.label),
-    React.createElement("span", { className: "pace-break-mas" }, "\xB7 ", t('break.ritmo.vaso')),
-    React.createElement("i", { "aria-hidden": "true" }, "\u203A")
-    ),
-
+    agua && !comida && React.createElement(BreakAgua, { icono: agua.icon, nombre: agua.label, estilo: { marginTop: 16 } }),
 
     !comida && React.createElement(BreakAntes, { lda: laDeAntes, onChoose: onChoose, estilo: agua ? undefined : { marginTop: 16 } }),
 
@@ -43592,14 +44013,16 @@ function BreakMenuRitmo(_ref3) {let { open, onClose, onChoose, onSeguir, onPropu
     aTuManera &&
     React.createElement("button", { type: "button", className: "pace-break-saltar", "data-pace-break-cuenta": true, onClick: () => {ritmoPausaPorTuCuenta();onClose();} }, t('break.ritmo.cuenta')),
 
-    React.createElement("button", { type: "button", className: "pace-break-saltar", onClick: onClose }, t('break.skip'))
+    !comida && hayMas &&
+    React.createElement("button", { type: "button", className: "pace-break-saltar", "data-pace-break-seguir": true, onClick: onSeguir }, tn('break.ritmo.seguir', { n: plan.hechos + 1 }))
+
     )
     ));
 
 }
 
-Object.assign(window, { BreakMenuRitmo, BreakPlato, BreakAntes, breakGlifo, BREAK_COLOR });
-;Object.assign(window, { _extends, breakGlifo, BreakPlato, BreakAntes, BreakMenuRitmo });
+Object.assign(window, { BreakMenuRitmo, BreakNecesita, BreakPlato, BreakAntes, breakGlifo, BREAK_COLOR });
+;Object.assign(window, { _extends, breakGlifo, BreakPlato, BreakAntes, BreakNecesita, BreakPasos, BreakAgua, BreakMenuRitmo });
 })();
 </script>
   <script>
@@ -51996,7 +52419,7 @@ function Onboarding() {
     setOpen(false);
 
 
-    if (!(opts && opts.comprando)) window.dispatchEvent(new CustomEvent('pace:open-visita'));
+    if (!(opts && opts.comprando)) window.dispatchEvent(new CustomEvent('pace:primera-pausa'));
   };
 
 
@@ -52455,6 +52878,69 @@ if (!document.getElementById('pace-visita-css')) {
 
 Object.assign(window, { OnbVisita, paceVisitaSitio, PACE_VISITA_PARADAS_ANTES });
 ;Object.assign(window, { paceVisitaElemento, paceVisitaHueco, paceVisitaSitio, paceVisitaBoton, OnbVisita });
+})();
+</script>
+  <script>
+;(function () {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const { useState: useStatePP, useEffect: useEffectPP } = React;
+const PACE_PRIMERA = ['extra.posture.set', 1];
+
+
+function primeraEmpezarTexto(t) {
+  const dia = typeof ritmoHabitual === 'function' && ritmoHabitual(getState());
+  return t(dia ? 'primera.empezar' : 'focus.start');
+}
+
+function PrimeraPausa() {
+  const { t, lang } = useT();
+  const [abierta, setAbierta] = useStatePP(false);
+  useEffectPP(() => {
+    const abrir = () => setAbierta(true);
+    window.addEventListener('pace:primera-pausa', abrir);
+    return () => window.removeEventListener('pace:primera-pausa', abrir);
+  }, []);
+  if (!abierta) return null;
+  const e = typeof hacerlaDe === 'function' ? hacerlaDe(PACE_PRIMERA) : null;
+  if (!e) return null;
+  const cerrar = () => setAbierta(false);
+  const clave = e.rutina + '.s' + e.paso + '.name';
+  const nombre = lang === 'en' && t(clave) !== clave ? t(clave) : e.step.name;
+  const probar = () => {cerrar();window.dispatchEvent(new CustomEvent('pace:hacerla', { detail: { routine: Object.assign(hacerlaRutina(e), { primera: true }), kind: e.modulo } }));};
+  const empezar = () => {cerrar();window.dispatchEvent(new CustomEvent('pace:ritmo-seguir'));};
+  const movil = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+  return (
+    React.createElement(Modal, { open: true, onClose: cerrar, maxWidth: 620, title: t('primera.titulo'), subtitle: t('primera.sub') },
+    React.createElement(BreakPlato, { color: BREAK_COLOR[e.modulo], glifo: { nodo: React.createElement(ExerciseGlyph, { id: e.step.name, size: movil ? 96 : 128 }), modulo: false },
+      motivo: t('primera.motivo'), nombre: nombre,
+      ctx: React.createElement(React.Fragment, null, React.createElement("b", null, hacerlaSegundos(e)), React.createElement("u", null, t('bloques.hoja.s')), React.createElement("em", null, t(e.modulo === 'extra' ? 'break.stretch.label' : 'break.move.label'))),
+      datos: { 'data-pace-primera': '', 'data-grande': '' } }),
+    React.createElement("div", { className: "pace-break-acciones", style: { marginTop: 18 } },
+    React.createElement("button", { type: "button", "data-pace-primera-probar": true, className: "pace-break-pildora pace-break-llena", style: { '--cd': letraDe(BREAK_COLOR[e.modulo]) }, onClick: probar }, t('primera.probar')),
+    React.createElement("button", { type: "button", "data-pace-primera-empezar": true, className: "pace-break-pildora pace-break-tonal", onClick: empezar }, primeraEmpezarTexto(t))
+    )
+    ));
+
+}
+
+Object.assign(window, { PrimeraPausa, primeraEmpezarTexto });
+;Object.assign(window, { primeraEmpezarTexto, PrimeraPausa });
 })();
 </script>
   <!-- «A tu ritmo» (s192): el panel del día que ocupa el sitio de Actividades
@@ -57632,13 +58118,18 @@ function usePaceEventos(acciones) {
         const b = window.getBreatheRoutine && window.getBreatheRoutine(d.targetId);
         if (b) {a.empezarRespira(b);return;}
         const body = window.resolveBodyRoutine && window.resolveBodyRoutine(d.targetId);
-        if (body && body.routine) a.previsualizar({ routine: body.routine, kind: body.source });
+        if (body && body.routine) {
+          if (d.directo) a.seguirCuerpo(body.routine, body.source);else
+          a.previsualizar({ routine: body.routine, kind: body.source });
+        }
       }
     };
     const escuchas = {
 
 
       'pace:hacerla': (e) => {const d = e && e.detail;if (d && d.routine) a.seguirCuerpo(d.routine, d.kind);},
+
+      'pace:cerrar-pausa': () => a.cerrarPausa(),
       'pace:cow-click': () => setCowClicks((c) => c + 1),
       'pace:open-custom-builder': (e) => constructor(e.detail && e.detail.id || null),
       'pace:open-achievements': () => a.abrirLogros(),
@@ -57872,6 +58363,7 @@ function PaceApp() {
     abrirBiblioteca: abrirBiblioteca,
     abrirAgua: () => setOpenHydrate(true),
     empezarRespira: handleStartBreathe,
+    cerrarPausa: () => setOpenBreakMenu(false),
     previsualizar: setPreviewRoutine,
     seguirCuerpo: (routine, kind, reanudar) => {
       setOpenLibrary(null);
@@ -57954,7 +58446,8 @@ function PaceApp() {
     if (rutina && rutina.id) {
       if (choice === 'breathe') {handleStartBreathe(rutina);return;}
       if (choice === 'extra' || choice === 'move') {
-        setPreviewRoutine({ routine: rutina, kind: choice === 'extra' ? 'extra' : 'move' });
+
+        setView({ type: 'move-session', routine: rutina, kind: choice === 'extra' ? 'extra' : 'move' });
         return;
       }
     }
@@ -58114,6 +58607,8 @@ function PaceApp() {
     red(null, true, () => {if (getState().firstSeen == null) set({ firstSeen: Date.now() });}, React.createElement(Onboarding, null)),
 
     red(null, true, null, React.createElement(OnbVisita, null)),
+
+    red(null, true, null, React.createElement(PrimeraPausa, null)),
 
 
 

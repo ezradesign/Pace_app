@@ -107,13 +107,18 @@ function usePaceEventos(acciones) {
         const b = window.getBreatheRoutine && window.getBreatheRoutine(d.targetId);
         if (b) { a.empezarRespira(b); return; }
         const body = window.resolveBodyRoutine && window.resolveBodyRoutine(d.targetId);
-        if (body && body.routine) a.previsualizar({ routine: body.routine, kind: body.source });
+        if (body && body.routine) {
+          if (d.directo) a.seguirCuerpo(body.routine, body.source);   // «Hacer la pausa» del aro: sin ficha
+          else a.previsualizar({ routine: body.routine, kind: body.source });
+        }
       }
     };
     const escuchas = {
       /* «Ver ejercicio» (FocusTimer.bloques.jsx): un ejercicio suelto entra directo en la
          pantalla de ejercicio, sin la ficha de antes de empezar, que ya fue su hoja. */
       'pace:hacerla': (e) => { const d = e && e.detail; if (d && d.routine) a.seguirCuerpo(d.routine, d.kind); },
+      /* El tiempo de la pausa se acabó sin contestar: la ventana se va y el bloque sigue (FocusTimer.sigue.jsx). */
+      'pace:cerrar-pausa': () => a.cerrarPausa(),
       'pace:cow-click': () => setCowClicks((c) => c + 1),
       'pace:open-custom-builder': (e) => constructor((e.detail && e.detail.id) || null),
       'pace:open-achievements': () => a.abrirLogros(),

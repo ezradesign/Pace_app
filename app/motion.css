@@ -449,3 +449,12 @@ body:has([data-pace-timer-wrap][data-pace-modo="foco"] [data-pace-dial-running])
 body:has([data-pace-timer-wrap][data-pace-modo="foco"] [data-pace-dial-running]) :is([data-pace-activitybar], [data-pace-spc], [data-pace-minutos], [data-pace-sidebar]):is(:hover, :focus-within) {
   opacity: 1;
 }
+
+/* Y SI NO TOCAS NADA, SOLO EL PAISAJE Y EL ARO (1 ene. 2027, prueba; afina la regla de arriba, que bajaba
+   lo demás sin esconderlo). `data-pace-quieto` lo pone useFocoQuieto (FocusTimer.sigue.jsx) a los cinco
+   segundos sin un gesto y lo quita al primero, así que nada queda fuera del alcance. El día
+   entero vuelve con el ratón, y mientras el aro dice qué viene después; de la columna se quedan el
+   dibujo, la fecha, el agua y la pausa que viene. Solo
+   opacidad: no se mueve nada. Con el foco del teclado dentro, la pieza sigue a la vista. */
+:is([data-pace-topbar], .pace-sb-bib, .pace-sb-pie, [data-pace-sidebar-toggle]) { transition: opacity 600ms var(--ease, ease); }
+body[data-pace-quieto] :is([data-pace-topbar], [data-pace-minutos], [data-pace-activitybar], .pace-sb-bib, .pace-sb-pie, [data-pace-sidebar-toggle]):not(:focus-within) { opacity: 0 !important; }

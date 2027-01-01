@@ -34,12 +34,12 @@ function FocusTimer({ onFinish }) {
     if (state.focusMode !== 'foco') {
       /* La de «A tu ritmo» calla si acaba con una sesión delante: Mueve y Estira avisan
          con cuencos, y una campana a mitad de un ejercicio se confundiría con ellos. Al
-         acabar, el aro vuelve al foco con el bloque que toca, sin arrancarlo. En el móvil, si
+         acabar, el aro vuelve al foco con el bloque que toca y arranca solo. En el móvil, si
          el aviso del sistema ya avisó de esta pausa, el sonido es suyo (FocusTimer.avisos.jsx). */
       const callar = enPausaRitmo && !!document.querySelector('[data-pace-session-root]');
       const sonar = () => { try { playSound('pausa.end'); } catch (e) {} };
       if (!callar) { if (typeof paceNativoCampana === 'function') paceNativoCampana(endsAt || (enPausaRitmo ? pausaRitmo.hasta : null), sonar); else sonar(); }
-      if (enPausaRitmo) { ritmoPausaAcabada(); reset(); }
+      if (enPausaRitmo) { const p = pausaRitmo; ritmoPausaAcabada(); reset(); sola.pausaAcabada(p); }   // y el bloque sigue solo (FocusTimer.sigue.jsx)
       return;
     }
     /* Solo el modo foco acredita: cycle + logros de pomodoro via
@@ -203,21 +203,23 @@ function FocusTimer({ onFinish }) {
      del que acabó, que se leía como un bloque de cero minutos (Ez, 13 oct. 2026). Sin plan, el
      00:00 se queda: allí la etiqueta sigue siendo la del bloque terminado. */
   const aro = state.focusMode === 'foco' && typeof ritmoAro === 'function' ? ritmoAro(state, t, tn) : null;   // s192 «A tu ritmo»: «Bloque 2 de 8» (state-ritmo.jsx)
+  const aplazada = useAroAplazada(state, status);   // «5 minutos más» (FocusTimer.sigue.jsx)
+  const sola = useJornadaSola({ status, empezar: (o) => handleNormalStart(o) });   // el bloque que arranca solo tras la pausa
   const comidaAro = useAroComida(state, aro, status); const cerrada = !comidaAro && !aro && state.focusMode === 'foco' && status !== 'running' && status !== 'paused' && typeof aroCerrado === 'function' ? aroCerrado(state, t, tn) : null;   // pasada la salida (FocusTimer.jornada.jsx)
   /* El día de tu semana, aún sin elegir, ya en el aro (Ez, A del 26 nov.; FocusTimer.jornada.jsx). */
   const previa = !aro && !comidaAro && !cerrada && status === 'idle' && typeof aroPrevia === 'function' ? aroPrevia(state, t, tn) : null;
   const siguienteDelPlan = status === 'completed' && !!aro;
-  const mostrado = comidaAro ? comidaAro.queda : previa ? previa.min * 60 : siguienteDelPlan ? durationSec : remaining;   // en plena comida, lo que queda de ella (1A del 22 nov.)
+  const mostrado = comidaAro ? comidaAro.queda : aplazada ? aplazada.queda : previa ? previa.min * 60 : siguienteDelPlan ? durationSec : remaining;   // en plena comida, lo que queda de ella (1A del 22 nov.)
   const mins = Math.floor(mostrado / 60);
   const secs = mostrado % 60;
-  const totalSec = comidaAro ? Math.max(1, mostrado) : durationSec;   // la comida no dibuja arco
+  const totalSec = comidaAro || aplazada ? Math.max(1, mostrado) : durationSec;   // la comida no dibuja arco
   const progress = previa ? 0 : 1 - (mostrado / totalSec);
 
   /* Rótulo DENTRO del círculo. En modo foco es "Foco manual" (s122): etiqueta
      el temporizador como el flujo MANUAL, distinto del Camino guiado, sin
      ocupar una línea extra fuera del aro (decisión del usuario: la etiqueta
      vive dentro del círculo, no como kicker suelto). Pausa/Larga sin cambio. */
-  const modeLabel = comidaAro ? t('ritmo.comida') : aro ? aro.label : previa ? previa.hasta : cerrada ? cerrada.label : state.focusMode === 'foco' ? t('focus.manual.label')
+  const modeLabel = comidaAro ? t('ritmo.comida') : aplazada ? t('ritmo.aplazada') : aro ? aro.label : previa ? previa.hasta : cerrada ? cerrada.label : state.focusMode === 'foco' ? t('focus.manual.label')
                   : enPausaRitmo && pausaRitmo.cierre ? t('ritmo.aro.cierre') : state.focusMode === 'pausa' ? t('focus.mode.pause')
                   : t('focus.mode.long');
 
@@ -243,6 +245,7 @@ function FocusTimer({ onFinish }) {
      - pausa/larga: conservan su copy propio (invariante: copys de pausa). */
   const subtitle = comidaAro ? t('ritmo.comida.lejos') : bloques.subtitulo ? bloques.subtitulo
     : enPausaRitmo ? (pausaRitmo.cierre ? t('ritmo.cierre.luego') : tn('ritmo.pausa.luego', { n: pausaRitmo.n, m: pausaRitmo.de }))
+    : aplazada ? t('ritmo.aplazada.sub') : sola.espera ? t('ritmo.sola.espera')
     : aro && aroPausaTerminada(state) ? t('ritmo.aro.pausaTerminada') : cerrada && cerrada.sub ? cerrada.sub
     : previa ? null
     : isFocoMode
@@ -255,7 +258,8 @@ function FocusTimer({ onFinish }) {
   /* Inicio VISUAL centralizado (s124): sonido de arranque + petición de
      permiso de notificación. Lo comparten un arranque/reanudación normal y
      «Empezar otro ciclo», para idéntica semántica sin tocar el motor. */
-  const startFocusVisual = () => {
+  const startFocusVisual = (o) => {
+    const auto = !!(o && o.sola);   /* arranca sola tras la pausa: ya sonó su final, y sin toque no hay miniventana ni permiso */
     if (status !== 'paused') {
       inicioBloqueRef.current = Date.now(); finGuardadoRef.current = null;   // s172: bloque nuevo, no reanudacion
       bloqueRef.current = paceFocoNuevoId();
@@ -266,11 +270,12 @@ function FocusTimer({ onFinish }) {
          si hay plan (`aro` no es null). Se anota al empezar, no al reanudar. */
       if (state.focusMode === 'foco' && typeof paceOrigenSesion === 'function') paceOrigenSesion('aro', !!aro);
     }
-    try { playSound('pomodoro.start'); } catch (e) {}
+    if (!auto || o.suena) { try { playSound('pomodoro.start'); } catch (e) {} }
+    if (auto) return;
     if (state.focusMode === 'foco') { if (status !== 'paused') paceMiniAlEmpezar(state); maybeRequestNotifyPermission(state, set); }   // la miniventana, dentro del toque
   };
   // Arranque/reanudación normal (idle|paused -> running). Pausar no pasa por aquí.
-  const handleNormalStart = () => { startFocusVisual(); avisarCorreRef.current = true; toggle(); };
+  const handleNormalStart = (o) => { startFocusVisual(o); avisarCorreRef.current = true; toggle(); };
   /* Fix del 'completed' inerte (s124): handler DEDICADO — reset + start. El
      motor sigue con 'completed' TERMINAL (toggle() ahí es no-op). reset NO
      acredita, start NO acredita: el 2º bloque empieza en durationSec completo
@@ -294,7 +299,7 @@ function FocusTimer({ onFinish }) {
     if (pausaHuerfana) { ritmoPausaAcabada(); return; }
     if (!enPausaRitmo) return;
     if (status === 'running' && endsAt === pausaRitmo.hasta) return;
-    if (pausaRitmo.hasta <= Date.now()) { ritmoPausaAcabada(); return; }
+    if (pausaRitmo.hasta <= Date.now()) { const p = pausaRitmo; ritmoPausaAcabada(); sola.pausaAcabada(p); return; }
     if (status !== 'idle') reset();
     restore(pausaRitmo.hasta);
   }, [enPausaRitmo, pausaHuerfana, pausaRitmo && pausaRitmo.hasta, status]);
@@ -312,6 +317,7 @@ function FocusTimer({ onFinish }) {
      por evento para no enhebrar un handler por main.jsx hasta aquí. */
   useEffectFT(() => {
     const alSeguir = () => {
+      if (previa) { conPrevia.empezar(); return; }   // «Empezar mi jornada», en la primera pausa
       if (enPausaRitmo) { empezarYa(); return; }
       if (state.focusMode !== 'foco') return;
       if (status === 'completed') handleStartAnotherCycle();
@@ -350,7 +356,7 @@ function FocusTimer({ onFinish }) {
   }
   /* Con «A tu ritmo», el aro es el paso actual: lo que eso cambia, en FocusTimer.jornada.jsx. */
   const porLibre = () => { reset(); ritmoPorLibre(); };
-  const jornada = aroJornada({ state, t, tn, aro, enPausaRitmo, pausaRitmo, status, empezarYa, porLibre, comida: comidaAro });
+  const jornada = aroJornada({ state, t, tn, aro, enPausaRitmo, pausaRitmo, status, empezarYa, porLibre, comida: comidaAro, aplazada });
   if (jornada.cta) { ctaLabel = jornada.cta.label; ctaAction = jornada.cta.action || ctaAction; }
 
   /* Dots de ciclo (4 puntitos + etiqueta «CICLO N / 4»).
@@ -404,6 +410,7 @@ function FocusTimer({ onFinish }) {
      `progress` y `status`. Va AQUÍ, donde estaban sus dos efectos, para
      que el orden de hooks no cambie. Sus porqués medidos viajan con ella. */
   useLuzHome({ progress, status, running, focusMode: state.focusMode });
+  useFocoQuieto(running && state.focusMode === 'foco');
 
   /* Para estilo aro: unimos controles + ciclo en un mismo bloque interior. */
   const innerForAro = (
@@ -441,7 +448,7 @@ function FocusTimer({ onFinish }) {
           progress={progress}
           mode={state.focusMode}
           modeLabel={modeLabel}
-          hasta={comidaAro ? tn('ritmo.hasta', { h: ritmoHora(comidaAro.hasta) }) : aro ? aro.hasta : cerrada ? cerrada.hecho : null}
+          hasta={comidaAro ? tn('ritmo.hasta', { h: ritmoHora(comidaAro.hasta) }) : aplazada ? null : aro ? aro.hasta : cerrada ? cerrada.hecho : null}
           subtitle={previa ? conPrevia.suelto : subtitle}
           inner={isAro ? innerForAro : null}
           running={running}

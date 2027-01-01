@@ -149,9 +149,9 @@ function Onboarding() {
       setLastViewedPath(picked);
     }
     setOpen(false);
-    /* Detrás, la visita guiada por la home (OnboardingVisita.jsx, Ez, 1C del 27 oct.), salvo
-       si se va a comprar: la compra de la web sigue en la página de Stripe. */
-    if (!(opts && opts.comprando)) window.dispatchEvent(new CustomEvent('pace:open-visita'));
+    /* Detrás, una primera pausa corta (PrimeraPausa.jsx, 1 ene. 2027; antes, la visita guiada, que
+       sigue en Ajustes), salvo si se va a comprar: la compra de la web sigue en la página de Stripe. */
+    if (!(opts && opts.comprando)) window.dispatchEvent(new CustomEvent('pace:primera-pausa'));
   };
 
   /* Elegir idioma aquí es elegirlo a mano, como en Ajustes: apaga «Auto». Si no, cada arranque

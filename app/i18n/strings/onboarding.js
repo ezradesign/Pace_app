@@ -81,6 +81,13 @@ Object.assign(window.PACE_STRINGS.es, {
     'visita.menu.texto':               'Tu semana de un vistazo, el agua de hoy, las bibliotecas de Respira, Estira y Mueve, y tus rutinas.',
     'visita.ajustes.titulo':           'Ajustes',
     'visita.ajustes.texto':            'El idioma, el sonido, los avisos y tu semana. PACE lo guarda todo en este aparato: en «Tus datos» haces una copia. Aquí repites la visita.',
+    /* La primera pausa, al cerrar la bienvenida (PrimeraPausa.jsx, 1 ene. 2027). */
+    'primera.titulo':                  'Así es una pausa',
+    'primera.sub':                     'Cuarenta segundos, sin levantarte. Copia la figura.',
+    'primera.motivo':                  'Para empezar',
+    'primera.probar':                  'Probarla ahora',
+    'primera.empezar':                 'Empezar mi jornada',
+    'primera.hecha':                   'Así son todas. Trabaja tranquilo: la próxima llega sola.',
 });
 
 Object.assign(window.PACE_STRINGS.en, {
@@ -157,4 +164,10 @@ Object.assign(window.PACE_STRINGS.en, {
     'visita.menu.texto':               'Your week at a glance, today’s water, the Breathe, Stretch and Move libraries, and your routines.',
     'visita.ajustes.titulo':           'Settings',
     'visita.ajustes.texto':            'Language, sound, reminders and your week. PACE keeps everything on this device: make a copy in “Your data”. Take the tour again here.',
+    'primera.titulo':                  'This is a break',
+    'primera.sub':                     'Forty seconds, without getting up. Follow the figure.',
+    'primera.motivo':                  'To begin with',
+    'primera.probar':                  'Try it now',
+    'primera.empezar':                 'Start my day',
+    'primera.hecha':                   'They are all like this. Get on with your work: the next one comes on its own.',
 });
