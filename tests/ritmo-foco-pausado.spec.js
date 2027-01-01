@@ -9,7 +9,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { sembrar, irAlArtefacto, capturarErrores, terminarBloque } = require('./helpers');
+const { sembrar, irAlArtefacto, capturarErrores, terminarBloque, pararJornada } = require('./helpers');
 
 const HOY = '2026-10-14';   // miércoles, horario de verano (+02:00)
 const a = (hhmm) => new Date(HOY + 'T' + hhmm + ':00+02:00');
@@ -64,7 +64,8 @@ test('45 de aro con 20 de pausa: el tramo ocupa 65 en la línea y suma 45 de foc
   expect(r.seguidos, 'el foco seguido').toBe(45);
   expect(r.seguidosAro, '«Llevas … sentado» de los bloques cortos').toBe(45);
 
-  /* Pasada la salida, el aro cierra el día con lo hecho: 45, no «1 h 5 min». */
+  /* Pasada la salida, el aro cierra el día con lo hecho: 45, no «1 h 5 min». Parada, para que el bloque 2 no sume los suyos. */
+  await pararJornada(page);
   await hastaLas(page, '17:40');
   await page.waitForTimeout(300);
   await expect(vis(page, '[data-pace-dial-label]'), 'GUARD: el día está cerrado').toHaveText('Jornada cerrada');
